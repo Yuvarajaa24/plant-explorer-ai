@@ -1,4 +1,3 @@
-
 import os
 import json
 import re
@@ -52,13 +51,6 @@ language = st.radio(
     key="language"
 )
 
-if language == "தமிழ்":
-    st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
-else:
-    st.caption(
-        "Discover plants around you. "
-        "Upload a photograph to explore the plant."
-    )
 
 st.divider()
 
@@ -1027,6 +1019,16 @@ uploaded_file = st.file_uploader(
 
 
 if language == "தமிழ்":
+    st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
+else:
+    st.caption(
+        "Discover plants around you. "
+        "Upload a photograph to explore the plant."
+    )
+
+
+
+if language == "தமிழ்":
 
     st.markdown(
         """
@@ -1738,3 +1740,4 @@ else:
         if language == "தமிழ்"
         else "👆 Upload a photograph to discover a plant."
     )
+
