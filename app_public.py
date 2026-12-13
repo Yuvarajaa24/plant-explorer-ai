@@ -1018,13 +1018,15 @@ uploaded_file = st.file_uploader(
 )
 
 
-if language == "தமிழ்":
-    st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
-else:
-    st.caption(
-        "Discover plants around you. "
-        "Upload a photograph to explore the plant."
+if not uploaded_file:
+    st.info(
+        "👆 தாவரத்தைப் பற்றி அறிய புகைப்படத்தைப் பதிவேற்றவும்."
+        if language == "தமிழ்"
+        else "👆 Upload a photograph to discover a plant."
     )
+
+
+
 
 
 
@@ -1733,11 +1735,5 @@ if uploaded_file:
 
 
 
-else:
 
-    st.info(
-        "👆 தாவரத்தைப் பற்றி அறிய புகைப்படத்தைப் பதிவேற்றவும்."
-        if language == "தமிழ்"
-        else "👆 Upload a photograph to discover a plant."
-    )
 
