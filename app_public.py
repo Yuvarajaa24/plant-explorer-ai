@@ -1697,6 +1697,8 @@ if uploaded_file:
         )
 
 
+st.divider()
+
 if language == "தமிழ்":
 
     st.markdown(
