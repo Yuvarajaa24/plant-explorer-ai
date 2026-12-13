@@ -1007,6 +1007,25 @@ def show_section(title, content, icon):
             )
 
 
+
+
+
+# IMAGE UPLOAD
+
+st.write(
+    "📷 தாவரப் புகைப்படத்தைப் பதிவேற்றவும்"
+    if language == "தமிழ்"
+    else "📷 Upload a plant photograph"
+)
+
+uploaded_file = st.file_uploader(
+    "Upload a plant photograph",
+    type=["jpg", "jpeg", "png"],
+    key="plant_photo_upload",
+    label_visibility="collapsed"
+)
+
+
 if language == "தமிழ்":
 
     st.markdown(
@@ -1042,22 +1061,6 @@ else:
         📖 Documented uses
         """
     )
-
-
-# IMAGE UPLOAD
-
-st.write(
-    "📷 தாவரப் புகைப்படத்தைப் பதிவேற்றவும்"
-    if language == "தமிழ்"
-    else "📷 Upload a plant photograph"
-)
-
-uploaded_file = st.file_uploader(
-    "Upload a plant photograph",
-    type=["jpg", "jpeg", "png"],
-    key="plant_photo_upload",
-    label_visibility="collapsed"
-)
 
 
 if uploaded_file:
@@ -1735,5 +1738,3 @@ else:
         if language == "தமிழ்"
         else "👆 Upload a photograph to discover a plant."
     )
-
-
