@@ -1005,9 +1005,9 @@ def show_section(title, content, icon):
 # IMAGE UPLOAD
 
 st.write(
-    "📷 தாவரப் புகைப்படத்தைப் பதிவேற்றவும்"
+    "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
     if language == "தமிழ்"
-    else "📷 Upload a plant photograph"
+    else "📷 Choose a Plant Photo"
 )
 
 uploaded_file = st.file_uploader(
@@ -1020,9 +1020,9 @@ uploaded_file = st.file_uploader(
 
 if not uploaded_file:
     st.info(
-        "👆 தாவரத்தைப் பற்றி அறிய புகைப்படத்தைப் பதிவேற்றவும்."
+        "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
         if language == "தமிழ்"
-        else "👆 Upload a photograph to discover a plant."
+        else "👆 Curious about this plant? Let's discover it!"
     )
 
 
