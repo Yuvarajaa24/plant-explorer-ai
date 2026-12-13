@@ -1030,43 +1030,6 @@ if not uploaded_file:
 
 
 
-if language == "தமிழ்":
-
-    st.markdown(
-        """
-        ### என்னென்ன அறியலாம்?
-
-        🌿 தாவரப் பெயர்கள், வகைகள்
-
-        🌼 தாவரப் பண்புகள்
-
-        🌍 வாழிடம், பரவல்
-
-        🐝 இயற்கைச் சூழலில் பங்கு
-
-        📖 பதிவுசெய்யப்பட்ட பயன்பாடுகள்
-        """
-    )
-
-else:
-
-    st.markdown(
-        """
-        ### What can you discover?
-
-        🌿 Plant names and classification
-
-        🌼 Plant characteristics
-
-        🌍 Habitat and distribution
-
-        🐝 Ecological importance
-
-        📖 Documented uses
-        """
-    )
-
-
 if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
@@ -1734,6 +1697,38 @@ if uploaded_file:
         )
 
 
+if language == "தமிழ்":
 
+    st.markdown(
+        """
+        ### என்னென்ன அறியலாம்?
 
+        🌿 தாவரப் பெயர்கள், வகைகள்
 
+        🌼 தாவரப் பண்புகள்
+
+        🌍 வாழிடம், பரவல்
+
+        🐝 இயற்கைச் சூழலில் பங்கு
+
+        📖 பதிவுசெய்யப்பட்ட பயன்பாடுகள்
+        """
+    )
+
+else:
+
+    st.markdown(
+        """
+        ### What can you discover?
+
+        🌿 Plant names and classification
+
+        🌼 Plant characteristics
+
+        🌍 Habitat and distribution
+
+        🐝 Ecological importance
+
+        📖 Documented uses
+        """
+    )
