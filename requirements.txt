@@ -5,3 +5,7 @@ pandas==2.2.3
 Pillow==13.0.0
 requests==2.34.2
 google-genai==2.34.0
+ctranslate2==4.9.3
+sentencepiece==0.2.3
+huggingface_hub==1.33.0
+httpx==0.29.0

@@ -1,0 +1,397 @@
+{
+  "dataset_name": "Plant Explorer AI V5.3 — 16 Plant Profiles",
+  "status": "draft_for_scientific_review",
+  "content_policy": "Botanical descriptions only. No medicinal, food, edibility or toxicity claims are included.",
+  "profiles": [
+    {
+      "scientific_name": "Azadirachta indica",
+      "family": "Meliaceae",
+      "common_name": {
+        "en": "Neem",
+        "ta": "வேம்பு"
+      },
+      "plant_type": {
+        "en": "Tree",
+        "ta": "மரம்"
+      },
+      "description": {
+        "en": "A medium to large evergreen or briefly deciduous tree with a spreading crown.",
+        "ta": "பரந்த கிளைக்கூடைக் கொண்ட, நடுத்தர முதல் பெரிய அளவு வரை வளரும் பசுமைமாறா அல்லது குறுகிய காலம் இலைகளை உதிர்க்கும் மரம்."
+      },
+      "characteristics": {
+        "en": "Pinnate leaves with toothed leaflets; small white fragrant flowers; olive-like fruits.",
+        "ta": "பல் போன்ற விளிம்புகளைக் கொண்ட சிற்றிலைகளுடன் கூடிய கூட்டிலை; சிறிய வெள்ளை மணமுள்ள மலர்கள்; ஆலிவ் பழத்தை ஒத்த கனிகள்."
+      },
+      "habitat": {
+        "en": "Common in tropical and subtropical regions, especially in dry areas, villages, roadsides and cultivated landscapes.",
+        "ta": "வெப்பமண்டல மற்றும் மிதவெப்பமண்டலப் பகுதிகளில், குறிப்பாக வறண்ட நிலங்கள், கிராமங்கள், சாலையோரங்கள் மற்றும் பயிரிடப்பட்ட இடங்களில் காணப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Ocimum tenuiflorum",
+      "family": "Lamiaceae",
+      "common_name": {
+        "en": "Holy Basil (Tulsi)",
+        "ta": "துளசி"
+      },
+      "plant_type": {
+        "en": "Aromatic herb or small shrub",
+        "ta": "நறுமண மூலிகை அல்லது சிறு புதர்"
+      },
+      "description": {
+        "en": "An aromatic, branched herb widely cultivated in tropical and subtropical regions.",
+        "ta": "வெப்பமண்டல மற்றும் மிதவெப்பமண்டலப் பகுதிகளில் பரவலாக வளர்க்கப்படும் நறுமணமுள்ள கிளைகள் கொண்ட மூலிகை."
+      },
+      "characteristics": {
+        "en": "Opposite leaves, often slightly toothed; aromatic foliage; small flowers arranged in terminal clusters.",
+        "ta": "எதிரெதிராக அமைந்த, சில நேரங்களில் பல் போன்ற விளிம்புகளைக் கொண்ட இலைகள்; நறுமணமுள்ள இலைத்தொகுதி; கிளைகளின் நுனியில் கொத்தாக அமைந்த சிறிய மலர்கள்."
+      },
+      "habitat": {
+        "en": "Often grown in home gardens, courtyards and cultivated plots in warm climates.",
+        "ta": "வெப்பமான காலநிலையுள்ள பகுதிகளில் வீட்டு தோட்டங்கள், முற்றங்கள் மற்றும் பயிரிடப்படும் இடங்களில் பொதுவாக வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Ocimum sanctum",
+      "family": "Lamiaceae",
+      "common_name": {
+        "en": "Holy Basil (Tulsi)",
+        "ta": "துளசி"
+      },
+      "plant_type": {
+        "en": "Aromatic herb or small shrub",
+        "ta": "நறுமண மூலிகை அல்லது சிறு புதர்"
+      },
+      "description": {
+        "en": "Ocimum sanctum is a botanical name historically used for holy basil and is generally considered an alternative scientific name for Ocimum tenuiflorum.",
+        "ta": "Ocimum sanctum என்பது துளசியைக் குறிக்க வரலாற்றில் பயன்படுத்தப்பட்ட தாவரவியல் பெயராகும். இது பொதுவாக Ocimum tenuiflorum என்ற பெயரின் மாற்று அறிவியல் பெயராகக் கருதப்படுகிறது."
+      },
+      "characteristics": {
+        "en": "Aromatic opposite leaves, branched stems and small flowers in terminal clusters.",
+        "ta": "எதிரெதிராக அமைந்த நறுமணமுள்ள இலைகள், கிளைகள் கொண்ட தண்டுகள் மற்றும் நுனியில் கொத்தாக அமைந்த சிறிய மலர்கள்."
+      },
+      "habitat": {
+        "en": "Commonly cultivated in household gardens and warm-climate landscapes.",
+        "ta": "வீட்டுத் தோட்டங்கள் மற்றும் வெப்பமான காலநிலையுள்ள இடங்களில் பொதுவாக வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Aloe vera",
+      "family": "Asphodelaceae",
+      "common_name": {
+        "en": "Aloe Vera",
+        "ta": "கற்றாழை"
+      },
+      "plant_type": {
+        "en": "Succulent perennial herb",
+        "ta": "சதைப்பற்றுள்ள பல்லாண்டு மூலிகை"
+      },
+      "description": {
+        "en": "A drought-tolerant succulent plant that stores water in its thick leaves.",
+        "ta": "தடிமனான இலைகளில் நீரைச் சேமிக்கும் வறட்சியைத் தாங்கக்கூடிய சதைப்பற்றுள்ள தாவரம்."
+      },
+      "characteristics": {
+        "en": "Thick fleshy leaves arranged in a rosette, with toothed margins; mature plants may produce a tall flower stalk.",
+        "ta": "வட்ட வடிவக் கொத்தாக அமைந்த தடிமனான சதைப்பற்றுள்ள இலைகள் மற்றும் பல் போன்ற விளிம்புகள்; வளர்ந்த தாவரத்தில் உயரமான மலர்த்தண்டு உருவாகலாம்."
+      },
+      "habitat": {
+        "en": "Grows in warm, sunny and well-drained locations; commonly cultivated in gardens and containers.",
+        "ta": "வெப்பமான, சூரியஒளி நிறைந்த, நல்ல வடிகால் வசதியுள்ள இடங்களில் வளரும்; தோட்டங்களிலும் தொட்டிகளிலும் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Mangifera indica",
+      "family": "Anacardiaceae",
+      "common_name": {
+        "en": "Mango",
+        "ta": "மாமரம்"
+      },
+      "plant_type": {
+        "en": "Evergreen tree",
+        "ta": "பசுமைமாறா மரம்"
+      },
+      "description": {
+        "en": "A large evergreen fruit tree cultivated widely in tropical and subtropical regions.",
+        "ta": "வெப்பமண்டல மற்றும் மிதவெப்பமண்டலப் பகுதிகளில் பரவலாக வளர்க்கப்படும் பெரிய பசுமைமாறா பழமரம்."
+      },
+      "characteristics": {
+        "en": "Dense crown, leathery lance-shaped leaves, clusters of small flowers and fleshy fruits.",
+        "ta": "அடர்த்தியான கிளைக்கூடு, நீளமான ஈட்டிவடிவ தோல்போன்ற இலைகள், கொத்தாக அமைந்த சிறிய மலர்கள் மற்றும் சதைப்பற்றுள்ள கனிகள்."
+      },
+      "habitat": {
+        "en": "Cultivated in tropical and subtropical climates, including orchards, farms and home gardens.",
+        "ta": "தோப்புகள், பண்ணைகள் மற்றும் வீட்டுத் தோட்டங்கள் உள்ளிட்ட வெப்பமண்டல மற்றும் மிதவெப்பமண்டலப் பகுதிகளில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Moringa oleifera",
+      "family": "Moringaceae",
+      "common_name": {
+        "en": "Drumstick Tree",
+        "ta": "முருங்கை"
+      },
+      "plant_type": {
+        "en": "Small tree",
+        "ta": "சிறிய மரம்"
+      },
+      "description": {
+        "en": "A fast-growing small tree commonly cultivated in warm regions.",
+        "ta": "வெப்பமான பகுதிகளில் பொதுவாக வளர்க்கப்படும் வேகமாக வளரும் சிறிய மரம்."
+      },
+      "characteristics": {
+        "en": "Open crown, compound leaves with many small leaflets, pale flowers and long hanging pods.",
+        "ta": "இடைவெளியுடன் அமைந்த கிளைக்கூடு, பல சிற்றிலைகளைக் கொண்ட கூட்டிலைகள், வெளிர் நிற மலர்கள் மற்றும் நீளமான தொங்கும் காய்கள்."
+      },
+      "habitat": {
+        "en": "Grows in warm climates and is often cultivated around homes, farms and dry tropical landscapes.",
+        "ta": "வெப்பமான காலநிலையில் வளரும்; வீடுகள், பண்ணைகள் மற்றும் வறண்ட வெப்பமண்டலப் பகுதிகளில் பொதுவாக வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Piper betle",
+      "family": "Piperaceae",
+      "common_name": {
+        "en": "Betel Leaf",
+        "ta": "வெற்றிலை"
+      },
+      "plant_type": {
+        "en": "Climbing perennial vine",
+        "ta": "ஏறும் பல்லாண்டுக் கொடி"
+      },
+      "description": {
+        "en": "An evergreen climbing vine cultivated for its aromatic leaves.",
+        "ta": "நறுமணமுள்ள இலைகளுக்காக வளர்க்கப்படும் பசுமைமாறா ஏறும் கொடி."
+      },
+      "characteristics": {
+        "en": "Heart-shaped glossy leaves with a pointed tip; stems climb with support.",
+        "ta": "இதய வடிவிலான பளபளப்பான, கூர்மையான நுனியைக் கொண்ட இலைகள்; தண்டுகள் ஆதாரத்தைப் பற்றிக்கொண்டு ஏறும்."
+      },
+      "habitat": {
+        "en": "Usually cultivated in warm, humid and partly shaded conditions with support for climbing.",
+        "ta": "ஏறுவதற்கான ஆதாரத்துடன் கூடிய வெப்பமான, ஈரப்பதமுள்ள மற்றும் பகுதி நிழலான சூழலில் பொதுவாக வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Murraya koenigii",
+      "family": "Rutaceae",
+      "common_name": {
+        "en": "Curry Leaf Tree",
+        "ta": "கறிவேப்பிலை"
+      },
+      "plant_type": {
+        "en": "Small tree or shrub",
+        "ta": "சிறிய மரம் அல்லது புதர்"
+      },
+      "description": {
+        "en": "An aromatic small tree or shrub cultivated in tropical gardens.",
+        "ta": "வெப்பமண்டலத் தோட்டங்களில் வளர்க்கப்படும் நறுமணமுள்ள சிறிய மரம் அல்லது புதர்."
+      },
+      "characteristics": {
+        "en": "Pinnate leaves with many aromatic leaflets, small white flowers and small dark fruits.",
+        "ta": "பல நறுமணமுள்ள சிற்றிலைகளைக் கொண்ட கூட்டிலைகள், சிறிய வெள்ளை மலர்கள் மற்றும் சிறிய கருமையான கனிகள்."
+      },
+      "habitat": {
+        "en": "Commonly cultivated in home gardens and farms in warm tropical regions.",
+        "ta": "வெப்பமண்டலப் பகுதிகளில் வீட்டு தோட்டங்கள் மற்றும் பண்ணைகளில் பொதுவாக வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Psidium guajava",
+      "family": "Myrtaceae",
+      "common_name": {
+        "en": "Guava",
+        "ta": "கொய்யா"
+      },
+      "plant_type": {
+        "en": "Small tree or shrub",
+        "ta": "சிறிய மரம் அல்லது புதர்"
+      },
+      "description": {
+        "en": "A widely cultivated tropical fruit tree that can grow as a large shrub.",
+        "ta": "புதர் போன்ற அமைப்பிலும் வளரக்கூடிய, பரவலாகப் பயிரிடப்படும் வெப்பமண்டலப் பழமரம்."
+      },
+      "characteristics": {
+        "en": "Opposite leaves with prominent veins, peeling or smooth bark, white flowers and rounded fruits.",
+        "ta": "தெளிவான நரம்புகளைக் கொண்ட எதிரெதிர் இலைகள், உரியும் அல்லது வழுவழுப்பான பட்டை, வெள்ளை மலர்கள் மற்றும் உருண்டையான கனிகள்."
+      },
+      "habitat": {
+        "en": "Grows in tropical and subtropical areas; commonly found in orchards, farms and home gardens.",
+        "ta": "வெப்பமண்டல மற்றும் மிதவெப்பமண்டலப் பகுதிகளில் வளரும்; பழத்தோட்டங்கள், பண்ணைகள் மற்றும் வீட்டுத் தோட்டங்களில் காணப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Zingiber officinale",
+      "family": "Zingiberaceae",
+      "common_name": {
+        "en": "Ginger",
+        "ta": "இஞ்சி"
+      },
+      "plant_type": {
+        "en": "Herbaceous perennial",
+        "ta": "பல்லாண்டு மூலிகை"
+      },
+      "description": {
+        "en": "A herbaceous plant grown from an underground aromatic rhizome.",
+        "ta": "நிலத்தடியில் வளரும் நறுமணமுள்ள நிலத்தடி தண்டிலிருந்து வளரக்கூடிய மூலிகைத் தாவரம்."
+      },
+      "characteristics": {
+        "en": "Narrow lance-shaped leaves, leafy pseudostems and branched underground rhizomes.",
+        "ta": "குறுகிய ஈட்டிவடிவ இலைகள், இலை உறைகளால் உருவாகும் போலித்தண்டுகள் மற்றும் கிளைகளாகப் பிரியும் நிலத்தடி தண்டுகள்."
+      },
+      "habitat": {
+        "en": "Cultivated in warm, humid tropical regions, often in moist and partly shaded soil.",
+        "ta": "வெப்பமான, ஈரப்பதமுள்ள வெப்பமண்டலப் பகுதிகளில், பொதுவாக ஈரமான பகுதி நிழல் கொண்ட மண்ணில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Citrus limon",
+      "family": "Rutaceae",
+      "common_name": {
+        "en": "Lemon",
+        "ta": "எலுமிச்சை"
+      },
+      "plant_type": {
+        "en": "Small evergreen tree or shrub",
+        "ta": "சிறிய பசுமைமாறா மரம் அல்லது புதர்"
+      },
+      "description": {
+        "en": "A thorny evergreen citrus plant cultivated for its aromatic fruits.",
+        "ta": "நறுமணமுள்ள கனிகளுக்காக வளர்க்கப்படும் முட்களைக் கொண்ட பசுமைமாறா சிட்ரஸ் தாவரம்."
+      },
+      "characteristics": {
+        "en": "Glossy leaves, sometimes thorny branches, fragrant white flowers and yellow oval fruits.",
+        "ta": "பளபளப்பான இலைகள், சில நேரங்களில் முட்களுள்ள கிளைகள், மணமுள்ள வெள்ளை மலர்கள் மற்றும் மஞ்சள் நிற நீள்வட்டக் கனிகள்."
+      },
+      "habitat": {
+        "en": "Cultivated in warm subtropical and tropical regions, including orchards and home gardens.",
+        "ta": "பழத்தோட்டங்கள் மற்றும் வீட்டுத் தோட்டங்கள் உள்ளிட்ட வெப்பமான மிதவெப்பமண்டல மற்றும் வெப்பமண்டலப் பகுதிகளில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Carica papaya",
+      "family": "Caricaceae",
+      "common_name": {
+        "en": "Papaya",
+        "ta": "பப்பாளி"
+      },
+      "plant_type": {
+        "en": "Large herbaceous plant",
+        "ta": "பெரிய மூலிகைத் தாவரம்"
+      },
+      "description": {
+        "en": "A fast-growing tropical plant with a soft, usually unbranched trunk-like stem.",
+        "ta": "மென்மையான, பொதுவாக கிளைகள் இல்லாத தண்டைக் கொண்ட வேகமாக வளரும் வெப்பமண்டலத் தாவரம்."
+      },
+      "characteristics": {
+        "en": "Large deeply lobed leaves clustered near the stem top; flowers and fruits develop along the trunk.",
+        "ta": "தண்டின் மேற்பகுதியில் கொத்தாக அமைந்த பெரிய ஆழமாகப் பிளவுபட்ட இலைகள்; தண்டின் ஓரங்களில் மலர்களும் கனிகளும் உருவாகும்."
+      },
+      "habitat": {
+        "en": "Grows in warm tropical climates and is widely cultivated in gardens and farms.",
+        "ta": "வெப்பமான வெப்பமண்டலக் காலநிலையில் வளரும்; தோட்டங்கள் மற்றும் பண்ணைகளில் பரவலாகப் பயிரிடப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Punica granatum",
+      "family": "Lythraceae",
+      "common_name": {
+        "en": "Pomegranate",
+        "ta": "மாதுளை"
+      },
+      "plant_type": {
+        "en": "Deciduous shrub or small tree",
+        "ta": "இலை உதிர்க்கும் புதர் அல்லது சிறிய மரம்"
+      },
+      "description": {
+        "en": "A fruit-bearing shrub or small tree cultivated in warm regions.",
+        "ta": "வெப்பமான பகுதிகளில் வளர்க்கப்படும் கனிகளைத் தரும் புதர் அல்லது சிறிய மரம்."
+      },
+      "characteristics": {
+        "en": "Narrow glossy leaves, often spiny branches, distinctive red-orange flowers and rounded fruits with many seeds.",
+        "ta": "குறுகிய பளபளப்பான இலைகள், பெரும்பாலும் முட்களுள்ள கிளைகள், தனித்துவமான சிவப்பு-செம்மஞ்சள் மலர்கள் மற்றும் பல விதைகளைக் கொண்ட உருண்டையான கனிகள்."
+      },
+      "habitat": {
+        "en": "Cultivated in warm climates, including dry and semi-arid regions, orchards and gardens.",
+        "ta": "வறண்ட மற்றும் அரை வறண்ட பகுதிகள் உட்பட வெப்பமான காலநிலையுள்ள தோப்புகள் மற்றும் தோட்டங்களில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Hibiscus rosa-sinensis",
+      "family": "Malvaceae",
+      "common_name": {
+        "en": "Chinese Hibiscus",
+        "ta": "செம்பருத்தி"
+      },
+      "plant_type": {
+        "en": "Evergreen shrub",
+        "ta": "பசுமைமாறா புதர்"
+      },
+      "description": {
+        "en": "An ornamental evergreen shrub widely grown in tropical gardens.",
+        "ta": "வெப்பமண்டலத் தோட்டங்களில் பரவலாக வளர்க்கப்படும் அலங்காரப் பசுமைமாறா புதர்."
+      },
+      "characteristics": {
+        "en": "Glossy toothed leaves and large showy flowers with a prominent central staminal column.",
+        "ta": "பல் போன்ற விளிம்புகளைக் கொண்ட பளபளப்பான இலைகள் மற்றும் தெளிவாகத் தெரியும் மகரந்தத்தூண் கொண்ட பெரிய கவர்ச்சியான மலர்கள்."
+      },
+      "habitat": {
+        "en": "Commonly cultivated in warm tropical and subtropical gardens, often in sunny locations.",
+        "ta": "வெப்பமான வெப்பமண்டல மற்றும் மிதவெப்பமண்டலத் தோட்டங்களில், பெரும்பாலும் சூரியஒளி நிறைந்த இடங்களில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Mentha spicata",
+      "family": "Lamiaceae",
+      "common_name": {
+        "en": "Spearmint",
+        "ta": "புதினா"
+      },
+      "plant_type": {
+        "en": "Aromatic perennial herb",
+        "ta": "நறுமணமுள்ள பல்லாண்டு மூலிகை"
+      },
+      "description": {
+        "en": "A spreading aromatic herb that can form dense patches through underground stems.",
+        "ta": "நிலத்தடி தண்டுகள் மூலம் அடர்த்தியான பரப்புகளாக வளரும் நறுமணமுள்ள மூலிகை."
+      },
+      "characteristics": {
+        "en": "Opposite toothed leaves, square stems and small flowers arranged in slender terminal spikes.",
+        "ta": "எதிரெதிராக அமைந்த பல் போன்ற விளிம்புகளைக் கொண்ட இலைகள், நான்கு பக்கத் தண்டுகள் மற்றும் நுனியில் நீண்ட மலர்க் கதிர்களில் அமைந்த சிறிய மலர்கள்."
+      },
+      "habitat": {
+        "en": "Grows in moist soils and is cultivated in gardens and farms in temperate and warm regions.",
+        "ta": "ஈரமான மண்ணில் வளரும்; மிதமான மற்றும் வெப்பமான பகுதிகளின் தோட்டங்கள் மற்றும் பண்ணைகளில் வளர்க்கப்படுகிறது."
+      }
+    },
+    {
+      "scientific_name": "Tamarindus indica",
+      "family": "Fabaceae",
+      "common_name": {
+        "en": "Tamarind",
+        "ta": "புளியமரம்"
+      },
+      "plant_type": {
+        "en": "Large evergreen or semi-evergreen tree",
+        "ta": "பெரிய பசுமைமாறா அல்லது பகுதி பசுமைமாறா மரம்"
+      },
+      "description": {
+        "en": "A long-lived tree with a broad crown, widely cultivated in tropical regions.",
+        "ta": "பரந்த கிளைக்கூட்டைக் கொண்ட நீண்டகாலம் வாழும் மரம்; வெப்பமண்டலப் பகுதிகளில் பரவலாக வளர்க்கப்படுகிறது."
+      },
+      "characteristics": {
+        "en": "Pinnate leaves with many small leaflets, small flowers and curved or elongated brown pods.",
+        "ta": "பல சிற்றிலைகளைக் கொண்ட கூட்டிலைகள், சிறிய மலர்கள் மற்றும் வளைந்த அல்லது நீளமான பழுப்பு நிறக் காய்கள்."
+      },
+      "habitat": {
+        "en": "Common in tropical climates and often found in farms, roadsides, villages and dry landscapes.",
+        "ta": "வெப்பமண்டலக் காலநிலையில் பொதுவாகக் காணப்படுகிறது; பண்ணைகள், சாலையோரங்கள், கிராமங்கள் மற்றும் வறண்ட நிலப்பகுதிகளில் வளர்கிறது."
+      }
+    }
+  ],
+  "taxonomy_aliases": {
+    "Ocimum sanctum": "Ocimum tenuiflorum",
+    "Bergera koenigii": "Murraya koenigii",
+    "Citrus × limon": "Citrus limon",
+    "Hibiscus × rosa-sinensis": "Hibiscus rosa-sinensis"
+  }
+}
