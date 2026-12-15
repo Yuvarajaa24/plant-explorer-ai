@@ -913,6 +913,45 @@ def search_scientific_publications(scientific_name, max_results=5):
     }
 
 
+
+
+def translate_publication_display_value(value):
+    """Translate fixed publication metadata for Tamil display only."""
+
+    if language != "தமிழ்" or not isinstance(value, str):
+        return value
+
+    translations = {
+        "Academic dissertation": "கல்விசார் ஆய்வேடு",
+        "Plant mentioned in abstract": "ஆய்வுச் சுருக்கத்தில் தாவரப் பெயர் குறிப்பிடப்பட்டுள்ளது",
+        "No direct plant-name match": "தாவரப் பெயருடன் நேரடிப் பொருத்தம் இல்லை",
+        "Review publication - subject needs review": "மதிப்பாய்வு வெளியீடு - உள்ளடக்கத்தைச் சரிபார்க்க வேண்டும்",
+        "Journal publication - subject needs review": "ஆய்விதழ் வெளியீடு - உள்ளடக்கத்தைச் சரிபார்க்க வேண்டும்",
+        "Publication type uncertain": "வெளியீட்டு வகை உறுதியற்றது",
+        "Non-journal record (dataset)": "ஆய்விதழ் அல்லாத பதிவு (தரவுத்தொகுப்பு)",
+        "Plant name in title": "தலைப்பில் தாவரப் பெயர் உள்ளது",
+        "Plant name in abstract": "ஆய்வுச் சுருக்கத்தில் தாவரப் பெயர் உள்ளது",
+        "The scientific name appears in the publication title. This does not establish that the plant is the sole subject.": "அறிவியல் பெயர் வெளியீட்டுத் தலைப்பில் இடம்பெற்றுள்ளது. இதனால் அந்தத் தாவரமே ஆய்வின் ஒரே பொருள் என்று உறுதியாகக் கூற முடியாது.",
+        "The scientific name appears in the abstract, but not in the publication title.": "அறிவியல் பெயர் ஆய்வுச் சுருக்கத்தில் இடம்பெற்றுள்ளது; வெளியீட்டுத் தலைப்பில் இடம்பெறவில்லை.",
+        "Identical title with different DOIs. Manual review recommended.": "ஒரே தலைப்புடன் வெவ்வேறு DOI எண்கள் உள்ளன. கைமுறையாகச் சரிபார்க்கவும்.",
+        "Possible duplicate title. Manual review recommended.": "ஒரே மாதிரியான தலைப்பு இருக்கலாம். கைமுறையாகச் சரிபார்க்கவும்.",
+    }
+
+    if value in translations:
+        return translations[value]
+
+    error_prefixes = {
+        "PubMed lookup unavailable:": "PubMed தேடல் கிடைக்கவில்லை:",
+        "Crossref lookup unavailable:": "Crossref தேடல் கிடைக்கவில்லை:",
+    }
+
+    for english, tamil in error_prefixes.items():
+        if value.startswith(english):
+            return tamil + value[len(english):]
+
+    return value
+
+
 def show_publication_results(data):
 
     st.divider()
@@ -988,22 +1027,30 @@ def show_publication_results(data):
                 "**வெளியீட்டு வகை:**"
                 if language == "தமிழ்"
                 else "**Publication category:**",
-                publication.get(
-                    "publication_category",
-                    "உறுதியற்றது" if language == "தமிழ்" else "Uncertain"
+                translate_publication_display_value(
+                    publication.get(
+                        "publication_category",
+                        "உறுதியற்றது" if language == "தமிழ்" else "Uncertain"
+                    )
                 )
             )
             st.write(
                 "**தாவரப் பெயர் பொருத்தம்:**"
                 if language == "தமிழ்"
                 else "**Plant-name match:**",
-                publication.get(
-                    "relevance_type",
-                    "மதிப்பீடு செய்யப்படவில்லை" if language == "தமிழ்" else "Not assessed"
+                translate_publication_display_value(
+                    publication.get(
+                        "relevance_type",
+                        "மதிப்பீடு செய்யப்படவில்லை" if language == "தமிழ்" else "Not assessed"
+                    )
                 )
             )
 
-            st.caption(publication.get("relevance_status", ""))
+            st.caption(
+                translate_publication_display_value(
+                    publication.get("relevance_status", "")
+                )
+            )
 
             abstract = publication.get("abstract", "")
 
@@ -1041,7 +1088,9 @@ def show_publication_results(data):
 
             duplicate_warning = publication.get("duplicate_review")
             if duplicate_warning:
-                st.warning(duplicate_warning)
+                st.warning(
+                    translate_publication_display_value(duplicate_warning)
+                )
 
             url = publication.get("url", "")
             if is_valid_publication_url(url):
@@ -1071,7 +1120,7 @@ def show_publication_results(data):
 
     errors = data.get("errors", [])
     for error in errors:
-        st.warning(error)
+        st.warning(translate_publication_display_value(error))
 
 
 def is_valid_publication_url(url):
