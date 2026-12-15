@@ -156,9 +156,9 @@ def is_gemini_fallback_eligible(error):
 # GEMINI IDENTIFICATION
 
 
-def identify_plant(image):
+def identify_plant(image, output_language):
 
-    prompt = """
+    prompt = f"""
     Identify the plant in this photograph.
 
     IMAGE SUITABILITY AND IDENTIFICATION QUALITY:
@@ -203,7 +203,12 @@ def identify_plant(image):
 
     Instructions:
 
-    - Use simple English.
+    - Write all user-facing text values in {output_language}.
+    - When output_language is Tamil, use clear, natural, simple Tamil suitable for the general public.
+    - Do not leave explanations, descriptions, quick facts, characteristics, habitat, uses, toxicity, safety, evidence summaries or limitations in English when Tamil is requested.
+    - Keep scientific names, Latin botanical family names, author names, exact publication titles, DOI identifiers and URLs unchanged.
+    - Translate common names and plant type into Tamil when a reliable Tamil equivalent is known; never invent a Tamil name.
+    - Keep the JSON keys exactly as provided; translate the values only.
     - Keep identification to 2 short sentences.
     - Give exactly 3 quick facts.
     - Use short bullet points.
@@ -297,7 +302,7 @@ def identify_plant(image):
         model="gemini-3.5-flash-lite",
         contents=[prompt, image],
         config={
-            "max_output_tokens": 1800,
+            "max_output_tokens": 2400,
             "response_mime_type": "application/json"
         }
     )
@@ -1223,7 +1228,7 @@ if uploaded_file:
                 with st.spinner("தாவரத்தை அடையாளம் காண்கிறது..." if language == "தமிழ்" else "Identifying your plant..."):
 
                     try:
-                        result = identify_plant(image)
+                        result = identify_plant(image, "Tamil" if language == "தமிழ்" else "English")
                         provider = "Gemini"
 
                     except Exception as gemini_error:
@@ -1262,12 +1267,23 @@ if uploaded_file:
 
                 st.session_state["identification_result"] = result
                 st.session_state["identification_provider"] = provider
+                st.session_state["identification_language"] = language
                 st.session_state["identification_image_bytes"] = current_image_bytes
 
             else:
                 result = st.session_state["identification_result"]
                 provider = st.session_state.get(
                     "identification_provider", "Gemini"
+                )
+
+            identified_language = st.session_state.get(
+                "identification_language", "English"
+            )
+            if provider == "Gemini" and identified_language != language:
+                st.info(
+                    "இந்த முடிவு ஆங்கிலத்தில் உருவாக்கப்பட்டது. தமிழில் தகவல்களைப் பெற, தமிழைத் தேர்ந்தெடுத்து மீண்டும் தாவரத்தை அடையாளம் காண்க."
+                    if language == "தமிழ்"
+                    else "This result was generated in Tamil. Select English and identify the plant again to receive English descriptions."
                 )
 
             if provider == "PlantNet":
