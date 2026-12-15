@@ -1108,6 +1108,63 @@ def is_valid_publication_url(url):
 
 # DISPLAY HELPER
 
+
+def translate_fixed_display_value(title, value):
+
+    if language != "தமிழ்" or title == "Scientific References":
+        return value
+
+    translations = {
+        "Specific edible parts traditionally documented": "பாரம்பரியமாக உணவாகப் பயன்படுத்தப்பட்ட குறிப்பிட்ட தாவரப் பகுதிகள்",
+        "Human clinical or poisoning reports": "மனிதர்களில் மருத்துவ அல்லது நச்சுப் பாதிப்பு பதிவுகள்",
+        "Not established as a food plant": "உணவுத் தாவரமாக உறுதிப்படுத்தப்படவில்லை",
+        "Known toxic or unsafe parts": "நச்சுத்தன்மை அல்லது பாதுகாப்பற்ற தன்மை அறியப்பட்ட பகுதிகள்",
+        "Insufficient reliable information": "போதுமான நம்பகமான தகவல்கள் இல்லை",
+        "Insufficient reliable evidence": "போதுமான நம்பகமான ஆதாரங்கள் இல்லை",
+            " and ": " மற்றும் ",
+        "Commonly used as food": "பொதுவாக உணவாகப் பயன்படுத்தப்படுகிறது",
+        "Traditional knowledge": "பாரம்பரிய அறிவு",
+        "Laboratory studies": "ஆய்வக ஆய்வுகள்",
+        "Animal studies": "விலங்கு ஆய்வுகள்"
+    }
+
+    exact_sentences = {
+        "Not established as a food plant. Further evidence is needed.":
+            "உணவுத் தாவரமாக உறுதிப்படுத்தப்படவில்லை. மேலும் ஆதாரங்கள் தேவை.",
+        "Insufficient reliable evidence is available.":
+            "போதுமான நம்பகமான ஆதாரங்கள் கிடைக்கவில்லை.",
+        "Animal studies and Traditional knowledge":
+            "விலங்கு ஆய்வுகள் மற்றும் பாரம்பரிய அறிவு",
+    }
+
+    def translate_text(text):
+        if text in exact_sentences:
+            return exact_sentences[text]
+
+        translated = text
+
+        for english, tamil in sorted(
+            translations.items(),
+            key=lambda item: len(item[0]),
+            reverse=True
+        ):
+            translated = translated.replace(english, tamil)
+
+        return translated
+
+    if isinstance(value, str):
+        return translate_text(value)
+
+    if isinstance(value, list):
+        return [
+            translate_text(item) if isinstance(item, str) else item
+            for item in value
+        ]
+
+    return value
+
+
+
 def show_section(title, content, icon):
 
     tamil_titles = {
@@ -1132,16 +1189,18 @@ def show_section(title, content, icon):
         else title
     )
 
+    display_content = translate_fixed_display_value(title, content)
+
     with st.expander(f"{icon} {display_title}"):
 
-        if isinstance(content, list):
+        if isinstance(display_content, list):
 
-            for item in content:
+            for item in display_content:
                 st.write("•", item)
 
-        elif content:
+        elif display_content:
 
-            st.write(content)
+            st.write(display_content)
 
         else:
 
@@ -1338,6 +1397,31 @@ if uploaded_file:
                         for name in common_names
                         if isinstance(name, str) and name.strip()
                     ]
+
+                    tamil_common_names = {
+                        "Azadirachta indica": "வேம்பு",
+                        "Ocimum tenuiflorum": "துளசி",
+                        "Ocimum sanctum": "துளசி",
+                        "Aloe vera": "கற்றாழை",
+                        "Mangifera indica": "மாமரம்",
+                        "Moringa oleifera": "முருங்கை",
+                        "Piper betle": "வெற்றிலை",
+                        "Murraya koenigii": "கறிவேப்பிலை",
+                        "Psidium guajava": "கொய்யா",
+                        "Zingiber officinale": "இஞ்சி",
+                        "Citrus limon": "எலுமிச்சை",
+                        "Carica papaya": "பப்பாளி",
+                        "Punica granatum": "மாதுளை",
+                        "Hibiscus rosa-sinensis": "செம்பருத்தி",
+                        "Mentha spicata": "புதினா",
+                        "Tamarindus indica": "புளியமரம்"
+                    }
+
+                    if language == "தமிழ்":
+                        tamil_name = tamil_common_names.get(scientific)
+
+                        if tamil_name and tamil_name not in common_names:
+                            common_names.insert(0, tamil_name)
 
                     st.markdown(f"**{index}. {scientific}**")
 
@@ -1605,12 +1689,15 @@ if uploaded_file:
                 st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
 
                 st.write(
-                    result.get(
-                        "identification",
-                        (
-                            "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
-                            if language == "தமிழ்"
-                            else "Identification information unavailable."
+                    translate_fixed_display_value(
+                        "Quick Identification",
+                        result.get(
+                            "identification",
+                            (
+                                "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                                if language == "தமிழ்"
+                                else "Identification information unavailable."
+                            )
                         )
                     )
                 )
@@ -1621,7 +1708,12 @@ if uploaded_file:
 
                 if isinstance(facts, list):
                     for fact in facts[:3]:
-                        st.write("•", fact)
+                        st.write(
+                            "•",
+                            translate_fixed_display_value(
+                                "Interesting Facts", fact
+                            )
+                        )
 
                 st.warning(
                     "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
