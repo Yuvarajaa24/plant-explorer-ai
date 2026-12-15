@@ -1363,6 +1363,18 @@ if uploaded_file:
             else:
                 st.divider()
 
+                st.subheader(
+                    "🌿 Gemini AI மூலம் தாவர அடையாளம்"
+                    if language == "தமிழ்"
+                    else "🌿 Gemini AI Identification"
+                )
+
+                st.caption(
+                    "தாவர அடையாளம் Gemini AI மூலம் வழங்கப்பட்டது."
+                    if language == "தமிழ்"
+                    else "Plant identification provided by Gemini AI."
+                )
+
                 st.subheader("🌿 தாவர அடையாளம்" if language == "தமிழ்" else "🌿 Plant Identification")
 
                 st.header(
