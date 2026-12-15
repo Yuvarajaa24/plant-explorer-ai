@@ -1174,6 +1174,13 @@ def translate_fixed_display_value(title, value):
         "Commonly used as food": "பொதுவாக உணவாகப் பயன்படுத்தப்படுகிறது",
         "Traditional knowledge": "பாரம்பரிய அறிவு",
         "Laboratory studies": "ஆய்வக ஆய்வுகள்",
+        "Preliminary laboratory studies": "ஆரம்பநிலை ஆய்வக ஆய்வுகள்",
+        "preliminary laboratory studies": "ஆரம்பநிலை ஆய்வக ஆய்வுகள்",
+        "Preliminary lab studies": "ஆரம்பநிலை ஆய்வக ஆய்வுகள்",
+        "preliminary lab studies": "ஆரம்பநிலை ஆய்வக ஆய்வுகள்",
+        "laboratory studies": "ஆய்வக ஆய்வுகள்",
+        "traditional knowledge": "பாரம்பரிய அறிவு",
+        "animal studies": "விலங்கு ஆய்வுகள்",
         "Animal studies": "விலங்கு ஆய்வுகள்"
     }
 
@@ -1232,6 +1239,24 @@ def show_section(title, content, icon):
         "Identification Limitations": "அடையாளம் காண்பதில் உள்ள வரம்புகள்"
     }
 
+    if isinstance(content, str):
+        if not content.strip():
+            return
+
+    elif isinstance(content, list):
+        content = [
+            item for item in content
+            if isinstance(item, str) and item.strip()
+        ]
+        if not content:
+            return
+
+    elif content is None:
+        return
+
+    elif not content:
+        return
+
     display_title = (
         tamil_titles.get(title, title)
         if language == "தமிழ்"
@@ -1243,24 +1268,14 @@ def show_section(title, content, icon):
     with st.expander(f"{icon} {display_title}"):
 
         if isinstance(display_content, list):
-
             for item in display_content:
                 st.write("•", item)
 
-        elif display_content:
-
-            st.write(display_content)
-
+        elif isinstance(display_content, str):
+            if display_content.strip():
+                st.write(display_content)
         else:
-
-            st.write(
-                "தகவல் கிடைக்கவில்லை."
-                if language == "தமிழ்"
-                else "Information unavailable."
-            )
-
-
-
+            st.write(display_content)
 
 
 # IMAGE UPLOAD
@@ -1298,7 +1313,7 @@ if uploaded_file:
     st.image(
         image,
         caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-        use_container_width=True
+        width="stretch"
     )
 
     st.subheader(
@@ -1314,7 +1329,7 @@ if uploaded_file:
     identify_button = st.button(
         "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
         type="primary",
-        use_container_width=True
+        width="stretch"
     )
 
     current_image_bytes = uploaded_file.getvalue()
@@ -1550,7 +1565,7 @@ if uploaded_file:
                 )
 
                 st.write(
-                    "**தாவர வகை / Plant type:**"
+                    "**தாவர வகை:**"
                     if language == "தமிழ்"
                     else "**Plant type:**",
                     result.get(
@@ -1737,26 +1752,40 @@ if uploaded_file:
                 st.divider()
                 st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
 
-                st.write(
-                    translate_fixed_display_value(
-                        "Quick Identification",
-                        result.get(
-                            "identification",
-                            (
-                                "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
-                                if language == "தமிழ்"
-                                else "Identification information unavailable."
-                            )
+                identification_text = result.get("identification")
+
+                if isinstance(identification_text, str) and identification_text.strip():
+                    st.write(
+                        translate_fixed_display_value(
+                            "Quick Identification",
+                            identification_text
                         )
                     )
-                )
-
-                st.subheader("🌱 சுவாரஸ்யமான தகவல்கள்" if language == "தமிழ்" else "🌱 Interesting Facts")
+                else:
+                    st.info(
+                        "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                        if language == "தமிழ்"
+                        else "Identification information unavailable."
+                    )
 
                 facts = result.get("quick_facts", [])
 
                 if isinstance(facts, list):
-                    for fact in facts[:3]:
+                    facts = [
+                        fact for fact in facts
+                        if isinstance(fact, str) and fact.strip()
+                    ][:3]
+                else:
+                    facts = []
+
+                if facts:
+                    st.subheader(
+                        "🌱 சுவாரஸ்யமான தகவல்கள்"
+                        if language == "தமிழ்"
+                        else "🌱 Interesting Facts"
+                    )
+
+                    for fact in facts:
                         st.write(
                             "•",
                             translate_fixed_display_value(
