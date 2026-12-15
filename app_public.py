@@ -1,6 +1,7 @@
 
 import os
 import json
+import logging
 import re
 import requests
 import httpx
@@ -1228,6 +1229,23 @@ if uploaded_file:
                     except Exception as gemini_error:
                         if not is_gemini_fallback_eligible(gemini_error):
                             raise
+
+                        gemini_code = str(
+                            getattr(gemini_error, "code", "") or ""
+                        )[:30]
+
+                        gemini_status = str(
+                            getattr(gemini_error, "status", "") or ""
+                        )[:60]
+
+                        logging.warning(
+                            "Gemini primary identification failed; "
+                            "switching to PlantNet fallback. "
+                            "exception_type=%s code=%s status=%s",
+                            type(gemini_error).__name__,
+                            gemini_code,
+                            gemini_status
+                        )
 
                         with st.spinner(
                             "மாற்று அடையாளம் காணும் சேவையைப் பயன்படுத்துகிறது..."
