@@ -2111,43 +2111,39 @@ uploaded_file = st.file_uploader(
 )
 
 
-# V5.5.3 — Always-visible botanical welcome card
-welcome_message = (
-    "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
-    if language == "தமிழ்"
-    else "👆 Curious about this plant? Let's discover it!"
-)
+def render_botanical_welcome_card():
+    # V5.5.3 — Always-visible botanical welcome card
+    welcome_message = (
+        "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
+        if language == "தமிழ்"
+        else "👆 Curious about this plant? Let's discover it!"
+    )
 
-st.markdown(
-    f"""
-    <div role="note" style="
-        box-sizing: border-box;
-        width: 100%;
-        margin: 0.9rem 0 1.1rem 0;
-        padding: 1.05rem 1.1rem;
-        background-color: #E5F0DE;
-        border: 1px solid #72A85A;
-        border-left: 5px solid #347A45;
-        border-radius: 15px;
-        color: #1F3025;
-        font-size: 1rem;
-        font-weight: 650;
-        line-height: 1.55;
-        opacity: 1;
-        overflow-wrap: anywhere;
-    ">
-        <span style="color:#1F3025 !important;">
-            {welcome_message}
-        </span>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
-
-
-
-
-
+    st.markdown(
+        f"""
+        <div role="note" style="
+            box-sizing: border-box;
+            width: 100%;
+            margin: 0.9rem 0 1.1rem 0;
+            padding: 1.05rem 1.1rem;
+            background-color: #E5F0DE;
+            border: 1px solid #72A85A;
+            border-left: 5px solid #347A45;
+            border-radius: 15px;
+            color: #1F3025;
+            font-size: 1rem;
+            font-weight: 650;
+            line-height: 1.55;
+            opacity: 1;
+            overflow-wrap: anywhere;
+        ">
+            <span style="color:#1F3025 !important;">
+                {welcome_message}
+            </span>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 if uploaded_file:
 
@@ -2174,6 +2170,7 @@ if uploaded_file:
         type="primary",
         width="stretch"
     )
+    render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
@@ -3227,6 +3224,9 @@ if uploaded_file:
             "The plant could not be identified right now. "
             "Please try again later."
         )
+else:
+    render_botanical_welcome_card()
+
 
 
 st.divider()
