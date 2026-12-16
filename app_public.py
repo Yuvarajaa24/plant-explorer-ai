@@ -1636,11 +1636,11 @@ if uploaded_file:
                     if profile:
                         lang_key = "ta" if language == "தமிழ்" else "en"
                         profile_fields = [
-                            ("common_name", "தாவரத்தின் பொதுப் பெயர்: ", "Profile common name: "),
-                            ("plant_type", "தாவர வகை: ", "Plant type: "),
-                            ("description", "விளக்கம்: ", "Description: "),
-                            ("characteristics", "அடையாளப் பண்புகள்: ", "Identifying characteristics: "),
-                            ("habitat", "வாழிடம்: ", "Habitat: "),
+                            ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
+                            ("plant_type", "தாவர வகை:", "Plant type:"),
+                            ("description", "விளக்கம்:", "Description:"),
+                            ("characteristics", "அடையாளப் பண்புகள்:", "Identifying characteristics:"),
+                            ("habitat", "வாழிடம்:", "Habitat:"),
                         ]
 
                         for field, tamil_label, english_label in profile_fields:
