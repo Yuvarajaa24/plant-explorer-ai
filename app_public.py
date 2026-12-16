@@ -168,6 +168,111 @@ st.markdown(
         padding: 0.7rem;
     }
 
+    /* V5.5.5 botanical styling for PNG and PDF downloads. */
+    div[data-testid="stDownloadButton"] button {
+        background: #E5F0DE !important;
+        color: #1F3025 !important;
+        border: 1px solid #72A85A !important;
+        border-radius: 13px !important;
+        min-height: 2.8rem;
+        font-weight: 700 !important;
+    }
+
+    div[data-testid="stDownloadButton"] button *,
+    div[data-testid="stDownloadButton"] button span {
+        color: #1F3025 !important;
+    }
+
+    div[data-testid="stDownloadButton"] button:hover {
+        background: #347A45 !important;
+        border-color: #245B38 !important;
+    }
+
+    div[data-testid="stDownloadButton"] button:hover *,
+    div[data-testid="stDownloadButton"] button:hover span {
+        color: #FFFFFF !important;
+    }
+
+
+    /* V5.5.5 consolidated botanical UI colour correction */
+
+    /* Text, number, date and multiline input fields. */
+    div[data-testid="stTextInput"] input,
+    div[data-testid="stNumberInput"] input,
+    div[data-testid="stDateInput"] input,
+    div[data-testid="stTextArea"] textarea {
+        background: #FFFFFF !important;
+        color: #1F3025 !important;
+        border: 1px solid #B8CFAC !important;
+        border-radius: 10px !important;
+    }
+
+    div[data-testid="stTextInput"] input:focus,
+    div[data-testid="stNumberInput"] input:focus,
+    div[data-testid="stDateInput"] input:focus,
+    div[data-testid="stTextArea"] textarea:focus {
+        border-color: #347A45 !important;
+        box-shadow: 0 0 0 2px rgba(114, 168, 90, 0.20) !important;
+    }
+
+    /* Select boxes and dropdown controls. */
+    div[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    div[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+        background: #FFFFFF !important;
+        color: #1F3025 !important;
+        border-color: #B8CFAC !important;
+        border-radius: 10px !important;
+    }
+
+    /* Secondary buttons use the same botanical palette. */
+    div.stButton > button[kind="secondary"] {
+        background: #E5F0DE !important;
+        color: #1F3025 !important;
+        border: 1px solid #72A85A !important;
+        border-radius: 13px !important;
+        font-weight: 600 !important;
+    }
+
+    div.stButton > button[kind="secondary"]:hover {
+        background: #347A45 !important;
+        border-color: #245B38 !important;
+        color: #FFFFFF !important;
+    }
+
+    div.stButton > button[kind="secondary"]:hover * {
+        color: #FFFFFF !important;
+    }
+
+    /* Bordered cards and containers. */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        border-color: #B8CFAC !important;
+        border-radius: 14px !important;
+        background: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Keep all Streamlit alert types readable and botanical.
+       Status-specific colours are not assumed without live DOM verification. */
+    div[data-testid="stAlert"] {
+        background: #E5F0DE !important;
+        border: 1px solid #72A85A !important;
+        border-left: 5px solid #347A45 !important;
+        color: #1F3025 !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"] *,
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span {
+        color: #1F3025 !important;
+        opacity: 1 !important;
+    }
+
+    /* Accessible checkbox and radio accent. */
+    .stApp input[type="checkbox"],
+    .stApp input[type="radio"] {
+        accent-color: #347A45;
+    }
+
     @media (max-width: 640px) {
         .stAppViewContainer .main .block-container {
             padding: 0.8rem 0.8rem 1rem;
@@ -2072,16 +2177,16 @@ def render_v55_group(title, entries, icon="🌿"):
         "Identification Limitations": "அடையாளத்தின் வரம்புகள்",
     }
 
-    display_section_title = (
-        tamil_section_titles.get(section_title, section_title)
-        if language == "தமிழ்"
-        else section_title
-    )
-
     with st.container(border=True):
         st.markdown(f"**{icon} {group_title}**")
 
         for section_title, content, section_icon in visible_entries:
+            display_section_title = (
+                tamil_section_titles.get(section_title, section_title)
+                if language == "தமிழ்"
+                else section_title
+            )
+
             if isinstance(content, list):
                 st.markdown(f"**{section_icon} {display_section_title}**")
                 for item in content:
@@ -2802,19 +2907,8 @@ if uploaded_file:
 
 
                     render_v55_group(
-                        "Plant Profile",
-                        [
-                            ("Botanical Characteristics", result.get("characteristics"), "🌼"),
-                            ("Habitat and Distribution", result.get("habitat"), "🌍"),
-                            ("Ecological Importance", result.get("ecological_importance"), "🐝"),
-                        ],
-                        "🌿"
-                    )
-
-                    render_v55_group(
                         "Uses and Safety",
                         [
-                            ("Documented Uses", result.get("documented_uses"), "📖"),
                             ("Medicinal Importance", result.get("medicinal_importance"), "💊"),
                             ("Food Uses", result.get("food_uses"), "🍎"),
                             ("Edibility Classification", result.get("edibility"), "🌿"),
@@ -3046,38 +3140,55 @@ if uploaded_file:
                     )
 
                     _v55_col1, _v55_col2 = st.columns(2)
+
                     with _v55_col1:
-                        _v55_png = _v55_make_plant_png(
-                            _v55_image, _v55_common, _v55_scientific,
-                            _v55_facts, _v55_safety, language
-                        )
-                        st.download_button(
-                            "📷 PNG படம்" if language == "தமிழ்" else "📷 Download PNG",
-                            data=_v55_png,
-                            file_name="plant_explorer_card.png",
-                            mime="image/png",
-                            use_container_width=True
-                        )
+                        try:
+                            _v55_png = _v55_make_plant_png(
+                                _v55_image, _v55_common, _v55_scientific,
+                                _v55_facts, _v55_safety, language
+                            )
+                            st.download_button(
+                                "📷 PNG படம்" if language == "தமிழ்" else "📷 Download PNG",
+                                data=_v55_png,
+                                file_name="plant_explorer_card.png",
+                                mime="image/png",
+                                use_container_width=True
+                            )
+                        except Exception:
+                            logging.exception("V5.5 PNG export failed")
+                            st.warning(
+                                "PNG படத்தை உருவாக்க முடியவில்லை."
+                                if language == "தமிழ்"
+                                else "PNG image could not be generated."
+                            )
 
                     with _v55_col2:
-                        _v55_pdf = _v55_make_plant_pdf(
-                            _v55_image, _v55_common, _v55_scientific,
-                            _v55_facts, _v55_safety, language
-                        )
-                        st.download_button(
-                            "📄 PDF அறிக்கை" if language == "தமிழ்" else "📄 Download PDF",
-                            data=_v55_pdf,
-                            file_name="plant_explorer_report.pdf",
-                            mime="application/pdf",
-                            use_container_width=True
-                        )
+                        try:
+                            _v55_pdf = _v55_make_plant_pdf(
+                                _v55_image, _v55_common, _v55_scientific,
+                                _v55_facts, _v55_safety, language
+                            )
+                            st.download_button(
+                                "📄 PDF அறிக்கை" if language == "தமிழ்" else "📄 Download PDF",
+                                data=_v55_pdf,
+                                file_name="plant_explorer_report.pdf",
+                                mime="application/pdf",
+                                use_container_width=True
+                            )
+                        except Exception:
+                            logging.exception("V5.5 PDF export failed")
+                            st.warning(
+                                "PDF அறிக்கையை உருவாக்க முடியவில்லை."
+                                if language == "தமிழ்"
+                                else "PDF report could not be generated."
+                            )
 
-            except Exception as _v55_export_error:
-                logging.exception("V5.5 export generation failed")
+            except Exception:
+                logging.exception("V5.5 export preparation failed")
                 st.info(
-                    "பகிர்வு கோப்பை உருவாக்க முடியவில்லை. பின்னர் முயற்சிக்கவும்."
+                    "பகிர்வு கோப்பைத் தயாரிக்க முடியவில்லை. பின்னர் முயற்சிக்கவும்."
                     if language == "தமிழ்"
-                    else "The shareable file could not be generated. Please try again later."
+                    else "The shareable files could not be prepared. Please try again later."
                 )
 
         except Exception as e:
