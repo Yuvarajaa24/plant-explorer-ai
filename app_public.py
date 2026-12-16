@@ -28,7 +28,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# V5.5.1 BOTANICAL THEME — ACCESSIBLE TEXT CONTRAST
+# V5.5.2 BOTANICAL THEME — HIGH READABILITY
 st.markdown(
     """
     <style>
@@ -40,15 +40,13 @@ st.markdown(
         --plant-earth: #A97848;
     }
 
-    /* Explicit light-theme variables prevent dark-mode text
-       from appearing pale on the cream page. */
     .stApp {
-        --text-color: #26382B;
-        --secondary-text-color: #4B5B50;
+        --text-color: #1F3025;
+        --secondary-text-color: #26382B;
         --background-color: #FFFCF5;
         --secondary-background-color: #F0F7EA;
         --primary-color: #347A45;
-        color: #26382B !important;
+        color: #1F3025 !important;
         background: linear-gradient(
             180deg, #F5FAF1 0%, #FFFCF5 55%, #F5FAF1 100%
         );
@@ -60,17 +58,31 @@ st.markdown(
         max-width: 1100px;
     }
 
-    /* Main text, captions, labels and widget descriptions. */
+    /* Strong, consistent text contrast across the whole app. */
+    .stApp,
     .stApp p,
     .stApp label,
+    .stApp li,
+    .stApp span,
+    .stApp small,
     .stApp [data-testid="stMarkdownContainer"],
-    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stMarkdownContainer"] *,
     .stApp [data-testid="stWidgetLabel"],
     .stApp [data-testid="stRadio"] label,
+    .stApp [data-testid="stRadio"] p,
     .stApp [data-testid="stFileUploader"] section,
     .stApp [data-testid="stFileUploader"] small,
     .stApp [data-testid="stFileUploader"] span {
-        color: #26382B !important;
+        color: #1F3025 !important;
+    }
+
+    /* Captions must not appear faded on the cream background. */
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stCaptionContainer"] *,
+    .stApp .stCaption,
+    .stApp .stCaption * {
+        color: #34483A !important;
+        opacity: 1 !important;
     }
 
     h1, h2, h3 {
@@ -78,12 +90,13 @@ st.markdown(
         letter-spacing: -0.02em;
     }
 
-    /* Radio labels and selected options remain readable. */
+    /* Language options. */
     .stApp [data-testid="stRadio"] div[role="radio"] p {
-        color: #26382B !important;
+        color: #1F3025 !important;
+        opacity: 1 !important;
     }
 
-    /* Primary action button. */
+    /* Primary Identify Plant button. */
     div.stButton > button[kind="primary"] {
         background: #347A45 !important;
         border: 1px solid #245B38 !important;
@@ -94,13 +107,18 @@ st.markdown(
         transition: background 0.2s ease;
     }
 
-    div.stButton > button[kind="primary"]:hover {
-        background: #245B38 !important;
-        border-color: #245B38 !important;
+    div.stButton > button[kind="primary"] *,
+    div.stButton > button[kind="primary"]:hover,
+    div.stButton > button[kind="primary"]:hover * {
         color: #FFFFFF !important;
     }
 
-    /* Upload area: light surface with dark readable text. */
+    div.stButton > button[kind="primary"]:hover {
+        background: #245B38 !important;
+        border-color: #245B38 !important;
+    }
+
+    /* Upload area. */
     div[data-testid="stFileUploader"] {
         background: #F0F7EA !important;
         border: 1px dashed #72A85A;
@@ -114,24 +132,38 @@ st.markdown(
 
     div[data-testid="stFileUploader"] button {
         background: #FFFFFF !important;
-        color: #26382B !important;
-        border: 1px solid #A8BDA0 !important;
+        color: #1F3025 !important;
+        border: 1px solid #829A7B !important;
+    }
+
+    /* Curious about this plant: st.info card, not a button.
+       Pale green surface + dark text for clear contrast. */
+    div[data-testid="stAlert"] {
+        background: #E5F0DE !important;
+        border: 1px solid #72A85A !important;
+        border-left: 5px solid #347A45 !important;
+        border-radius: 14px;
+        color: #1F3025 !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"] *,
+    div[data-testid="stAlert"] p,
+    div[data-testid="stAlert"] span {
+        color: #1F3025 !important;
+        opacity: 1 !important;
     }
 
     div[data-testid="stExpander"] {
-        border: 1px solid #C9DDBD;
+        border: 1px solid #B8CFAC;
         border-radius: 15px;
-        background: rgba(255, 255, 255, 0.88);
+        background: rgba(255, 255, 255, 0.94);
         overflow: hidden;
-    }
-
-    div[data-testid="stAlert"] {
-        border-radius: 13px;
     }
 
     div[data-testid="stMetric"] {
         background: #F0F7EA;
-        border: 1px solid #D5E6CA;
+        border: 1px solid #C4D9B8;
         border-radius: 13px;
         padding: 0.7rem;
     }
@@ -162,6 +194,7 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
 
 
 if "language" not in st.session_state:
