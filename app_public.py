@@ -734,6 +734,70 @@ def build_publication_url(source, identifier):
     return ""
 
 
+
+
+def is_quality_publication(publication, abstract_match):
+    """Conservative filter for complete and relevant publication records."""
+
+    if not isinstance(publication, dict) or not abstract_match:
+        return False
+
+    def usable(value):
+        text = str(value or "").strip()
+        return text.lower() not in {
+            "", "not listed", "none", "null", "unknown"
+        }
+
+    if not usable(publication.get("title")):
+        return False
+
+    if not usable(publication.get("authors")):
+        return False
+
+    if not re.fullmatch(
+        r"\d{4}", str(publication.get("year", "")).strip()
+    ):
+        return False
+
+    if not usable(publication.get("journal")):
+        return False
+
+    abstract = str(publication.get("abstract", "")).strip()
+    if not usable(abstract) or abstract.lower() in {
+        "abstract not available",
+        "abstract not available."
+    }:
+        return False
+
+    accepted_categories = {
+        "Journal publication - subject needs review",
+        "Review publication - subject needs review"
+    }
+
+    if publication.get("publication_category") not in accepted_categories:
+        return False
+
+    source = publication.get("source")
+    if source == "PubMed":
+        identifier = str(
+            publication.get("publication_id", "")
+        ).strip()
+        if not re.fullmatch(r"\d+", identifier):
+            return False
+
+    elif source == "Crossref":
+        if not normalize_doi(publication.get("doi", "")):
+            return False
+
+    else:
+        return False
+
+    if not is_valid_publication_url(publication.get("url", "")):
+        return False
+
+    return True
+
+
 def search_scientific_publications(scientific_name, max_results=5):
 
     import xml.etree.ElementTree as ET
@@ -855,7 +919,7 @@ def search_scientific_publications(scientific_name, max_results=5):
                         doi = identifier.text or "Not listed"
                         break
 
-                publications.append({
+                publication = {
                     "title": title,
                     "authors": ", ".join(authors[:5]) or "Not listed",
                     "year": year,
@@ -878,7 +942,9 @@ def search_scientific_publications(scientific_name, max_results=5):
                         "but not in the publication title."
                     ),
                     "claim_support_assessed": False
-                })
+                }
+                if is_quality_publication(publication, abstract_match):
+                    publications.append(publication)
 
     except Exception as error:
         errors.append(f"PubMed lookup unavailable: {type(error).__name__}")
@@ -961,7 +1027,7 @@ def search_scientific_publications(scientific_name, max_results=5):
                 if normalized_doi else ""
             )
 
-            publications.append({
+            publication = {
                 "title": title,
                 "authors": ", ".join(authors) or "Not listed",
                 "year": year,
@@ -986,14 +1052,17 @@ def search_scientific_publications(scientific_name, max_results=5):
                     "but not in the publication title."
                 ),
                 "claim_support_assessed": False
-            })
+            }
+            if is_quality_publication(publication, abstract_match):
+                publications.append(publication)
 
     except Exception as error:
         errors.append(f"Crossref lookup unavailable: {type(error).__name__}")
 
-    # REMOVE DUPLICATES USING DOI ONLY
+    # REMOVE DUPLICATES USING DOI, THEN A CONSERVATIVE FALLBACK
     unique_publications = []
     seen_dois = set()
+    seen_no_doi_keys = set()
 
     for publication in publications:
         doi = normalize_doi(publication.get("doi", ""))
@@ -1003,6 +1072,29 @@ def search_scientific_publications(scientific_name, max_results=5):
                 continue
 
             seen_dois.add(doi)
+
+        else:
+            normalized_title = " ".join(
+                str(publication.get("title", "")).lower().split()
+            )
+            normalized_year = str(
+                publication.get("year", "")
+            ).strip()
+            normalized_journal = " ".join(
+                str(publication.get("journal", "")).lower().split()
+            )
+
+            fallback_key = (
+                normalized_title,
+                normalized_year,
+                normalized_journal
+            )
+
+            if all(fallback_key) and fallback_key in seen_no_doi_keys:
+                continue
+
+            if all(fallback_key):
+                seen_no_doi_keys.add(fallback_key)
 
         unique_publications.append(publication)
 
