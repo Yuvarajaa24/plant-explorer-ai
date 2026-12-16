@@ -690,7 +690,37 @@ def normalize_doi(doi):
     if doi in {"", "not listed", "none", "null"}:
         return ""
 
+    if not re.fullmatch(
+        r"10\.\d{4,9}/[-A-Za-z0-9._;()/:+%]+",
+        doi
+    ):
+        return ""
+
+    if re.search(r"%(?![0-9a-f]{2})", doi):
+        return ""
+
     return doi
+
+
+def build_publication_url(source, identifier):
+
+    if source == "PubMed":
+        pmid = str(identifier).strip()
+
+        if re.fullmatch(r"\d+", pmid):
+            return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+
+        return ""
+
+    if source == "Crossref":
+        doi = normalize_doi(identifier)
+
+        if doi:
+            return f"https://doi.org/{doi}"
+
+        return ""
+
+    return ""
 
 
 def search_scientific_publications(scientific_name, max_results=5):
@@ -821,7 +851,7 @@ def search_scientific_publications(scientific_name, max_results=5):
                     "journal": journal,
                     "doi": doi,
                     "abstract": " ".join(abstract.split()) or "Abstract not available.",
-                    "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
+                    "url": build_publication_url("PubMed", pmid),
                     "source": "PubMed",
                     "publication_id": pmid,
                     "publication_category": publication_category,
@@ -927,9 +957,8 @@ def search_scientific_publications(scientific_name, max_results=5):
                 "journal": item.get("container-title", ["Not listed"])[0],
                 "doi": doi,
                 "abstract": " ".join(abstract.split()) or "Abstract not available.",
-                "url": (
-                    doi_url
-                    if doi_url else item.get("URL", "")
+                "url": build_publication_url(
+                    "Crossref", normalized_doi
                 ),
                 "source": "Crossref",
                 "publication_id": doi,
@@ -1040,6 +1069,15 @@ def show_publication_results(data):
             "Publication metadata retrieved from PubMed and Crossref. "
             "These records have not been assessed for support of specific claims."
         )
+    )
+
+    st.caption(
+        "வெளியீட்டு இணையதளங்கள் வேறு தளங்களுக்கு திருப்பிவிடப்படலாம்; "
+        "இறுதியாகத் திறக்கப்படும் தளத்தின் பாதுகாப்பை இந்தச் செயலி உறுதி செய்ய முடியாது."
+        if language == "தமிழ்"
+        else
+        "External publication pages may redirect to other websites; "
+        "this app cannot guarantee the safety of the final destination."
     )
 
     publications = data.get("publications", [])
@@ -1210,16 +1248,20 @@ def is_valid_publication_url(url):
         if parsed.port not in (None, 443):
             return False
 
-        allowed_domains = {
-            "pubmed.ncbi.nlm.nih.gov",
-            "doi.org"
-        }
+        if parsed.query or parsed.fragment:
+            return False
 
-        return (
-            parsed.hostname is not None
-            and parsed.hostname.lower() in allowed_domains
-            and bool(parsed.path.strip("/"))
-        )
+        host = (parsed.hostname or "").lower()
+        path = parsed.path
+
+        if host == "pubmed.ncbi.nlm.nih.gov":
+            return bool(re.fullmatch(r"/\d+/?", path))
+
+        if host == "doi.org":
+            doi = path.lstrip("/")
+            return bool(doi and normalize_doi(doi) == doi)
+
+        return False
 
     except ValueError:
         return False
