@@ -28,7 +28,7 @@ st.set_page_config(
     layout="centered"
 )
 
-# V5.5 BOTANICAL MOBILE-FIRST THEME
+# V5.5.1 BOTANICAL THEME — ACCESSIBLE TEXT CONTRAST
 st.markdown(
     """
     <style>
@@ -40,7 +40,15 @@ st.markdown(
         --plant-earth: #A97848;
     }
 
+    /* Explicit light-theme variables prevent dark-mode text
+       from appearing pale on the cream page. */
     .stApp {
+        --text-color: #26382B;
+        --secondary-text-color: #4B5B50;
+        --background-color: #FFFCF5;
+        --secondary-background-color: #F0F7EA;
+        --primary-color: #347A45;
+        color: #26382B !important;
         background: linear-gradient(
             180deg, #F5FAF1 0%, #FFFCF5 55%, #F5FAF1 100%
         );
@@ -52,15 +60,34 @@ st.markdown(
         max-width: 1100px;
     }
 
+    /* Main text, captions, labels and widget descriptions. */
+    .stApp p,
+    .stApp label,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stRadio"] label,
+    .stApp [data-testid="stFileUploader"] section,
+    .stApp [data-testid="stFileUploader"] small,
+    .stApp [data-testid="stFileUploader"] span {
+        color: #26382B !important;
+    }
+
     h1, h2, h3 {
         color: #245B38 !important;
         letter-spacing: -0.02em;
     }
 
+    /* Radio labels and selected options remain readable. */
+    .stApp [data-testid="stRadio"] div[role="radio"] p {
+        color: #26382B !important;
+    }
+
+    /* Primary action button. */
     div.stButton > button[kind="primary"] {
-        background: #347A45;
-        border: 1px solid #245B38;
-        color: white;
+        background: #347A45 !important;
+        border: 1px solid #245B38 !important;
+        color: #FFFFFF !important;
         border-radius: 14px;
         min-height: 3rem;
         font-weight: 700;
@@ -68,16 +95,27 @@ st.markdown(
     }
 
     div.stButton > button[kind="primary"]:hover {
-        background: #245B38;
-        border-color: #245B38;
-        color: white;
+        background: #245B38 !important;
+        border-color: #245B38 !important;
+        color: #FFFFFF !important;
     }
 
+    /* Upload area: light surface with dark readable text. */
     div[data-testid="stFileUploader"] {
-        background: #F0F7EA;
+        background: #F0F7EA !important;
         border: 1px dashed #72A85A;
         border-radius: 16px;
         padding: 0.5rem;
+    }
+
+    div[data-testid="stFileUploader"] section {
+        background: #F0F7EA !important;
+    }
+
+    div[data-testid="stFileUploader"] button {
+        background: #FFFFFF !important;
+        color: #26382B !important;
+        border: 1px solid #A8BDA0 !important;
     }
 
     div[data-testid="stExpander"] {
@@ -124,6 +162,7 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
 
 if "language" not in st.session_state:
     st.session_state.language = "English"
