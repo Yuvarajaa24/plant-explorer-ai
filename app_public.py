@@ -11,6 +11,7 @@ import streamlit as st
 
 from PIL import Image
 from google import genai
+from google.genai import types
 
 from gbif_description_helper_v5_3 import fetch_gbif_description
 from paar_translation_helper_v5_3 import (
@@ -77,7 +78,17 @@ st.divider()
 def get_client():
 
     return genai.Client(
-        api_key=os.environ["GEMINI_API_KEY"]
+        api_key=os.environ["GEMINI_API_KEY"],
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(
+                attempts=2,
+                initial_delay=1.0,
+                max_delay=2.0,
+                exp_base=2.0,
+                jitter=0.2,
+                http_status_codes=list(range(500, 600)),
+            )
+        ),
     )
 
 
