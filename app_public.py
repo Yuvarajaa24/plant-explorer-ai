@@ -267,6 +267,60 @@ st.markdown(
         opacity: 1 !important;
     }
 
+
+    /* V5.5.6: distinguish alert types using their Streamlit icon markers. */
+    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) {
+        background: #E7F1FA !important;
+        border-color: #8AB4D6 !important;
+        border-left-color: #28628F !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) {
+        background: #E5F0DE !important;
+        border-color: #72A85A !important;
+        border-left-color: #347A45 !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) {
+        background: #FFF2D6 !important;
+        border-color: #D6A64B !important;
+        border-left-color: #94620C !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) {
+        background: #FBE8E7 !important;
+        border-color: #D99A96 !important;
+        border-left-color: #A83232 !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) *,
+    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) p,
+    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) span {
+        color: #183B56 !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) *,
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) p,
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) span {
+        color: #1F3025 !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) *,
+    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) p,
+    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) span {
+        color: #593B08 !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) *,
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) p,
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) span {
+        color: #702525 !important;
+        opacity: 1 !important;
+    }
+
     /* Accessible checkbox and radio accent. */
     .stApp input[type="checkbox"],
     .stApp input[type="radio"] {
@@ -1739,83 +1793,140 @@ def _v55_export_text(value):
 
 def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety, language):
     from PIL import ImageDraw, ImageFont
+    import os
 
-    width, height = 1080, 1350
-    poster = Image.new("RGB", (width, height), "#f5f8f1")
+    is_tamil = language == "தமிழ்"
+    tamil_path = _v55_find_tamil_font()
+    latin_path = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+
+    if not os.path.isfile(latin_path):
+        latin_path = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+    if not os.path.isfile(latin_path):
+        raise RuntimeError("English export font is unavailable.")
+    if is_tamil and (not tamil_path or not os.path.isfile(tamil_path)):
+        raise RuntimeError("Tamil export font is unavailable.")
+
+    layout = ImageFont.Layout.RAQM
+    title_size = 54 if is_tamil else 48
+    body_size = 33 if is_tamil else 30
+    small_size = 27 if is_tamil else 24
+
+    latin_title = ImageFont.truetype(latin_path, title_size, layout_engine=layout)
+    latin_body = ImageFont.truetype(latin_path, body_size, layout_engine=layout)
+    latin_small = ImageFont.truetype(latin_path, small_size, layout_engine=layout)
+
+    if is_tamil:
+        tamil_title = ImageFont.truetype(tamil_path, title_size, layout_engine=layout)
+        tamil_body = ImageFont.truetype(tamil_path, body_size, layout_engine=layout)
+        tamil_small = ImageFont.truetype(tamil_path, small_size, layout_engine=layout)
+    else:
+        tamil_title = tamil_body = tamil_small = None
+
+    width = 1080
+    margin = 75
+    text_width = width - 2 * margin
+    poster = Image.new("RGB", (width, 12000), "#f5f8f1")
     draw = ImageDraw.Draw(poster)
 
-    font_path = _v55_find_tamil_font()
+    def is_tamil_char(char):
+        return 0x0B80 <= ord(char) <= 0x0BFF
 
-    if language == "தமிழ்" and not font_path:
-        raise RuntimeError(
-            "Tamil font is unavailable. Install fonts-noto-core and restart "
-            "the app before creating a Tamil poster."
-        )
+    def get_runs(text, latin_font, tamil_font):
+        runs = []
+        current = ""
+        current_is_tamil = None
+        for char in str(text):
+            tamil_char = is_tamil_char(char) and tamil_font is not None
+            if current and tamil_char != current_is_tamil:
+                runs.append((current, tamil_font if current_is_tamil else latin_font, "ta" if current_is_tamil else "en"))
+                current = ""
+            current += char
+            current_is_tamil = tamil_char
+        if current:
+            runs.append((current, tamil_font if current_is_tamil else latin_font, "ta" if current_is_tamil else "en"))
+        return runs
 
-    if not font_path:
-        fallback_candidates = []
-        for pattern in (
-            "/usr/share/fonts/**/*.ttf",
-            "/usr/local/share/fonts/**/*.ttf",
-        ):
-            fallback_candidates.extend(glob.glob(pattern, recursive=True))
+    def mixed_width(text, latin_font, tamil_font):
+        total = 0
+        for run, font, script in get_runs(text, latin_font, tamil_font):
+            total += font.getlength(run, language=script)
+        return total
 
-        preferred = [
-            path for path in fallback_candidates
-            if Path(path).name in (
-                "LiberationSans-Regular.ttf",
-                "DejaVuSans.ttf",
-            )
-        ]
-        font_path = preferred[0] if preferred else (
-            fallback_candidates[0] if fallback_candidates else None
-        )
+    def draw_mixed(text, x, y, latin_font, tamil_font, fill):
+        cursor = x
+        max_height = 0
+        for run, font, script in get_runs(text, latin_font, tamil_font):
+            box = draw.textbbox((cursor, y), run, font=font, language=script)
+            draw.text((cursor, y), run, font=font, fill=fill, language=script)
+            cursor += font.getlength(run, language=script)
+            max_height = max(max_height, box[3] - box[1])
+        return max_height
 
-    if font_path:
-        title_font = ImageFont.truetype(font_path, 48 if language != "தமிழ்" else 54, layout_engine=ImageFont.Layout.RAQM)
-        body_font = ImageFont.truetype(font_path, 29 if language != "தமிழ்" else 32, layout_engine=ImageFont.Layout.RAQM)
-        small_font = ImageFont.truetype(font_path, 23 if language != "தமிழ்" else 25, layout_engine=ImageFont.Layout.RAQM)
-    else:
-        title_font = ImageFont.load_default()
-        body_font = ImageFont.load_default()
-        small_font = ImageFont.load_default()
+    def wrap_mixed(value, latin_font, tamil_font, max_width):
+        value = str(value or "").replace("\\r", " ").replace("\\n", " ").strip()
+        if not value:
+            return []
+        lines = []
+        current = ""
+        for word in value.split():
+            candidate = word if not current else current + " " + word
+            if mixed_width(candidate, latin_font, tamil_font) <= max_width:
+                current = candidate
+            else:
+                if current:
+                    lines.append(current)
+                current = word
+        if current:
+            lines.append(current)
+        return lines
 
-    draw.rounded_rectangle((35, 35, 1045, 1315), radius=34, fill="white", outline="#d6e3d1", width=4)
-    draw.text((75, 65), "PLANT EXPLORER AI", font=small_font, fill="#46634a")
+    def draw_wrapped(value, x, y, latin_font, tamil_font, fill, max_width, gap=12):
+        lines = wrap_mixed(value, latin_font, tamil_font, max_width)
+        line_height = max(latin_font.getbbox("Ag")[3], tamil_font.getbbox("அ") [3] if tamil_font else 0) + gap
+        for line in lines:
+            actual_height = draw_mixed(line, x, y, latin_font, tamil_font, fill)
+            y += max(line_height, actual_height + gap)
+        return y
+
+    draw.rounded_rectangle((35, 35, 1045, 11965), radius=34, fill="white", outline="#d6e3d1", width=4)
+    y = 65
+    y = draw_wrapped("PLANT EXPLORER AI", margin, y, latin_small, tamil_small, "#46634a", text_width)
 
     if image_bytes:
+        from io import BytesIO
         photo = Image.open(BytesIO(image_bytes)).convert("RGB")
         photo.thumbnail((900, 520))
-        x = (width - photo.width) // 2
-        y = 125
-        poster.paste(photo, (x, y))
+        poster.paste(photo, ((width - photo.width) // 2, y + 10))
+        y += photo.height + 55
 
-    y = 680
-    for value, font, fill in (
-        (common_name or scientific_name or "Plant identification", title_font, "#244b2c"),
-        (scientific_name, small_font, "#53645a"),
-    ):
-        if value:
-            draw.text((75, y), str(value)[:90], font=font, fill=fill)
-            y += 75 if font == title_font else 55
+    title = common_name or scientific_name or "Plant identification"
+    y = draw_wrapped(title, margin, y, latin_title, tamil_title, "#244b2c", text_width, 14)
+    if scientific_name:
+        y = draw_wrapped(scientific_name, margin, y + 4, latin_small, tamil_small, "#53645a", text_width)
 
-    y += 12
-    for fact in facts[:4]:
-        text = "• " + str(fact).replace("\n", " ")[:105]
-        draw.text((85, y), text, font=body_font, fill="#34463a")
-        y += 68
+    y += 18
+    for fact in (facts or []):
+        # A normal hyphen avoids unsupported decorative bullet glyphs.
+        y = draw_wrapped("- " + str(fact), margin + 8, y, latin_body, tamil_body, "#34463a", text_width - 16, 13)
+        y += 5
 
-    y = min(y + 12, 1150)
-    draw.rounded_rectangle((65, y, 1015, y + 115), radius=18, fill="#fff3dc")
-    safety_text = safety or (
-        "Do not consume or use a plant based only on photo identification."
-        if language != "தமிழ்"
-        else "புகைப்பட அடையாளத்தை மட்டும் வைத்து தாவரத்தை உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-    )
-    draw.text((90, y + 25), str(safety_text)[:115], font=small_font, fill="#684b20")
-    draw.text((75, 1260), "Educational information • AI identification may be incorrect",
-              font=small_font, fill="#68776b")
+    if not safety:
+        safety = ("புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்." if is_tamil else "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification.")
 
+    safety_lines = wrap_mixed(safety, latin_small, tamil_small, text_width - 55)
+    safety_height = max(110, 35 + len(safety_lines) * (small_size + 20) + 25)
+    draw.rounded_rectangle((margin - 10, y + 12, width - margin + 10, y + 12 + safety_height), radius=18, fill="#fff3dc", outline="#9a7138", width=2)
+    safety_y = y + 38
+    for line in safety_lines:
+        draw_mixed(line, margin + 12, safety_y, latin_small, tamil_small, "#493313")
+        safety_y += small_size + 20
+
+    y += safety_height + 55
+    footer = "Educational information - AI identification may be incorrect"
+    y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
+
+    final_height = min(max(y + 55, 700), 11950)
+    poster = poster.crop((0, 0, width, final_height))
     output = BytesIO()
     poster.save(output, format="PNG", optimize=True)
     return output.getvalue()
