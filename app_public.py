@@ -1934,47 +1934,159 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
 
 def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety, language):
     from PIL import ImageDraw, ImageFont
+    import os
 
     is_tamil = language == "தமிழ்"
-    font_path = _v55_find_tamil_font() if is_tamil else None
 
-    if is_tamil and not font_path:
-        raise RuntimeError(
-            "Tamil font is unavailable. Install fonts-noto-core before PDF export."
-        )
+    tamil_path = _v55_find_tamil_font()
+    latin_path = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
 
-    if not font_path:
-        candidates = []
-        for pattern in (
-            "/usr/share/fonts/**/*.ttf",
-            "/usr/local/share/fonts/**/*.ttf",
-        ):
-            candidates.extend(glob.glob(pattern, recursive=True))
-        preferred = [
-            p for p in candidates
-            if Path(p).name == "LiberationSans-Regular.ttf"
-        ]
-        font_path = preferred[0] if preferred else (
-            candidates[0] if candidates else None
-        )
+    if not os.path.isfile(latin_path):
+        latin_path = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 
-    def load_font(size):
-        if font_path:
-            return ImageFont.truetype(
-                font_path, size,
-                layout_engine=ImageFont.Layout.RAQM
-            )
-        return ImageFont.load_default()
+    if not os.path.isfile(latin_path):
+        raise RuntimeError("English PDF font is unavailable.")
+
+    if is_tamil and (not tamil_path or not os.path.isfile(tamil_path)):
+        raise RuntimeError("Tamil PDF font is unavailable.")
+
+    layout = ImageFont.Layout.RAQM
+
+    def load_font(path, size):
+        return ImageFont.truetype(path, size, layout_engine=layout)
 
     width, height = 1275, 1800
     page = Image.new("RGB", (width, height), "#f5f8f1")
     draw = ImageDraw.Draw(page)
 
-    title_font = load_font(55)
-    name_font = load_font(43)
-    body_font = load_font(32)
-    small_font = load_font(25)
-    heading_font = load_font(36)
+    sizes = {
+        "title": 55,
+        "name": 43,
+        "body": 32,
+        "small": 25,
+        "heading": 36,
+    }
+
+    latin_fonts = {
+        key: load_font(latin_path, size)
+        for key, size in sizes.items()
+    }
+
+    tamil_fonts = (
+        {
+            key: load_font(tamil_path, size)
+            for key, size in sizes.items()
+        }
+        if tamil_path and os.path.isfile(tamil_path) else None
+    )
+
+    def is_tamil_char(char):
+        return 0x0B80 <= ord(char) <= 0x0BFF
+
+    def get_runs(text, key):
+        runs = []
+        current = ""
+        current_tamil = None
+
+        for char in str(text):
+            use_tamil = is_tamil_char(char) and tamil_fonts is not None
+            if current and use_tamil != current_tamil:
+                font = tamil_fonts[key] if current_tamil else latin_fonts[key]
+                script = "ta" if current_tamil else "en"
+                runs.append((current, font, script))
+                current = ""
+
+            current += char
+            current_tamil = use_tamil
+
+        if current:
+            font = tamil_fonts[key] if current_tamil else latin_fonts[key]
+            script = "ta" if current_tamil else "en"
+            runs.append((current, font, script))
+
+        return runs
+
+    def mixed_width(text, key):
+        return sum(
+            font.getlength(run, language=script)
+            for run, font, script in get_runs(text, key)
+        )
+
+    def draw_mixed(text, x, y, key, fill):
+        cursor = x
+        max_height = 0
+
+        for run, font, script in get_runs(text, key):
+            box = draw.textbbox(
+                (cursor, y), run, font=font, language=script
+            )
+            draw.text(
+                (cursor, y), run, font=font,
+                fill=fill, language=script
+            )
+            cursor += font.getlength(run, language=script)
+            max_height = max(max_height, box[3] - box[1])
+
+        return max_height
+
+    def wrap_mixed(text, key, max_width):
+        text = str(text or "").replace("\n", " ").replace("\r", " ").strip()
+
+        if not text:
+            return []
+
+        lines = []
+        current = ""
+
+        for word in text.split():
+            candidate = word if not current else current + " " + word
+
+            if mixed_width(candidate, key) <= max_width:
+                current = candidate
+            else:
+                if current:
+                    lines.append(current)
+
+                if mixed_width(word, key) <= max_width:
+                    current = word
+                else:
+                    # Split exceptionally long unbroken words safely.
+                    piece = ""
+                    for char in word:
+                        trial = piece + char
+                        if piece and mixed_width(trial, key) > max_width:
+                            lines.append(piece)
+                            piece = char
+                        else:
+                            piece = trial
+                    current = piece
+
+        if current:
+            lines.append(current)
+
+        return lines
+
+    def line_height(key, gap):
+        latin_height = latin_fonts[key].getbbox("Ag")[3]
+        tamil_height = (
+            tamil_fonts[key].getbbox("அ")[3]
+            if tamil_fonts is not None else 0
+        )
+        return max(latin_height, tamil_height) + gap
+
+    def wrapped(text, key, x, y, max_width, fill,
+                line_gap=12, max_lines=4):
+        lines = wrap_mixed(text, key, max_width)
+
+        for line in lines[:max_lines]:
+            actual_height = draw_mixed(line, x, y, key, fill)
+            y += max(line_height(key, line_gap), actual_height + line_gap)
+
+        if len(lines) > max_lines:
+            draw_mixed("...", x, y, key, fill)
+            y += line_height(key, line_gap)
+
+        return y
 
     draw.rounded_rectangle(
         (35, 35, width - 35, height - 35),
@@ -1984,82 +2096,58 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
     margin = 90
     y = 75
 
-    def wrapped(text, font, x, y, max_width, fill, line_gap=12, max_lines=4):
-        text = str(text or "").replace("\n", " ").strip()
-        if not text:
-            return y
-
-        words = text.split()
-        lines = []
-        current = ""
-
-        for word in words:
-            trial = f"{current} {word}".strip()
-            if current and draw.textlength(trial, font=font) > max_width:
-                lines.append(current)
-                current = word
-            else:
-                current = trial
-
-        if current:
-            lines.append(current)
-
-        for line in lines[:max_lines]:
-            draw.text((x, y), line, font=font, fill=fill)
-            box = draw.textbbox((x, y), line, font=font)
-            y = box[3] + line_gap
-
-        if len(lines) > max_lines:
-            draw.text((x, y), "...", font=font, fill=fill)
-            y += draw.textbbox((x, y), "...", font=font)[3] - y + line_gap
-
-        return y
-
-    draw.text(
-        (margin, y), "PLANT EXPLORER AI",
-        font=small_font, fill="#46634a"
+    y = wrapped(
+        "PLANT EXPLORER AI", "small",
+        margin, y, width - 2 * margin,
+        "#46634a", max_lines=1
     )
-    y += 65
+    y += 25
 
     if image_bytes:
         photo = Image.open(BytesIO(image_bytes)).convert("RGB")
-        photo.thumbnail((width - 2 * margin, 500), Image.Resampling.LANCZOS)
+        photo.thumbnail(
+            (width - 2 * margin, 500),
+            Image.Resampling.LANCZOS
+        )
         x = (width - photo.width) // 2
         page.paste(photo, (x, y))
         y += photo.height + 35
 
     y = wrapped(
         common_name or scientific_name or "Plant identification",
-        title_font, margin, y, width - 2 * margin,
+        "title", margin, y, width - 2 * margin,
         "#244b2c", line_gap=10, max_lines=2
     )
 
     if scientific_name:
         y = wrapped(
-            scientific_name, small_font, margin, y + 8,
-            width - 2 * margin, "#53645a", max_lines=2
+            scientific_name, "small",
+            margin, y + 8, width - 2 * margin,
+            "#53645a", max_lines=2
         )
 
     y += 22
+
     heading = "முக்கியத் தகவல்கள்" if is_tamil else "Key information"
     y = wrapped(
-        heading, heading_font, margin, y,
+        heading, "heading", margin, y,
         width - 2 * margin, "#46634a", max_lines=1
     )
     y += 8
 
     for fact in list(facts or [])[:4]:
         y = wrapped(
-            "• " + str(fact), body_font, margin + 12, y,
-            width - 2 * margin - 24, "#34463a",
-            line_gap=9, max_lines=3
+            "- " + str(fact), "body",
+            margin + 12, y, width - 2 * margin - 24,
+            "#34463a", line_gap=9, max_lines=3
         )
         y += 8
 
     y += 15
+
     safety_heading = "பாதுகாப்பு" if is_tamil else "Safety"
     y = wrapped(
-        safety_heading, heading_font, margin, y,
+        safety_heading, "heading", margin, y,
         width - 2 * margin, "#8a5a20", max_lines=1
     )
 
@@ -2069,16 +2157,25 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         "Do not consume or use a plant based only on photo identification."
     )
 
+    safety_lines = wrap_mixed(safety_text, "body", width - 2 * margin - 55)
     safety_top = y + 8
+    safety_line_height = line_height("body", 10)
+    safety_box_height = max(
+        190, 45 + len(safety_lines) * safety_line_height + 20
+    )
+
     draw.rounded_rectangle(
-        (margin - 15, safety_top, width - margin + 15, safety_top + 190),
+        (margin - 15, safety_top,
+         width - margin + 15, safety_top + safety_box_height),
         radius=20, fill="#fff3dc"
     )
-    wrapped(
-        safety_text, body_font, margin + 10, safety_top + 22,
-        width - 2 * margin - 20, "#684b20",
-        line_gap=10, max_lines=4
-    )
+
+    safety_y = safety_top + 22
+    for line in safety_lines:
+        actual_height = draw_mixed(
+            line, margin + 10, safety_y, "body", "#684b20"
+        )
+        safety_y += max(safety_line_height, actual_height + 10)
 
     footer = (
         "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
@@ -2087,8 +2184,9 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         "Educational information only. AI identification may be incorrect. "
         "GBIF taxonomy records do not verify the uploaded photograph."
     )
+
     wrapped(
-        footer, small_font, margin, height - 170,
+        footer, "small", margin, height - 170,
         width - 2 * margin, "#68776b",
         line_gap=8, max_lines=3
     )
@@ -2096,6 +2194,7 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
     output = BytesIO()
     page.save(output, format="PDF", resolution=150.0)
     return output.getvalue()
+
 
 
 
