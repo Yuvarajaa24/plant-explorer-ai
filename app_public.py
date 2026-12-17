@@ -25,7 +25,7 @@ from paar_translation_helper_v5_3 import (
 st.set_page_config(
     page_title="Plant Explorer AI",
     page_icon="🌿",
-    layout="centered"
+    layout="wide"
 )
 
 # V5.5.2 BOTANICAL THEME — HIGH READABILITY
@@ -55,7 +55,7 @@ st.markdown(
     .stAppViewContainer .main .block-container {
         padding-top: 1.4rem;
         padding-bottom: 1.5rem;
-        max-width: 1100px;
+        max-width: 1480px;
     }
 
     /* Strong, consistent text contrast across the whole app. */
@@ -330,7 +330,7 @@ st.markdown(
     /* Desktop image sizing only; mobile layout remains unchanged. */
     @media (min-width: 641px) {
         div[data-testid="stImage"] img {
-            max-width: 560px !important;
+            max-width: 440px !important;
             width: 100% !important;
             height: auto !important;
             display: block;
@@ -369,6 +369,15 @@ st.markdown(
     }
 
     @media (max-width: 640px) {
+        div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="column"] {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+
         .stAppViewContainer .main .block-container {
             padding: 0.8rem 0.8rem 1rem;
         }
@@ -2505,28 +2514,38 @@ if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(
-        image,
-        caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-        width="stretch"
-    )
+    with st.container(key="v5511_upload_layout"):
+        _upload_photo_col, _upload_intro_col = st.columns(
+            [1, 1.15],
+            gap="large",
+            vertical_alignment="center"
+        )
 
-    st.subheader(
-        "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
-    )
+        with _upload_photo_col:
+            st.image(
+                image,
+                caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+                width="stretch"
+            )
 
-    st.write(
-        "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-        if language == "தமிழ்"
-        else "Discover the plant's name, characteristics and interesting facts."
-    )
+        with _upload_intro_col:
+            st.subheader(
+                "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
+            )
 
-    identify_button = st.button(
-        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-        type="primary",
-        width="stretch"
-    )
-    render_botanical_welcome_card()
+            st.write(
+                "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
+                if language == "தமிழ்"
+                else "Discover the plant's name, characteristics and interesting facts."
+            )
+
+            identify_button = st.button(
+                "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                type="primary",
+                width="stretch"
+            )
+
+            render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
