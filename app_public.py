@@ -144,22 +144,34 @@ st.markdown(
         overflow: hidden;
     }
 
-    /* Expander headings: consistent botanical interaction states. */
+    /* Expander headings: neutral touch states and accessible green keyboard focus. */
     div[data-testid="stExpander"] summary,
     div[data-testid="stExpander"] summary *,
     div[data-testid="stExpander"] summary:hover,
-    div[data-testid="stExpander"] summary:hover * ,
+    div[data-testid="stExpander"] summary:hover *,
     div[data-testid="stExpander"] summary:active,
     div[data-testid="stExpander"] summary:active * {
         color: #245B38 !important;
-        background-color: transparent !important;
+        background: transparent !important;
+        -webkit-tap-highlight-color: transparent !important;
     }
 
+    /* Remove Streamlit's built-in interaction shadow. */
     div[data-testid="stExpander"] summary:focus,
+    div[data-testid="stExpander"] summary:focus *,
+    div[data-testid="stExpander"] summary:active,
+    div[data-testid="stExpander"] summary:active * {
+        box-shadow: none !important;
+        outline: none !important;
+        background: transparent !important;
+    }
+
+    /* Keep a clear keyboard focus indicator. */
     div[data-testid="stExpander"] summary:focus-visible {
         outline: 2px solid #347A45 !important;
-        outline-offset: 3px;
-        border-radius: 8px;
+        outline-offset: 3px !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
     }
 
     div[data-testid="stMetric"] {
@@ -251,58 +263,66 @@ st.markdown(
         background: rgba(255, 255, 255, 0.88);
     }
 
-    /* V5.5.10: consolidated, high-contrast alert styling. */
+    /* Alerts: style Streamlit's visible inner container. */
     div[data-testid="stAlert"] {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
         border: 1px solid #72A85A !important;
         border-left: 5px solid #347A45 !important;
         border-radius: 14px !important;
         opacity: 1 !important;
+        background: #E5F0DE !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {
         background: #E7F1FA !important;
         border-color: #8AB4D6 !important;
         border-left-color: #28628F !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
         background: #E5F0DE !important;
         border-color: #72A85A !important;
         border-left-color: #347A45 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) {
-        background: #FFF2D6 !important;
-        border-color: #D6A64B !important;
-        border-left-color: #94620C !important;
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {
+        background: #FFF9EC !important;
+        border-color: #D6B96C !important;
+        border-left-color: #B78A2F !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {
         background: #FBE8E7 !important;
         border-color: #D99A96 !important;
         border-left-color: #A83232 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) p {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) p {
         color: #183B56 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) p {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) p {
         color: #1F3025 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) p {
-        color: #593B08 !important;
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) p {
+        color: #1F3025 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) p {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) p {
         color: #702525 !important;
         opacity: 1 !important;
     }
