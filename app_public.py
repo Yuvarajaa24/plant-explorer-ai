@@ -25,7 +25,7 @@ from paar_translation_helper_v5_3 import (
 st.set_page_config(
     page_title="Plant Explorer AI",
     page_icon="🌿",
-    layout="wide"
+    layout="centered"
 )
 
 # V5.5.2 BOTANICAL THEME — HIGH READABILITY
@@ -55,7 +55,7 @@ st.markdown(
     .stAppViewContainer .main .block-container {
         padding-top: 1.4rem;
         padding-bottom: 1.5rem;
-        max-width: 1480px;
+        max-width: 1100px;
     }
 
     /* Strong, consistent text contrast across the whole app. */
@@ -330,13 +330,25 @@ st.markdown(
     /* Desktop image sizing only; mobile layout remains unchanged. */
     @media (min-width: 641px) {
         div[data-testid="stImage"] img {
-            max-width: 440px !important;
+            max-width: 400px !important;
             width: 100% !important;
             height: auto !important;
             display: block;
             margin-left: auto !important;
             margin-right: auto !important;
         }
+    }
+
+    /* V5.5.13: Slightly larger English-only introductory text. */
+    div.st-key-v5513_english_intro
+    [data-testid="stCaptionContainer"] p {
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
+    }
+
+    /* Enlarge only the English language option. */
+    div.st-key-language [role="radiogroup"] label:first-of-type p {
+        font-size: 1.05rem !important;
     }
 
     /* Visible, high-contrast image expand control. */
@@ -415,27 +427,35 @@ st.title(
     else "🌿 Plant Explorer AI"
 )
 
+st.markdown(
+    '<div style="margin-bottom:0.25rem;">'
+    '🌐 <span style="font-size:1.05rem;font-weight:600;">Language</span>'
+    ' / <span>மொழி</span></div>',
+    unsafe_allow_html=True
+)
+
 language = st.radio(
-    "🌐 Language / மொழி",
+    "Language / மொழி",
     ["English", "தமிழ்"],
     horizontal=True,
-    key="language"
+    key="language",
+    label_visibility="collapsed"
 )
 
 if language == "தமிழ்":
     st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
-else:
     st.caption(
-        "Discover plants around you. "
-        "Upload a photograph to explore the plant."
+        "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
     )
-
-st.caption(
-    "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
-    if language == "தமிழ்"
-    else
-    "📱 On mobile, choose Camera from the photo picker if your device offers that option."
-)
+else:
+    with st.container(key="v5513_english_intro"):
+        st.caption(
+            "Discover plants around you. "
+            "Upload a photograph to explore the plant."
+        )
+        st.caption(
+            "📱 On mobile, choose Camera from the photo picker if your device offers that option."
+        )
 
 st.divider()
 
