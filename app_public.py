@@ -136,29 +136,30 @@ st.markdown(
         border: 1px solid #829A7B !important;
     }
 
-    /* Curious about this plant: st.info card, not a button.
-       Pale green surface + dark text for clear contrast. */
-    div[data-testid="stAlert"] {
-        background: #E5F0DE !important;
-        border: 1px solid #72A85A !important;
-        border-left: 5px solid #347A45 !important;
-        border-radius: 14px;
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
-    div[data-testid="stAlert"] *,
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span {
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
+    /* Preserve the original expander container appearance. */
     div[data-testid="stExpander"] {
-        border: 1px solid #B8CFAC;
-        border-radius: 15px;
-        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #B8CFAC !important;
+        border-radius: 15px !important;
+        background: rgba(255, 255, 255, 0.94) !important;
         overflow: hidden;
+    }
+
+    /* Expander headings: consistent botanical interaction states. */
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary *,
+    div[data-testid="stExpander"] summary:hover,
+    div[data-testid="stExpander"] summary:hover * ,
+    div[data-testid="stExpander"] summary:active,
+    div[data-testid="stExpander"] summary:active * {
+        color: #245B38 !important;
+        background-color: transparent !important;
+    }
+
+    div[data-testid="stExpander"] summary:focus,
+    div[data-testid="stExpander"] summary:focus-visible {
+        outline: 2px solid #347A45 !important;
+        outline-offset: 3px;
+        border-radius: 8px;
     }
 
     div[data-testid="stMetric"] {
@@ -250,25 +251,14 @@ st.markdown(
         background: rgba(255, 255, 255, 0.88);
     }
 
-    /* Keep all Streamlit alert types readable and botanical.
-       Status-specific colours are not assumed without live DOM verification. */
+    /* V5.5.10: consolidated, high-contrast alert styling. */
     div[data-testid="stAlert"] {
-        background: #E5F0DE !important;
         border: 1px solid #72A85A !important;
         border-left: 5px solid #347A45 !important;
-        color: #1F3025 !important;
+        border-radius: 14px !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"] *,
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span {
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
-
-    /* V5.5.6: distinguish alert types using their Streamlit icon markers. */
     div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) {
         background: #E7F1FA !important;
         border-color: #8AB4D6 !important;
@@ -294,31 +284,62 @@ st.markdown(
     }
 
     div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) span {
+    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) p {
         color: #183B56 !important;
         opacity: 1 !important;
     }
 
     div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) span {
+    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) p {
         color: #1F3025 !important;
         opacity: 1 !important;
     }
 
     div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) span {
+    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) p {
         color: #593B08 !important;
         opacity: 1 !important;
     }
 
     div[data-testid="stAlert"]:has([data-testid="stIconError"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) span {
+    div[data-testid="stAlert"]:has([data-testid="stIconError"]) p {
         color: #702525 !important;
         opacity: 1 !important;
+    }
+
+    /* Desktop image sizing only; mobile layout remains unchanged. */
+    @media (min-width: 641px) {
+        div[data-testid="stImage"] img {
+            max-width: 560px !important;
+            width: 100% !important;
+            height: auto !important;
+            display: block;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
+
+    /* Visible, high-contrast image expand control. */
+    div[data-testid="stImage"] button[aria-label="View fullscreen"],
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"] {
+        background: #245B38 !important;
+        border: 2px solid #FFFFFF !important;
+        color: #FFFFFF !important;
+        opacity: 1 !important;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    div[data-testid="stImage"] button[aria-label="View fullscreen"] *,
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"] * {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stImage"] button[aria-label="View fullscreen"]:focus-visible,
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"]:focus-visible {
+        outline: 3px solid #72A85A !important;
+        outline-offset: 2px;
     }
 
     /* Accessible checkbox and radio accent. */
