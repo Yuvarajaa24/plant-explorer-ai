@@ -3265,7 +3265,16 @@ if uploaded_file:
                                 mime="image/png",
                                 use_container_width=True
                             )
-                        except Exception:
+                        except Exception as _v55_png_exc:
+                            try:
+                                import traceback as _v55_traceback
+                                st.session_state["_v55_png_diagnostic"] = {
+                                    "type": type(_v55_png_exc).__name__[:120],
+                                    "message": str(_v55_png_exc)[:1000],
+                                    "traceback": _v55_traceback.format_exc()[:12000],
+                                }
+                            except Exception:
+                                pass
                             logging.exception("V5.5 PNG export failed")
                             st.warning(
                                 "PNG படத்தை உருவாக்க முடியவில்லை."
@@ -3293,6 +3302,28 @@ if uploaded_file:
                                 if language == "தமிழ்"
                                 else "PDF report could not be generated."
                             )
+
+                if st.session_state.get("_v55_png_diagnostic"):
+                    try:
+                        import hmac as _v55_hmac
+                        _v55_diag_token = st.secrets.get("V55_DIAGNOSTIC_TOKEN", "")
+                    except Exception:
+                        _v55_diag_token = ""
+
+                    if _v55_diag_token:
+                        with st.expander("Admin: PNG export diagnostic"):
+                            _v55_entered_token = st.text_input(
+                                "Admin diagnostic token",
+                                type="password",
+                                key="_v55_diag_token_input"
+                            )
+                            if _v55_entered_token and _v55_hmac.compare_digest(
+                                str(_v55_entered_token), str(_v55_diag_token)
+                            ):
+                                _v55_diag = st.session_state["_v55_png_diagnostic"]
+                                st.write("Exception:", _v55_diag.get("type", "Unknown"))
+                                st.write("Message:", _v55_diag.get("message", ""))
+                                st.code(_v55_diag.get("traceback", ""), language="text")
 
             except Exception:
                 logging.exception("V5.5 export preparation failed")
