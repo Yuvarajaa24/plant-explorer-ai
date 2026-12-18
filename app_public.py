@@ -410,12 +410,13 @@ st.markdown(
             box-shadow: 0 3px 12px rgba(36, 91, 56, 0.08);
         }
 
+        /* Restore the original mobile flow: photo first, Ready to explore below. */
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
             display: flex !important;
-            flex-direction: row !important;
+            flex-direction: column !important;
             flex-wrap: nowrap !important;
-            align-items: flex-start !important;
-            gap: 0.35rem !important;
+            align-items: stretch !important;
+            gap: 0.9rem !important;
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
@@ -424,9 +425,9 @@ st.markdown(
 
         div.st-key-v5511_upload_layout [data-testid="column"] {
             box-sizing: border-box !important;
-            flex: 0 0 calc((100% - 0.35rem) / 2) !important;
-            width: calc((100% - 0.35rem) / 2) !important;
-            max-width: calc((100% - 0.35rem) / 2) !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
             min-width: 0 !important;
             padding: 0 !important;
             overflow-wrap: anywhere !important;
@@ -497,10 +498,10 @@ st.markdown(
     @media (max-width: 640px) {
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
             display: flex !important;
-            flex-direction: row !important;
+            flex-direction: column !important;
             flex-wrap: nowrap !important;
-            align-items: flex-start !important;
-            gap: 0.35rem !important;
+            align-items: stretch !important;
+            gap: 0.9rem !important;
             width: 100% !important;
             max-width: 100% !important;
             min-width: 0 !important;
@@ -509,11 +510,11 @@ st.markdown(
 
         div.st-key-v5511_upload_layout [data-testid="column"] {
             box-sizing: border-box !important;
-            flex: 0 0 calc((100% - 0.35rem) / 2) !important;
-            width: calc((100% - 0.35rem) / 2) !important;
-            max-width: calc((100% - 0.35rem) / 2) !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
             min-width: 0 !important;
-            overflow: hidden !important;
+            overflow: visible !important;
             overflow-wrap: anywhere !important;
         }
 
