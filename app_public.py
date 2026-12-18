@@ -3391,6 +3391,8 @@ if uploaded_file:
         st.session_state.pop("identification_result", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
+        st.session_state.pop("identification_error", None)
+        st.session_state.pop("identification_error_provider", None)
 
     _retry_provider = st.session_state.pop("identification_retry_provider", None)
     identify_button = identify_button or _retry_provider == "Gemini"
