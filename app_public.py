@@ -2479,6 +2479,17 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         190, 45 + len(safety_lines) * safety_line_height + 20
     )
 
+    # Extend before drawing the warning so its lower edge cannot be clipped.
+    warning_required_height = safety_top + safety_box_height + 220
+    if warning_required_height > height:
+        expanded_page = Image.new(
+            "RGB", (width, warning_required_height), "#f5f8f1"
+        )
+        expanded_page.paste(page, (0, 0))
+        page = expanded_page
+        height = warning_required_height
+        draw = ImageDraw.Draw(page)
+
     draw.rounded_rectangle(
         (margin - 15, safety_top,
          width - margin + 15, safety_top + safety_box_height),
@@ -3948,7 +3959,7 @@ st.divider()
 with st.container(border=True):
     if language == "தமிழ்":
         st.markdown(
-            '<h3 style="font-size:1rem; line-height:1.4; font-weight:600;">'
+            '<h3 style="font-size:1rem !important; line-height:1.4; font-weight:600;">'
             '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
             unsafe_allow_html=True
         )
