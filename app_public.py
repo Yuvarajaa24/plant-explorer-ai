@@ -383,51 +383,7 @@ st.markdown(
         word-break: normal !important;
     }
 
-    /* Center the identification action independently from the photo section. */
-    div.st-key-v5511_identify_section h3,
-    div.st-key-v5511_identify_section [data-testid="stMarkdownContainer"] p {
-        text-align: center !important;
-    }
 
-    div.st-key-v5511_identify_section .v5511-identify-button-center {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }
-
-    div.st-key-v5511_identify_section div.stButton {
-        display: flex;
-        justify-content: center;
-        width: 100%;
-    }
-
-    div.st-key-v5511_identify_section div.stButton > button {
-        width: auto !important;
-        min-width: min(240px, 100%) !important;
-        max-width: 100% !important;
-    }
-
-    @media (max-width: 640px) {
-        div.st-key-v5511_photo_section [data-testid="stImage"] img {
-            max-width: min(100%, 260px) !important;
-            max-height: 160px !important;
-            height: auto !important;
-            object-fit: contain;
-            margin-left: auto !important;
-            margin-right: auto !important;
-        }
-
-        div.st-key-v5511_identify_section {
-            width: 100%;
-            text-align: center;
-        }
-
-        div[role="note"] {
-            padding: 0.8rem 0.45rem !important;
-            margin: 0.65rem 0 0.9rem !important;
-            line-height: 1.35 !important;
-        }
-    }
 
     /* Accessible checkbox and radio accent. */
     .stApp input[type="checkbox"],
@@ -2746,14 +2702,12 @@ uploaded_file = st.file_uploader(
 
 
 def render_botanical_welcome_card():
-    # V5.5.3 — Always-visible botanical welcome card
+    # Keep Tamil typography unchanged; match English body text to the intro size.
     if language == "தமிழ்":
         welcome_message = "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
         welcome_content = f'<span style="color:#1F3025 !important;">{welcome_message}</span>'
         welcome_font_size = "1rem"
     else:
-        # Keep the English welcome on one line on wider screens and split it
-        # into two balanced lines on mobile, avoiding a stranded "it!".
         welcome_content = (
             '<span style="color:#1F3025 !important;">'
             "👆 Curious about this plant?"
@@ -2767,14 +2721,14 @@ def render_botanical_welcome_card():
         <style>
             .v5514-welcome-mobile-break {{ display: none; }}
             @media (max-width: 640px) {{
-                .v5514-welcome-mobile-break {{ display: block; }}
+                .v5514-welcome-mobile-break {{ display: inline; }}
             }}
         </style>
         <div role="note" style="
             box-sizing: border-box;
             width: 100%;
             margin: 0.9rem 0 1.1rem 0;
-            padding: 0.85rem 0.55rem;
+            padding: 1.05rem 1.1rem;
             background-color: #E5F0DE;
             border: 1px solid #72A85A;
             border-left: 5px solid #347A45;
@@ -2797,40 +2751,27 @@ if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    # Keep the photograph and identification prompt as two separate sections,
-    # matching the original main-app flow.
-    with st.container(key="v5511_photo_section"):
-        st.image(
-            image,
-            caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-            width="stretch"
-        )
+    st.image(
+        image,
+        caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+        width="stretch"
+    )
 
-    with st.container(key="v5511_identify_section"):
-        st.subheader(
-            "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
-        )
+    st.subheader(
+        "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
+    )
 
-        if language == "தமிழ்":
-            st.write(
-                "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-            )
-        else:
-            st.markdown(
-                "<p style='font-size:1.05rem;line-height:1.55;margin:0 0 0.7rem 0;text-align:center;'>"
-                "Discover the plant's name, characteristics and interesting facts."
-                "</p>",
-                unsafe_allow_html=True
-            )
+    st.write(
+        "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
+        if language == "தமிழ்"
+        else "Discover the plant's name, characteristics and interesting facts."
+    )
 
-        st.markdown('<div class="v5511-identify-button-center">', unsafe_allow_html=True)
-        identify_button = st.button(
-            "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-            type="primary",
-            width="content"
-        )
-        st.markdown('</div>', unsafe_allow_html=True)
-
+    identify_button = st.button(
+        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+        type="primary",
+        width="stretch"
+    )
     render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
