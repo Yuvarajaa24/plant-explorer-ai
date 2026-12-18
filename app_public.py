@@ -427,6 +427,36 @@ st.markdown(
         line-height: 1.55 !important;
     }
 
+    /* V5.5.12 mobile layout: stack the three panels; keep each full-width. */
+    @media (max-width: 640px) {
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.85rem !important;
+        }
+        div.st-key-v5512_three_panel_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
+        }
+        div.st-key-v5512_panel {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.85rem !important;
+        }
+        /* Reduce nested PlantNet wrappers while keeping content width comfortable. */
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"] {
+            padding: 0.15rem !important;
+        }
+        div.st-key-v5511_plantnet_results p,
+        div.st-key-v5511_plantnet_results li {
+            overflow-wrap: break-word !important;
+            word-break: normal !important;
+        }
+    }
+
     /* V5.5.14 — desktop-inspired visual hierarchy adapted to a real phone viewport. */
     @media (max-width: 640px) {
         .stAppViewContainer .main .block-container {
@@ -3348,6 +3378,10 @@ if uploaded_file:
         st.session_state.pop("identification_result", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
+
+    _retry_provider = st.session_state.pop("identification_retry_provider", None)
+    identify_button = identify_button or _retry_provider == "Gemini"
+    plantnet_button = plantnet_button or _retry_provider == "PlantNet"
 
     if identify_button or plantnet_button or st.session_state.get("identification_result") is not None:
 
