@@ -68,14 +68,23 @@ st.markdown(
     div.st-key-v5512_panel {
         box-sizing: border-box !important;
         width: 100% !important;
-        min-height: 100% !important;
+        min-height: 420px !important;
         height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
         padding: 1rem !important;
         border: 1px solid #B8CFAC !important;
         border-radius: 18px !important;
         background: rgba(255,255,255,0.92) !important;
     }
-    @media (min-width: 641px) {
+    @media (max-width: 900px) and (min-width: 641px) {
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        div.st-key-v5512_panel { min-height: 0 !important; height: auto !important; }
+    }
+    @media (min-width: 901px) {
         div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
             max-width: 100% !important;
             max-height: 330px !important;
@@ -447,8 +456,12 @@ st.markdown(
             padding: 0.85rem !important;
         }
         /* Reduce nested PlantNet wrappers while keeping content width comfortable. */
-        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"] {
-            padding: 0.15rem !important;
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(div.st-key-v5511_plantnet_candidate_grid) {
+            border-color: transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
         }
         div.st-key-v5511_plantnet_results p,
         div.st-key-v5511_plantnet_results li {
