@@ -2236,7 +2236,19 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             else:
                 if current:
                     lines.append(current)
-                current = word
+                if mixed_width(word, latin_font, tamil_font) <= max_width:
+                    current = word
+                else:
+                    # Split unusually long unbroken tokens instead of clipping the PNG edge.
+                    piece = ""
+                    for char in word:
+                        trial = piece + char
+                        if piece and mixed_width(trial, latin_font, tamil_font) > max_width:
+                            lines.append(piece)
+                            piece = char
+                        else:
+                            piece = trial
+                    current = piece
         if current:
             lines.append(current)
         return lines
