@@ -1895,6 +1895,8 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     width = 1080
     margin = 75
     text_width = width - 2 * margin
+    # Use a generous working canvas; the exported card is cropped to the
+    # measured content height below, so long text cannot cut off the footer.
     poster = Image.new("RGB", (width, 12000), "#f5f8f1")
     draw = ImageDraw.Draw(poster)
 
@@ -1958,7 +1960,7 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             y += max(line_height, actual_height + gap)
         return y
 
-    draw.rounded_rectangle((35, 35, 1045, 11965), radius=34, fill="white", outline="#d6e3d1", width=4)
+    # Draw the card border after measuring the final content height.
     y = 65
     y = draw_wrapped("PLANT EXPLORER AI", margin, y, latin_small, tamil_small, "#46634a", text_width)
 
@@ -1995,8 +1997,20 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     footer = "Educational information - AI identification may be incorrect"
     y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
 
-    final_height = min(max(y + 55, 700), 11950)
-    poster = poster.crop((0, 0, width, final_height))
+    final_height = max(y + 55, 700)
+    # Expand the working image if unusually long content exceeds its initial
+    # canvas, then draw the complete border against the final dimensions.
+    if final_height > poster.height:
+        expanded = Image.new("RGB", (width, final_height), "#f5f8f1")
+        expanded.paste(poster, (0, 0))
+        poster = expanded
+    else:
+        poster = poster.crop((0, 0, width, final_height))
+    draw = ImageDraw.Draw(poster)
+    draw.rounded_rectangle(
+        (35, 35, width - 35, final_height - 35),
+        radius=34, fill="white", outline="#d6e3d1", width=4
+    )
     output = BytesIO()
     poster.save(output, format="PNG", optimize=True)
     return output.getvalue()
@@ -2025,7 +2039,9 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
     def load_font(path, size):
         return ImageFont.truetype(path, size, layout_engine=layout)
 
-    width, height = 1275, 1800
+    width, height = 1275, 12000
+    # Work on a tall canvas and crop only after warning and footer positions
+    # have been measured. The normal report keeps its existing 1800px height.
     page = Image.new("RGB", (width, height), "#f5f8f1")
     draw = ImageDraw.Draw(page)
 
@@ -2158,10 +2174,7 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
         return y
 
-    draw.rounded_rectangle(
-        (35, 35, width - 35, height - 35),
-        radius=32, fill="white", outline="#d6e3d1", width=4
-    )
+    # The outer card border is drawn after the final page height is known.
 
     margin = 90
     y = 75
@@ -2255,10 +2268,28 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         "GBIF taxonomy records do not verify the uploaded photograph."
     )
 
-    wrapped(
-        footer, "small", margin, height - 170,
+    # Keep the disclaimer below the complete warning box. Retain its familiar
+    # lower-page position when content fits; move it down when the warning
+    # requires more room. Extend the page only when the content needs it.
+    footer_y = max(safety_top + safety_box_height + 42, 1800 - 170)
+    footer_end_y = wrapped(
+        footer, "small", margin, footer_y,
         width - 2 * margin, "#68776b",
-        line_gap=8, max_lines=3
+        line_gap=8, max_lines=8
+    )
+
+    final_height = max(1800, footer_end_y + 70)
+    if final_height > page.height:
+        expanded = Image.new("RGB", (width, final_height), "#f5f8f1")
+        expanded.paste(page, (0, 0))
+        page = expanded
+    else:
+        page = page.crop((0, 0, width, final_height))
+
+    draw = ImageDraw.Draw(page)
+    draw.rounded_rectangle(
+        (35, 35, width - 35, final_height - 35),
+        radius=32, fill="white", outline="#d6e3d1", width=4
     )
 
     output = BytesIO()
