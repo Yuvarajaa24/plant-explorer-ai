@@ -1159,6 +1159,25 @@ def _v53_match_profile(scientific_name, profile_data):
     )
     return profiles_by_name.get(canonical_name)
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_plantnet_supported_languages():
+    """Cache PlantNet's supported language codes for one day."""
+    try:
+        api_key = st.secrets.get("PLANTNET_API_KEY", "")
+        if not isinstance(api_key, str) or not api_key.strip():
+            return []
+        response = requests.get(
+            "https://my-api.plantnet.org/v2/languages",
+            params={"api-key": api_key.strip()},
+            timeout=(5, 8)
+        )
+        response.raise_for_status()
+        languages = response.json()
+        return languages if isinstance(languages, list) else []
+    except Exception:
+        return []
+
+
 def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output_language="English"):
 
     api_key = st.secrets.get("PLANTNET_API_KEY", "")
@@ -1177,18 +1196,9 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
     # continue safely in English and use GBIF/curated Tamil names in the UI.
     plantnet_language = "en"
     if output_language == "தமிழ்":
-        try:
-            language_response = requests.get(
-                "https://my-api.plantnet.org/v2/languages",
-                params={"api-key": api_key.strip()},
-                timeout=(5, 8)
-            )
-            language_response.raise_for_status()
-            supported_languages = language_response.json()
-            if isinstance(supported_languages, list) and "ta" in supported_languages:
-                plantnet_language = "ta"
-        except Exception:
-            pass
+        supported_languages = get_plantnet_supported_languages()
+        if "ta" in supported_languages:
+            plantnet_language = "ta"
 
     params = {
         "api-key": api_key.strip(),
