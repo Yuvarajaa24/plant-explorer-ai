@@ -449,10 +449,33 @@ st.markdown(
             max-width: 100% !important;
         }
 
-        /* Keep the photo prominent but balanced on narrow phone screens. */
-        div.st-key-v5514_upload_layout [data-testid="stImage"] {
+        /* Center the photo and action sections as two distinct mobile blocks. */
+        div.st-key-v5514_photo_content,
+        div.st-key-v5514_action_content {
+            width: 100% !important;
+            max-width: 480px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+
+        div.st-key-v5514_photo_content [data-testid="stImage"] {
             width: 100%;
             text-align: center;
+        }
+
+        div.st-key-v5514_action_content h3,
+        div.st-key-v5514_action_content p,
+        div.st-key-v5514_action_content [role="note"] {
+            text-align: center !important;
+        }
+
+        div.st-key-v5514_action_content div.stButton > button {
+            display: block !important;
+            width: 100% !important;
+            max-width: 360px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
         }
 
         div.st-key-v5514_upload_layout [data-testid="stImage"] img {
@@ -2385,11 +2408,6 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
         return y
 
-    draw.rounded_rectangle(
-        (35, 35, width - 35, height - 35),
-        radius=32, fill="white", outline="#d6e3d1", width=4
-    )
-
     margin = 90
     y = 75
 
@@ -2482,10 +2500,36 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         "GBIF taxonomy records do not verify the uploaded photograph."
     )
 
+    # Keep the disclaimer below the complete safety warning box.
+    # Extend the PDF page when the warning or disclaimer needs more room.
+    footer_lines = wrap_mixed(
+        footer, "small", width - 2 * margin
+    )[:3]
+    footer_y = safety_top + safety_box_height + 40
+    footer_line_step = line_height("small", 8)
+    required_height = (
+        footer_y + len(footer_lines) * footer_line_step + 100
+    )
+
+    if required_height > height:
+        expanded_page = Image.new(
+            "RGB", (width, required_height), "#f5f8f1"
+        )
+        expanded_page.paste(page, (0, 0))
+        page = expanded_page
+        height = required_height
+        draw = ImageDraw.Draw(page)
+
     wrapped(
-        footer, "small", margin, height - 170,
+        footer, "small", margin, footer_y,
         width - 2 * margin, "#68776b",
         line_gap=8, max_lines=3
+    )
+
+    # Draw the page border last so it always surrounds the full content.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, height - 35),
+        radius=32, fill=None, outline="#d6e3d1", width=4
     )
 
     output = BytesIO()
@@ -2779,29 +2823,31 @@ if uploaded_file:
         photo_column, action_column = st.columns([1.05, 0.95], gap="large")
 
         with photo_column:
-            st.image(
-                image,
-                caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-                width="stretch"
-            )
+            with st.container(key="v5514_photo_content"):
+                st.image(
+                    image,
+                    caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+                    width="stretch"
+                )
 
         with action_column:
-            st.subheader(
-                "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
-            )
+            with st.container(key="v5514_action_content"):
+                st.subheader(
+                    "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
+                )
 
-            st.write(
-                "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-                if language == "தமிழ்"
-                else "Discover the plant's name, characteristics and interesting facts."
-            )
+                st.write(
+                    "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
+                    if language == "தமிழ்"
+                    else "Discover the plant's name, characteristics and interesting facts."
+                )
 
-            identify_button = st.button(
-                "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-                type="primary",
-                width="stretch"
-            )
-            render_botanical_welcome_card()
+                identify_button = st.button(
+                    "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                    type="primary",
+                    width="stretch"
+                )
+                render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
@@ -3901,7 +3947,11 @@ st.divider()
 
 with st.container(border=True):
     if language == "தமிழ்":
-        st.markdown("### 🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.")
+        st.markdown(
+            '<h3 style="font-size:1rem; line-height:1.4; font-weight:600;">'
+            '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
+            unsafe_allow_html=True
+        )
         st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
         st.caption(
             "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
