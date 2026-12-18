@@ -25,7 +25,7 @@ from paar_translation_helper_v5_3 import (
 st.set_page_config(
     page_title="Plant Explorer AI",
     page_icon="🌿",
-    layout="centered"
+    layout="wide"
 )
 
 # V5.5.2 BOTANICAL THEME — HIGH READABILITY
@@ -53,9 +53,35 @@ st.markdown(
     }
 
     .stAppViewContainer .main .block-container {
-        padding-top: 1.4rem;
-        padding-bottom: 1.5rem;
-        max-width: 1100px;
+        padding: 1.25rem clamp(1rem, 2.2vw, 2.5rem) 1.8rem;
+        max-width: 1720px;
+        width: 100%;
+    }
+    div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+        align-items: stretch !important;
+        gap: 1.1rem !important;
+    }
+    div.st-key-v5512_three_panel_layout [data-testid="column"] {
+        min-width: 0 !important;
+        display: flex !important;
+    }
+    div.st-key-v5512_panel {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-height: 100% !important;
+        height: 100% !important;
+        padding: 1rem !important;
+        border: 1px solid #B8CFAC !important;
+        border-radius: 18px !important;
+        background: rgba(255,255,255,0.92) !important;
+    }
+    @media (min-width: 641px) {
+        div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
+            max-width: 100% !important;
+            max-height: 330px !important;
+            width: auto !important;
+            object-fit: contain !important;
+        }
     }
 
     /* Strong, consistent text contrast across the whole app. */
@@ -3282,108 +3308,43 @@ def render_botanical_welcome_card():
         unsafe_allow_html=True
     )
 
-plantnet_direct_test_button = False
 plantnet_button = False
+identify_button = False
 
 if uploaded_file:
-
     image = Image.open(uploaded_file).convert("RGB")
-
-    # Desktop: photo and identification action sit side by side.
-    # Mobile: CSS stacks the same two sections in the main-app order.
-    with st.container(key="v5514_upload_layout"):
-        photo_column, action_column = st.columns([1.05, 0.95], gap="large")
-
+    with st.container(key="v5512_three_panel_layout"):
+        photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
         with photo_column:
-            with st.container(key="v5514_photo_content"):
-                st.image(
-                    image,
-                    caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-                    width="stretch"
-                )
-
-        with action_column:
-            with st.container(key="v5514_action_content"):
-                st.subheader(
-                    "உங்கள் தேவைக்கேற்ற அடையாள முறையைத் தேர்ந்தெடுக்கவும்"
+            with st.container(key="v5512_panel"):
+                st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
+                st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
+        with gemini_column:
+            with st.container(key="v5512_panel"):
+                st.subheader("🌿 Gemini AI")
+                st.write(
+                    "விரிவான தாவர விளக்கம், அறிவியல் தகவல்கள், வாழிடம், பயன்பாடுகள், சூழலியல் முக்கியத்துவம் மற்றும் பாதுகாப்புக் குறிப்புகள்."
                     if language == "தமிழ்"
-                    else "Choose the plant exploration you need"
+                    else "Detailed educational plant analysis, scientific information, habitat, documented uses, ecological importance and safety notes."
                 )
-
-                # Dedicated Gemini AI section: detailed educational analysis.
-                with st.container(border=True, key="v5511_gemini_provider_card"):
-                    st.subheader("🌿 Gemini AI")
-                    st.write(
-                        "விரிவான தாவர விளக்கம், அறிவியல் தகவல்கள், வாழிடம், பயன்பாடுகள், சூழலியல் முக்கியத்துவம் மற்றும் பாதுகாப்புக் குறிப்புகள்."
-                        if language == "தமிழ்"
-                        else "Detailed educational plant analysis, scientific information, habitat, documented uses, ecological importance and safety notes."
-                    )
-                    identify_button = st.button(
-                        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-                        type="primary",
-                        width="stretch",
-                        key="v5511_gemini_identify"
-                    )
-
-                # Dedicated PlantNet section: photo-based ranked suggestions.
-                with st.container(border=True, key="v5511_plantnet_provider_card"):
-                    st.subheader("📷 Pl@ntNet")
-                    st.write(
-                        "புகைப்படத்தின் அடிப்படையில் பொருத்தமான தாவரப் பரிந்துரைகள், தரவரிசை, அறிவியல் பெயர்கள், குடும்பப் பெயர்கள் மற்றும் குறிப்பு புகைப்படங்கள்."
-                        if language == "தமிழ்"
-                        else "Photo-based plant identification with ranked suggestions, scientific names, botanical families and reference photographs."
-                    )
-                    st.caption(
-                        "பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல."
-                        if language == "தமிழ்"
-                        else "Photo-match scores are suggestions, not proof of identity."
-                    )
-                    plantnet_button = st.button(
-                        "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
-                        type="secondary",
-                        width="stretch",
-                        key="v5511_plantnet_identify"
-                    )
-
-                # Private, opt-in PlantNet-only verification route.
-                # It is absent from the public UI unless an administrator
-                # configures a server-side token and opens the private URL flag.
-                try:
-                    _plantnet_test_token = st.secrets.get(
-                        "PLANTNET_DIRECT_TEST_TOKEN", ""
-                    )
-                except Exception:
-                    _plantnet_test_token = ""
-
-                if (
-                    isinstance(_plantnet_test_token, str)
-                    and _plantnet_test_token.strip()
-                    and st.query_params.get("plantnet_test") == "1"
-                ):
-                    with st.expander(
-                        "🔒 Admin: PlantNet-only verification",
-                        expanded=False
-                    ):
-                        _plantnet_entered_token = st.text_input(
-                            "Private verification token",
-                            type="password",
-                            key="_plantnet_direct_test_token_input"
-                        )
-                        _plantnet_test_clicked = st.button(
-                            "Run PlantNet-only test",
-                            key="_plantnet_direct_test_button"
-                        )
-                        if _plantnet_test_clicked:
-                            import hmac as _plantnet_hmac
-                            if _plantnet_hmac.compare_digest(
-                                _plantnet_entered_token,
-                                _plantnet_test_token
-                            ):
-                                plantnet_direct_test_button = True
-                            else:
-                                st.error("Verification token is incorrect.")
-
-                render_botanical_welcome_card()
+                identify_button = st.button(
+                    "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                    type="primary", width="stretch", key="v5511_gemini_identify"
+                )
+        with plantnet_column:
+            with st.container(key="v5512_panel"):
+                st.subheader("📷 Pl@ntNet")
+                st.write(
+                    "புகைப்படத்தின் அடிப்படையில் பொருத்தமான தாவரப் பரிந்துரைகள், தரவரிசை, அறிவியல் பெயர்கள், குடும்பப் பெயர்கள் மற்றும் குறிப்பு புகைப்படங்கள்."
+                    if language == "தமிழ்"
+                    else "Photo-based plant identification with ranked suggestions, scientific names, botanical families and reference photographs."
+                )
+                st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Photo-match scores are suggestions, not proof of identity.")
+                plantnet_button = st.button(
+                    "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
+                    type="secondary", width="stretch", key="v5511_plantnet_identify"
+                )
+    render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
