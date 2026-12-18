@@ -3524,9 +3524,10 @@ if uploaded_file:
                             candidate_columns = st.columns(3, gap="small")
 
                             for index, candidate in enumerate(candidates[:3], start=1):
-        
+                            for index, candidate in enumerate(candidates[:3], start=1):
+            
                                 if not isinstance(candidate, dict):
-                                continue
+                                    continue
             
                                 scientific = str(
                                     candidate.get("scientific_name") or ""
@@ -3535,9 +3536,10 @@ if uploaded_file:
                                 if not scientific:
                                     continue
             
-                                    with candidate_columns[index - 1]:
-                                        with st.container(border=True):
-                                            _pn_medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+
+                                with candidate_columns[index - 1]:
+                                    with st.container(border=True):
+                                        _pn_medals = {1: "🥇", 2: "🥈", 3: "🥉"}
                                         _pn_rank = _pn_medals.get(index, "🌿")
                                         st.markdown(
                                             f"### {_pn_rank} " + (
@@ -3556,7 +3558,7 @@ if uploaded_file:
                                             ("**அறிவியல் பெயர்:** *" if language == "தமிழ்" else "**Scientific name:** *")
                                             + scientific + "*"
                                         )
-        
+
                                         common_names = candidate.get("common_names", [])
                     
                                         if not isinstance(common_names, list):
@@ -3601,7 +3603,7 @@ if uploaded_file:
                                                 ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
                                                 + family.strip()
                                             )
-        
+
                                         # Show the closest PlantNet reference photo with attribution.
                                         reference_images = candidate.get("reference_images", [])
                                         if isinstance(reference_images, list) and reference_images:
@@ -3794,8 +3796,8 @@ if uploaded_file:
                                         # but is intentionally not displayed as public confidence.
                     
                                         st.divider()
-        
-                            st.warning(
+
+                    st.warning(
                         "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்."
                         if language == "தமிழ்"
                         else
