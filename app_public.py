@@ -380,6 +380,88 @@ st.markdown(
         accent-color: #347A45;
     }
 
+    /* V5.5.14 — desktop-inspired visual hierarchy adapted to a real phone viewport. */
+    @media (max-width: 640px) {
+        .stAppViewContainer .main .block-container {
+            padding: 0.9rem 0.85rem 1.2rem !important;
+        }
+
+        /* Present the uploaded-photo and action area as one clear, rounded feature card. */
+        div.st-key-v5511_upload_layout {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0.9rem 0.85rem 1rem;
+            border: 1px solid #B8CFAC;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #FFFFFF 0%, #F0F7EA 100%);
+            box-shadow: 0 3px 12px rgba(36, 91, 56, 0.08);
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
+            gap: 0.65rem !important;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="column"] {
+            min-width: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* Keep the photo prominent but balanced on narrow phone screens. */
+        div.st-key-v5511_upload_layout [data-testid="stImage"] {
+            width: 100%;
+            text-align: center;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="stImage"] img {
+            display: block;
+            width: auto !important;
+            max-width: min(100%, 260px) !important;
+            max-height: 260px !important;
+            height: auto !important;
+            object-fit: contain;
+            margin: 0 auto !important;
+            border-radius: 13px;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="stImage"] figcaption {
+            text-align: center;
+            margin-top: 0.45rem;
+        }
+
+        div.st-key-v5511_upload_layout h3 {
+            margin-top: 0.15rem;
+            margin-bottom: 0.35rem;
+            text-align: center;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="stMarkdownContainer"] p {
+            margin-bottom: 0.7rem;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        div.st-key-v5511_upload_layout div.stButton > button {
+            min-height: 3.15rem;
+            border-radius: 14px !important;
+            white-space: normal;
+            line-height: 1.35;
+        }
+
+        /* English-only intro remains slightly larger; Tamil text is not overridden. */
+        div.st-key-v5513_english_intro [data-testid="stCaptionContainer"] p {
+            font-size: 1.05rem !important;
+            line-height: 1.55 !important;
+        }
+
+        /* Prevent long labels or scientific names from forcing horizontal scrolling. */
+        .stApp .main .block-container,
+        .stApp [data-testid="stMarkdownContainer"],
+        .stApp [data-testid="stCaptionContainer"] {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
     @media (max-width: 640px) {
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
             flex-direction: column !important;
