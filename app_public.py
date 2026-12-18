@@ -2747,15 +2747,29 @@ uploaded_file = st.file_uploader(
 
 def render_botanical_welcome_card():
     # V5.5.3 — Always-visible botanical welcome card
-    welcome_message = (
-        "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
-        if language == "தமிழ்"
-        else "👆 Curious about this plant? Let's discover it!"
-    )
-    welcome_font_size = "1rem" if language == "தமிழ்" else "1.05rem"
+    if language == "தமிழ்":
+        welcome_message = "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
+        welcome_content = f'<span style="color:#1F3025 !important;">{welcome_message}</span>'
+        welcome_font_size = "1rem"
+    else:
+        # Keep the English welcome on one line on wider screens and split it
+        # into two balanced lines on mobile, avoiding a stranded "it!".
+        welcome_content = (
+            '<span style="color:#1F3025 !important;">'
+            "👆 Curious about this plant?"
+            '<br class="v5514-welcome-mobile-break">'
+            " Let's discover it!</span>"
+        )
+        welcome_font_size = "1.05rem"
 
     st.markdown(
         f"""
+        <style>
+            .v5514-welcome-mobile-break {{ display: none; }}
+            @media (max-width: 640px) {{
+                .v5514-welcome-mobile-break {{ display: block; }}
+            }}
+        </style>
         <div role="note" style="
             box-sizing: border-box;
             width: 100%;
@@ -2770,11 +2784,10 @@ def render_botanical_welcome_card():
             font-weight: 650;
             line-height: 1.55;
             opacity: 1;
-            overflow-wrap: anywhere;
+            overflow-wrap: normal;
+            word-break: normal;
         ">
-            <span style="color:#1F3025 !important;">
-                {welcome_message}
-            </span>
+            {welcome_content}
         </div>
         """,
         unsafe_allow_html=True
