@@ -408,7 +408,7 @@ st.markdown(
         }
 
         /* Present the uploaded-photo and action area as one clear, rounded feature card. */
-        div.st-key-v5511_upload_layout {
+        div.st-key-v5514_upload_layout {
             box-sizing: border-box;
             width: 100% !important;
             max-width: 100% !important;
@@ -422,7 +422,7 @@ st.markdown(
         }
 
         /* Restore the original mobile flow: photo first, Ready to explore below. */
-        div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
+        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: column !important;
             flex-wrap: nowrap !important;
@@ -434,7 +434,7 @@ st.markdown(
             box-sizing: border-box !important;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="column"] {
+        div.st-key-v5514_upload_layout [data-testid="column"] {
             box-sizing: border-box !important;
             flex: 0 0 100% !important;
             width: 100% !important;
@@ -444,18 +444,18 @@ st.markdown(
             overflow-wrap: anywhere !important;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="column"] > div {
+        div.st-key-v5514_upload_layout [data-testid="column"] > div {
             min-width: 0 !important;
             max-width: 100% !important;
         }
 
         /* Keep the photo prominent but balanced on narrow phone screens. */
-        div.st-key-v5511_upload_layout [data-testid="stImage"] {
+        div.st-key-v5514_upload_layout [data-testid="stImage"] {
             width: 100%;
             text-align: center;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="stImage"] img {
+        div.st-key-v5514_upload_layout [data-testid="stImage"] img {
             display: block;
             width: auto !important;
             max-width: min(100%, 260px) !important;
@@ -466,24 +466,24 @@ st.markdown(
             border-radius: 13px;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="stImage"] figcaption {
+        div.st-key-v5514_upload_layout [data-testid="stImage"] figcaption {
             text-align: center;
             margin-top: 0.45rem;
         }
 
-        div.st-key-v5511_upload_layout h3 {
+        div.st-key-v5514_upload_layout h3 {
             margin-top: 0.15rem;
             margin-bottom: 0.35rem;
             text-align: center;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="stMarkdownContainer"] p {
+        div.st-key-v5514_upload_layout [data-testid="stMarkdownContainer"] p {
             margin-bottom: 0.7rem;
             text-align: center;
             overflow-wrap: anywhere;
         }
 
-        div.st-key-v5511_upload_layout div.stButton > button {
+        div.st-key-v5514_upload_layout div.stButton > button {
             min-height: 3.15rem;
             border-radius: 14px !important;
             white-space: normal;
@@ -507,7 +507,7 @@ st.markdown(
 
     /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
     @media (max-width: 640px) {
-        div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
+        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: column !important;
             flex-wrap: nowrap !important;
@@ -519,7 +519,7 @@ st.markdown(
             box-sizing: border-box !important;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="column"] {
+        div.st-key-v5514_upload_layout [data-testid="column"] {
             box-sizing: border-box !important;
             flex: 0 0 100% !important;
             width: 100% !important;
@@ -529,12 +529,12 @@ st.markdown(
             overflow-wrap: anywhere !important;
         }
 
-        div.st-key-v5511_upload_layout [data-testid="stImage"] img {
+        div.st-key-v5514_upload_layout [data-testid="stImage"] img {
             max-width: 100% !important;
             max-height: 160px !important;
         }
 
-        div.st-key-v5511_upload_layout div.stButton > button {
+        div.st-key-v5514_upload_layout div.stButton > button {
             width: 100% !important;
             min-width: 0 !important;
             padding-left: 0.2rem !important;
@@ -2751,28 +2751,35 @@ if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(
-        image,
-        caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-        width="stretch"
-    )
+    # Desktop: photo and identification action sit side by side.
+    # Mobile: CSS stacks the same two sections in the main-app order.
+    with st.container(key="v5514_upload_layout"):
+        photo_column, action_column = st.columns([1.05, 0.95], gap="large")
 
-    st.subheader(
-        "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
-    )
+        with photo_column:
+            st.image(
+                image,
+                caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+                width="stretch"
+            )
 
-    st.write(
-        "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-        if language == "தமிழ்"
-        else "Discover the plant's name, characteristics and interesting facts."
-    )
+        with action_column:
+            st.subheader(
+                "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
+            )
 
-    identify_button = st.button(
-        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-        type="primary",
-        width="stretch"
-    )
-    render_botanical_welcome_card()
+            st.write(
+                "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
+                if language == "தமிழ்"
+                else "Discover the plant's name, characteristics and interesting facts."
+            )
+
+            identify_button = st.button(
+                "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                type="primary",
+                width="stretch"
+            )
+            render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
