@@ -65,7 +65,9 @@ st.markdown(
         min-width: 0 !important;
         display: flex !important;
     }
-    div.st-key-v5512_panel {
+    div.st-key-v5512_photo_panel,
+    div.st-key-v5512_gemini_panel,
+    div.st-key-v5512_plantnet_panel {
         box-sizing: border-box !important;
         width: 100% !important;
         min-height: 420px !important;
@@ -82,7 +84,9 @@ st.markdown(
             display: flex !important;
             flex-direction: column !important;
         }
-        div.st-key-v5512_panel { min-height: 0 !important; height: auto !important; }
+        div.st-key-v5512_photo_panel,
+        div.st-key-v5512_gemini_panel,
+        div.st-key-v5512_plantnet_panel { min-height: 0 !important; height: auto !important; }
     }
     @media (min-width: 901px) {
         div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
@@ -3292,11 +3296,11 @@ if uploaded_file:
     with st.container(key="v5512_three_panel_layout"):
         photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
         with photo_column:
-            with st.container(key="v5512_panel"):
+            with st.container(key="v5512_photo_panel"):
                 st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
                 st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
         with gemini_column:
-            with st.container(key="v5512_panel"):
+            with st.container(key="v5512_gemini_panel"):
                 st.subheader("🌿 Gemini AI")
                 st.write(
                     "விரிவான தாவர விளக்கம், அறிவியல் தகவல்கள், வாழிடம், பயன்பாடுகள், சூழலியல் முக்கியத்துவம் மற்றும் பாதுகாப்புக் குறிப்புகள்."
@@ -3308,7 +3312,7 @@ if uploaded_file:
                     type="primary", width="stretch", key="v5511_gemini_identify"
                 )
         with plantnet_column:
-            with st.container(key="v5512_panel"):
+            with st.container(key="v5512_plantnet_panel"):
                 st.subheader("📷 Pl@ntNet")
                 st.write(
                     "புகைப்படத்தின் அடிப்படையில் பொருத்தமான தாவரப் பரிந்துரைகள், தரவரிசை, அறிவியல் பெயர்கள், குடும்பப் பெயர்கள் மற்றும் குறிப்பு புகைப்படங்கள்."
