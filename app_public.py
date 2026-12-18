@@ -399,21 +399,42 @@ st.markdown(
         /* Present the uploaded-photo and action area as one clear, rounded feature card. */
         div.st-key-v5511_upload_layout {
             box-sizing: border-box;
-            width: 100%;
-            padding: 0.9rem 0.85rem 1rem;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0.65rem 0.45rem 0.8rem;
             border: 1px solid #B8CFAC;
+            overflow-x: clip;
             border-radius: 18px;
             background: linear-gradient(145deg, #FFFFFF 0%, #F0F7EA 100%);
             box-shadow: 0 3px 12px rgba(36, 91, 56, 0.08);
         }
 
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
-            gap: 0.65rem !important;
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: flex-start !important;
+            gap: 0.35rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
         }
 
         div.st-key-v5511_upload_layout [data-testid="column"] {
+            box-sizing: border-box !important;
+            flex: 0 0 calc((100% - 0.35rem) / 2) !important;
+            width: calc((100% - 0.35rem) / 2) !important;
+            max-width: calc((100% - 0.35rem) / 2) !important;
             min-width: 0 !important;
             padding: 0 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="column"] > div {
+            min-width: 0 !important;
+            max-width: 100% !important;
         }
 
         /* Keep the photo prominent but balanced on narrow phone screens. */
@@ -472,36 +493,43 @@ st.markdown(
         }
     }
 
-    /* Keep the photo and Identify Plant panel side by side on real phone screens. */
+    /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
     @media (max-width: 640px) {
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: row !important;
             flex-wrap: nowrap !important;
             align-items: flex-start !important;
-            gap: 0.55rem !important;
+            gap: 0.35rem !important;
             width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
         }
 
         div.st-key-v5511_upload_layout [data-testid="column"] {
             box-sizing: border-box !important;
+            flex: 0 0 calc((100% - 0.35rem) / 2) !important;
+            width: calc((100% - 0.35rem) / 2) !important;
+            max-width: calc((100% - 0.35rem) / 2) !important;
             min-width: 0 !important;
-            width: calc(50% - 0.275rem) !important;
-            max-width: calc(50% - 0.275rem) !important;
-            flex: 1 1 0% !important;
+            overflow: hidden !important;
             overflow-wrap: anywhere !important;
         }
 
         div.st-key-v5511_upload_layout [data-testid="stImage"] img {
             max-width: 100% !important;
-            max-height: 190px !important;
+            max-height: 160px !important;
         }
 
         div.st-key-v5511_upload_layout div.stButton > button {
             width: 100% !important;
-            padding-left: 0.35rem !important;
-            padding-right: 0.35rem !important;
-            font-size: 0.92rem !important;
+            min-width: 0 !important;
+            padding-left: 0.2rem !important;
+            padding-right: 0.2rem !important;
+            font-size: 0.95rem !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
         }
 
         .stAppViewContainer .main .block-container {
@@ -2617,6 +2645,7 @@ def render_botanical_welcome_card():
         if language == "தமிழ்"
         else "👆 Curious about this plant? Let's discover it!"
     )
+    welcome_font_size = "1rem" if language == "தமிழ்" else "1.05rem"
 
     st.markdown(
         f"""
@@ -2630,7 +2659,7 @@ def render_botanical_welcome_card():
             border-left: 5px solid #347A45;
             border-radius: 15px;
             color: #1F3025;
-            font-size: 1rem;
+            font-size: {welcome_font_size};
             font-weight: 650;
             line-height: 1.55;
             opacity: 1;
@@ -2651,7 +2680,7 @@ if uploaded_file:
     with st.container(key="v5511_upload_layout"):
         _upload_photo_col, _upload_intro_col = st.columns(
             [1, 1.15],
-            gap="large",
+            gap="small",
             vertical_alignment="center"
         )
 
@@ -2667,11 +2696,17 @@ if uploaded_file:
                 "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
             )
 
-            st.write(
-                "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-                if language == "தமிழ்"
-                else "Discover the plant's name, characteristics and interesting facts."
-            )
+            if language == "தமிழ்":
+                st.write(
+                    "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
+                )
+            else:
+                st.markdown(
+                    "<p style='font-size:1.05rem;line-height:1.55;margin:0 0 0.7rem 0;'>"
+                    "Discover the plant's name, characteristics and interesting facts."
+                    "</p>",
+                    unsafe_allow_html=True
+                )
 
             identify_button = st.button(
                 "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
