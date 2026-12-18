@@ -483,6 +483,10 @@ st.markdown(
             overflow-wrap: anywhere;
         }
 
+        div.st-key-v5514_upload_layout [role="note"] {
+            text-align: center !important;
+        }
+
         div.st-key-v5514_upload_layout div.stButton > button {
             min-height: 3.15rem;
             border-radius: 14px !important;
@@ -626,6 +630,24 @@ language = st.radio(
     key="language",
     label_visibility="collapsed"
 )
+
+if language == "English":
+    st.markdown(
+        """
+        <style>
+        .stApp p,
+        .stApp li,
+        .stApp small,
+        .stApp [data-testid="stCaptionContainer"] *,
+        .stApp [data-testid="stWidgetLabel"],
+        .stApp [data-testid="stMarkdownContainer"] p {
+            font-size: 1.05rem !important;
+            line-height: 1.55 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 if language == "தமிழ்":
     st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
@@ -2200,7 +2222,7 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     draw = ImageDraw.Draw(poster)
     draw.rounded_rectangle(
         (35, 35, width - 35, final_height - 35),
-        radius=34, fill="white", outline="#d6e3d1", width=4
+        radius=34, fill=None, outline="#d6e3d1", width=4
     )
     output = BytesIO()
     poster.save(output, format="PNG", optimize=True)
