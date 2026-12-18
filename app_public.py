@@ -1159,7 +1159,7 @@ def _v53_match_profile(scientific_name, profile_data):
     )
     return profiles_by_name.get(canonical_name)
 
-def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
+def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output_language="English"):
 
     api_key = st.secrets.get("PLANTNET_API_KEY", "")
 
@@ -1172,12 +1172,27 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
         "images": (filename, image_bytes, mime_type)
     }
 
-    # Keep the API language at English until the authenticated
-    # /v2/languages list confirms Tamil (ta) is supported for this key.
-    # Tamil vernacular names are resolved separately from GBIF below.
+    # Ask PlantNet for Tamil names only when its own authenticated language
+    # catalogue confirms that Tamil (ta) is supported. If this lookup fails,
+    # continue safely in English and use GBIF/curated Tamil names in the UI.
+    plantnet_language = "en"
+    if output_language == "தமிழ்":
+        try:
+            language_response = requests.get(
+                "https://my-api.plantnet.org/v2/languages",
+                params={"api-key": api_key.strip()},
+                timeout=(5, 8)
+            )
+            language_response.raise_for_status()
+            supported_languages = language_response.json()
+            if isinstance(supported_languages, list) and "ta" in supported_languages:
+                plantnet_language = "ta"
+        except Exception:
+            pass
+
     params = {
         "api-key": api_key.strip(),
-        "lang": "en",
+        "lang": plantnet_language,
         "nb-results": 3,
         "include-related-images": "true"
     }
@@ -3207,7 +3222,8 @@ if uploaded_file:
                             result = identify_with_plantnet(
                                 current_image_bytes,
                                 uploaded_file.name,
-                                uploaded_file.type or "image/jpeg"
+                                uploaded_file.type or "image/jpeg",
+                                output_language=language
                             )
 
                         provider = "PlantNet"
@@ -3340,7 +3356,7 @@ if uploaded_file:
                                         caption=(
                                             "Pl@ntNet reference photo — compare visible plant features"
                                             if language != "தமிழ்"
-                                            else "Pl@ntNet ஒப்பீட்டுப் படம் — இலை, பூ, பழம் போன்ற தோற்றங்களை ஒப்பிடுங்கள்"
+                                            else "Pl@ntNet ஒத்த ஒப்பீட்டுப் படம் — இலை, பூ, பழம் போன்ற தோற்றங்களை ஒப்பிடுங்கள்; இது அதே செடியின் படம் என்று உறுதி இல்லை"
                                         )
                                     )
                                     citation = ref_image.get("citation", "")
