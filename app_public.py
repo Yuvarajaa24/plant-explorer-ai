@@ -474,6 +474,12 @@ st.markdown(
         }
 
         div.st-key-v5514_action_content div.stButton > button {
+            display: flex !important; align-items: center !important;
+            justify-content: center !important; text-align: center !important;
+            padding: 0.7rem 1rem !important; line-height: 1.35 !important;
+        }
+
+        div.st-key-v5514_action_content div.stButton > button {
             display: block !important;
             width: 100% !important;
             max-width: 360px !important;
@@ -533,6 +539,14 @@ st.markdown(
             min-width: 0;
             overflow-wrap: anywhere;
         }
+    }
+
+    /* V5.5.14 action alignment: center the Ready title and button label evenly. */
+    div.st-key-v5514_action_content h3 { text-align: center !important; width: 100%; }
+    div.st-key-v5514_action_content div.stButton > button {
+        display: flex !important; align-items: center !important;
+        justify-content: center !important; text-align: center !important;
+        padding: 0.7rem 1rem !important; line-height: 1.35 !important;
     }
 
     /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
@@ -2197,12 +2211,16 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
 
     def draw_mixed(text, x, y, latin_font, tamil_font, fill):
         cursor = x
-        max_height = 0
-        for run, font, script in get_runs(text, latin_font, tamil_font):
-            box = draw.textbbox((cursor, y), run, font=font, language=script)
-            draw.text((cursor, y), run, font=font, fill=fill, language=script)
+        runs = get_runs(text, latin_font, tamil_font)
+        if not runs:
+            return 0
+        max_ascent = max(font.getmetrics()[0] for _, font, _ in runs)
+        max_height = max(font.getmetrics()[0] + font.getmetrics()[1] for _, font, _ in runs)
+        baseline_y = y + max_ascent
+        for run, font, script in runs:
+            draw.text((cursor, baseline_y), run, font=font, fill=fill,
+                      language=script, anchor="ls")
             cursor += font.getlength(run, language=script)
-            max_height = max(max_height, box[3] - box[1])
         return max_height
 
     def wrap_mixed(value, latin_font, tamil_font, max_width):
@@ -2273,7 +2291,7 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     )
     y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
 
-    final_height = max(y + 55, 700)
+    final_height = max(y + 75, 900)
     # Expand the working image if unusually long content exceeds its initial
     # canvas, then draw the complete border against the final dimensions.
     if final_height > poster.height:
@@ -2374,19 +2392,16 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
     def draw_mixed(text, x, y, key, fill):
         cursor = x
-        max_height = 0
-
-        for run, font, script in get_runs(text, key):
-            box = draw.textbbox(
-                (cursor, y), run, font=font, language=script
-            )
-            draw.text(
-                (cursor, y), run, font=font,
-                fill=fill, language=script
-            )
+        runs = get_runs(text, key)
+        if not runs:
+            return 0
+        max_ascent = max(font.getmetrics()[0] for _, font, _ in runs)
+        max_height = max(font.getmetrics()[0] + font.getmetrics()[1] for _, font, _ in runs)
+        baseline_y = y + max_ascent
+        for run, font, script in runs:
+            draw.text((cursor, baseline_y), run, font=font,
+                      fill=fill, language=script, anchor="ls")
             cursor += font.getlength(run, language=script)
-            max_height = max(max_height, box[3] - box[1])
-
         return max_height
 
     def wrap_mixed(text, key, max_width):
@@ -2822,8 +2837,11 @@ uploaded_file = st.file_uploader(
 def render_botanical_welcome_card():
     # Keep Tamil typography unchanged; match English body text to the intro size.
     if language == "தமிழ்":
-        welcome_message = "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
-        welcome_content = f'<span style="color:#1F3025 !important;">{welcome_message}</span>'
+        welcome_message = "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா?"
+        welcome_content = (
+            f'<span style="color:#1F3025 !important;">{welcome_message}'
+            '<br class="v5514-welcome-desktop-break">கண்டறியலாம்!</span>'
+        )
         welcome_font_size = "1rem"
     else:
         welcome_content = (
@@ -2838,8 +2856,10 @@ def render_botanical_welcome_card():
         f"""
         <style>
             .v5514-welcome-mobile-break {{ display: none; }}
+            .v5514-welcome-desktop-break {{ display: block; }}
             @media (max-width: 640px) {{
                 .v5514-welcome-mobile-break {{ display: inline; }}
+                .v5514-welcome-desktop-break {{ display: none; }}
             }}
         </style>
         <div role="note" style="
@@ -2994,232 +3014,233 @@ if uploaded_file:
                     else "Identification suggestions provided by Pl@ntNet."
                 )
 
-                candidates = result.get("candidates", [])
-
-                if not isinstance(candidates, list):
-                    candidates = []
-
-                if not candidates and isinstance(result.get("best_match"), dict):
-                    candidates = [result["best_match"]]
-
-                if not candidates:
-                    st.warning(
-                        "சரிபார்க்கக்கூடிய தாவரப் பரிந்துரைகள் கிடைக்கவில்லை."
-                        if language == "தமிழ்"
-                        else "No valid plant suggestions were returned."
-                    )
-
-                for index, candidate in enumerate(candidates[:3], start=1):
-
-                    if not isinstance(candidate, dict):
-                        continue
-
-                    scientific = str(
-                        candidate.get("scientific_name") or ""
-                    ).strip()
-
-                    if not scientific:
-                        continue
-
-                    common_names = candidate.get("common_names", [])
-
-                    if not isinstance(common_names, list):
-                        common_names = []
-
-                    common_names = [
-                        str(name).strip()
-                        for name in common_names
-                        if isinstance(name, str) and name.strip()
-                    ]
-
-                    tamil_common_names = {
-                        "Azadirachta indica": "வேம்பு",
-                        "Ocimum tenuiflorum": "துளசி",
-                        "Ocimum sanctum": "துளசி",
-                        "Aloe vera": "கற்றாழை",
-                        "Mangifera indica": "மாமரம்",
-                        "Moringa oleifera": "முருங்கை",
-                        "Piper betle": "வெற்றிலை",
-                        "Murraya koenigii": "கறிவேப்பிலை",
-                        "Psidium guajava": "கொய்யா",
-                        "Zingiber officinale": "இஞ்சி",
-                        "Citrus limon": "எலுமிச்சை",
-                        "Carica papaya": "பப்பாளி",
-                        "Punica granatum": "மாதுளை",
-                        "Hibiscus rosa-sinensis": "செம்பருத்தி",
-                        "Mentha spicata": "புதினா",
-                        "Tamarindus indica": "புளியமரம்"
-                    }
-
-                    if language == "தமிழ்":
-                        tamil_name = tamil_common_names.get(scientific)
-
-                        if tamil_name and tamil_name not in common_names:
-                            common_names.insert(0, tamil_name)
-
-                    st.markdown(f"**{index}. {scientific}**")
-
-                    if common_names:
-                        st.write(
-                            ("பொதுப் பெயர்கள்: " if language == "தமிழ்" else "Common names: ")
-                            + ", ".join(common_names[:5])
+                with st.container(border=True):
+                    candidates = result.get("candidates", [])
+    
+                    if not isinstance(candidates, list):
+                        candidates = []
+    
+                    if not candidates and isinstance(result.get("best_match"), dict):
+                        candidates = [result["best_match"]]
+    
+                    if not candidates:
+                        st.warning(
+                            "சரிபார்க்கக்கூடிய தாவரப் பரிந்துரைகள் கிடைக்கவில்லை."
+                            if language == "தமிழ்"
+                            else "No valid plant suggestions were returned."
                         )
-
-                    family = candidate.get("family")
-
-                    if isinstance(family, str) and family.strip():
-                        st.write(
-                            ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
-                            + family.strip()
-                        )
-
-                    # V5.3: display the prepared bilingual profile for known plants.
-                    profile = _v53_match_profile(
-                        candidate.get("profile_match_name") or scientific,
-                        _V53_PROFILE_DATA
-                    )
-
-                    if profile:
-                        lang_key = "ta" if language == "தமிழ்" else "en"
-                        profile_fields = [
-                            ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
-                            ("plant_type", "தாவர வகை:", "Plant type:"),
-                            ("description", "விளக்கம்:", "Description:"),
-                            ("characteristics", "அடையாளப் பண்புகள்:", "Identifying characteristics:"),
-                            ("habitat", "வாழிடம்:", "Habitat:"),
+    
+                    for index, candidate in enumerate(candidates[:3], start=1):
+    
+                        if not isinstance(candidate, dict):
+                            continue
+    
+                        scientific = str(
+                            candidate.get("scientific_name") or ""
+                        ).strip()
+    
+                        if not scientific:
+                            continue
+    
+                        common_names = candidate.get("common_names", [])
+    
+                        if not isinstance(common_names, list):
+                            common_names = []
+    
+                        common_names = [
+                            str(name).strip()
+                            for name in common_names
+                            if isinstance(name, str) and name.strip()
                         ]
-
-                        for field, tamil_label, english_label in profile_fields:
-                            value = profile.get(field, {}).get(lang_key, "")
-                            if value:
-                                label = tamil_label if lang_key == "ta" else english_label
-                                st.markdown(f"**{label}** {value}")
-
-
-                    # V5.3: GBIF description + Paar translation.
-                    # Only the top unknown PlantNet candidate is queried.
-                    # Known plants continue using the curated bilingual profiles.
-                    if not profile and index == 1:
-
-                        try:
-                            with st.spinner(
-                                "தாவர விளக்கத்தைப் பெறுகிறது..."
-                                if language == "தமிழ்"
-                                else "Retrieving botanical description..."
-                            ):
-                                verification = verify_plant_name(
-                                    candidate.get("profile_match_name")
-                                    or scientific
-                                )
-
-                                description_data = None
-
-                                if (
-                                    verification.get("verified")
-                                    and verification.get("taxon_key")
+    
+                        tamil_common_names = {
+                            "Azadirachta indica": "வேம்பு",
+                            "Ocimum tenuiflorum": "துளசி",
+                            "Ocimum sanctum": "துளசி",
+                            "Aloe vera": "கற்றாழை",
+                            "Mangifera indica": "மாமரம்",
+                            "Moringa oleifera": "முருங்கை",
+                            "Piper betle": "வெற்றிலை",
+                            "Murraya koenigii": "கறிவேப்பிலை",
+                            "Psidium guajava": "கொய்யா",
+                            "Zingiber officinale": "இஞ்சி",
+                            "Citrus limon": "எலுமிச்சை",
+                            "Carica papaya": "பப்பாளி",
+                            "Punica granatum": "மாதுளை",
+                            "Hibiscus rosa-sinensis": "செம்பருத்தி",
+                            "Mentha spicata": "புதினா",
+                            "Tamarindus indica": "புளியமரம்"
+                        }
+    
+                        if language == "தமிழ்":
+                            tamil_name = tamil_common_names.get(scientific)
+    
+                            if tamil_name and tamil_name not in common_names:
+                                common_names.insert(0, tamil_name)
+    
+                        st.markdown(f"**{index}. {scientific}**")
+    
+                        if common_names:
+                            st.write(
+                                ("பொதுப் பெயர்கள்: " if language == "தமிழ்" else "Common names: ")
+                                + ", ".join(common_names[:5])
+                            )
+    
+                        family = candidate.get("family")
+    
+                        if isinstance(family, str) and family.strip():
+                            st.write(
+                                ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
+                                + family.strip()
+                            )
+    
+                        # V5.3: display the prepared bilingual profile for known plants.
+                        profile = _v53_match_profile(
+                            candidate.get("profile_match_name") or scientific,
+                            _V53_PROFILE_DATA
+                        )
+    
+                        if profile:
+                            lang_key = "ta" if language == "தமிழ்" else "en"
+                            profile_fields = [
+                                ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
+                                ("plant_type", "தாவர வகை:", "Plant type:"),
+                                ("description", "விளக்கம்:", "Description:"),
+                                ("characteristics", "அடையாளப் பண்புகள்:", "Identifying characteristics:"),
+                                ("habitat", "வாழிடம்:", "Habitat:"),
+                            ]
+    
+                            for field, tamil_label, english_label in profile_fields:
+                                value = profile.get(field, {}).get(lang_key, "")
+                                if value:
+                                    label = tamil_label if lang_key == "ta" else english_label
+                                    st.markdown(f"**{label}** {value}")
+    
+    
+                        # V5.3: GBIF description + Paar translation.
+                        # Only the top unknown PlantNet candidate is queried.
+                        # Known plants continue using the curated bilingual profiles.
+                        if not profile and index == 1:
+    
+                            try:
+                                with st.spinner(
+                                    "தாவர விளக்கத்தைப் பெறுகிறது..."
+                                    if language == "தமிழ்"
+                                    else "Retrieving botanical description..."
                                 ):
-                                    description_data = fetch_gbif_description(
-                                        verification["taxon_key"]
+                                    verification = verify_plant_name(
+                                        candidate.get("profile_match_name")
+                                        or scientific
                                     )
-
-                            if (
-                                isinstance(description_data, dict)
-                                and description_data.get("status")
-                                == "description_found"
-                            ):
-                                description_en = description_data.get(
-                                    "description_en", ""
-                                )
-
-                                if description_en:
-
-                                    if language == "தமிழ்":
-                                        try:
-                                            with st.spinner(
-                                                "தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."
-                                            ):
-                                                tokenizer, translator = (
-                                                    _v53_load_paar_runtime()
-                                                )
-
-                                                translation = translate_short_text(
-                                                    description_en,
-                                                    tokenizer,
-                                                    translator,
-                                                    max_characters=600,
-                                                    max_sentences=8
-                                                )
-
-                                            if translation.get("status") == "translated":
-                                                st.markdown(
-                                                    "**தாவர விளக்கம்:** "
-                                                    + translation["text"]
-                                                )
-
-                                                st.caption(
-                                                    "Paar மூலம் மொழிபெயர்க்கப்பட்டது. "
-                                                    "இது தானியங்கி மொழிபெயர்ப்பு."
-                                                )
-                                            else:
+    
+                                    description_data = None
+    
+                                    if (
+                                        verification.get("verified")
+                                        and verification.get("taxon_key")
+                                    ):
+                                        description_data = fetch_gbif_description(
+                                            verification["taxon_key"]
+                                        )
+    
+                                if (
+                                    isinstance(description_data, dict)
+                                    and description_data.get("status")
+                                    == "description_found"
+                                ):
+                                    description_en = description_data.get(
+                                        "description_en", ""
+                                    )
+    
+                                    if description_en:
+    
+                                        if language == "தமிழ்":
+                                            try:
+                                                with st.spinner(
+                                                    "தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."
+                                                ):
+                                                    tokenizer, translator = (
+                                                        _v53_load_paar_runtime()
+                                                    )
+    
+                                                    translation = translate_short_text(
+                                                        description_en,
+                                                        tokenizer,
+                                                        translator,
+                                                        max_characters=600,
+                                                        max_sentences=8
+                                                    )
+    
+                                                if translation.get("status") == "translated":
+                                                    st.markdown(
+                                                        "**தாவர விளக்கம்:** "
+                                                        + translation["text"]
+                                                    )
+    
+                                                    st.caption(
+                                                        "Paar மூலம் மொழிபெயர்க்கப்பட்டது. "
+                                                        "இது தானியங்கி மொழிபெயர்ப்பு."
+                                                    )
+                                                else:
+                                                    st.markdown(
+                                                        "**ஆங்கில மூல விளக்கம்:** "
+                                                        + description_en
+                                                    )
+                                                    st.caption(
+                                                        "தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; "
+                                                        "ஆங்கில விளக்கம் காட்டப்படுகிறது."
+                                                    )
+    
+                                            except Exception:
                                                 st.markdown(
                                                     "**ஆங்கில மூல விளக்கம்:** "
                                                     + description_en
                                                 )
                                                 st.caption(
-                                                    "தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; "
-                                                    "ஆங்கில விளக்கம் காட்டப்படுகிறது."
+                                                    "தமிழ் மொழிபெயர்ப்பு தற்காலிகமாக "
+                                                    "கிடைக்கவில்லை."
                                                 )
-
-                                        except Exception:
+    
+                                        else:
                                             st.markdown(
-                                                "**ஆங்கில மூல விளக்கம்:** "
+                                                "**Botanical description:** "
                                                 + description_en
                                             )
+    
+                                        source_name = description_data.get(
+                                            "source", ""
+                                        )
+                                        if source_name:
                                             st.caption(
-                                                "தமிழ் மொழிபெயர்ப்பு தற்காலிகமாக "
-                                                "கிடைக்கவில்லை."
+                                                "Description source: " + source_name
+                                                if language != "தமிழ்"
+                                                else "விளக்கத்தின் மூலம்: " + source_name
                                             )
-
-                                    else:
-                                        st.markdown(
-                                            "**Botanical description:** "
-                                            + description_en
+    
+                                        gbif_url = description_data.get(
+                                            "gbif_url", ""
                                         )
-
-                                    source_name = description_data.get(
-                                        "source", ""
+                                        if gbif_url:
+                                            st.caption("GBIF record: " + gbif_url)
+    
+                                else:
+                                    st.caption(
+                                        "கூடுதல் தாவர விளக்கம் கிடைக்கவில்லை."
+                                        if language == "தமிழ்"
+                                        else "No additional sourced botanical description is available."
                                     )
-                                    if source_name:
-                                        st.caption(
-                                            "Description source: " + source_name
-                                            if language != "தமிழ்"
-                                            else "விளக்கத்தின் மூலம்: " + source_name
-                                        )
-
-                                    gbif_url = description_data.get(
-                                        "gbif_url", ""
-                                    )
-                                    if gbif_url:
-                                        st.caption("GBIF record: " + gbif_url)
-
-                            else:
+    
+                            except Exception:
                                 st.caption(
-                                    "கூடுதல் தாவர விளக்கம் கிடைக்கவில்லை."
+                                    "கூடுதல் தாவர விளக்கம் தற்காலிகமாகக் கிடைக்கவில்லை."
                                     if language == "தமிழ்"
-                                    else "No additional sourced botanical description is available."
+                                    else "Additional botanical description is temporarily unavailable."
                                 )
-
-                        except Exception:
-                            st.caption(
-                                "கூடுதல் தாவர விளக்கம் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                if language == "தமிழ்"
-                                else "Additional botanical description is temporarily unavailable."
-                            )
-
-                    # Internal PlantNet score is retained for candidate data,
-                    # but is intentionally not displayed as public confidence.
-
-                    st.divider()
+    
+                        # Internal PlantNet score is retained for candidate data,
+                        # but is intentionally not displayed as public confidence.
+    
+                        st.divider()
 
                 st.warning(
                     "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்."
@@ -3729,6 +3750,11 @@ if uploaded_file:
 
                 elif isinstance(result, dict) and provider == "PlantNet":
                     _v55_candidates = result.get("candidates", [])
+                    _v55_safety = (
+                        "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்."
+                        if language == "தமிழ்" else
+                        "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification."
+                    )
                     if isinstance(_v55_candidates, list) and _v55_candidates:
                         _v55_top = _v55_candidates[0]
                         if isinstance(_v55_top, dict):
@@ -4000,11 +4026,11 @@ st.divider()
 with st.container(border=True):
     if language == "தமிழ்":
         st.markdown(
-            '<h3 style="font-size:1.6rem !important; line-height:1.4; font-weight:600;">'
+            '<h3 style="font-size:1.5rem !important; line-height:1.4; font-weight:600;">'
             '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
             unsafe_allow_html=True
         )
-        st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style=\"font-size:1.45rem !important; line-height:1.4; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
         st.caption(
             "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
             "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
@@ -4012,11 +4038,11 @@ with st.container(border=True):
         st.caption("🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்.")
     else:
         st.markdown(
-            '<h3 style="font-size:1.6rem !important; line-height:1.4; font-weight:600;">'
+            '<h3 style="font-size:1.5rem !important; line-height:1.4; font-weight:600;">'
             '🌱 Discover. Learn. Protect.</h3>',
             unsafe_allow_html=True
         )
-        st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">Every plant has a story.</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style=\"font-size:1.45rem !important; line-height:1.4; font-weight:600;\">Every plant has a story.</h2>", unsafe_allow_html=True)
         st.caption(
             "Explore plant diversity through AI-assisted identification "
             "and scientific knowledge."
