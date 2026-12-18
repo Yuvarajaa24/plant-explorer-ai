@@ -3624,7 +3624,7 @@ if uploaded_file:
                                                 try:
                                                     st.image(
                                                         image_url,
-                                                        width=180,
+                                                        width=150,
                                                         caption=(
                                                             "Pl@ntNet reference photo — compare visible plant features"
                                                             if language != "தமிழ்"
