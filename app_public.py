@@ -2432,7 +2432,7 @@ def _v55_export_text(value):
     return ""
 
 
-def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety, language):
+def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety, language, provider="Gemini"):
     from PIL import ImageDraw, ImageFont
     import os
 
@@ -2571,10 +2571,32 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         y = draw_wrapped(scientific_name, margin, y + 4, latin_small, tamil_small, "#53645a", text_width)
 
     y += 18
-    for fact in (facts or []):
-        # A normal hyphen avoids unsupported decorative bullet glyphs.
-        y = draw_wrapped("- " + str(fact), margin + 8, y, latin_body, tamil_body, "#34463a", text_width - 16, 13)
-        y += 5
+    if provider == "PlantNet":
+        for index, fact in enumerate(list(facts or [])[:3], start=1):
+            parts = [part.strip() for part in str(fact).split(" | ") if part.strip()]
+            rank = parts[0] if parts else (f"பரிந்துரை {index}" if is_tamil else f"Suggestion {index}")
+            score = next((p for p in parts if ("மதிப்பெண்:" in p or "Match score:" in p)), "")
+            details = [p for p in parts[1:] if p != score]
+            card_top = y
+            detail_lines = sum(len(wrap_mixed(item, latin_body, tamil_body, text_width - 90)) for item in details)
+            score_lines = len(wrap_mixed(score, latin_small, tamil_small, text_width - 90)) if score else 0
+            card_height = 34 + (small_size + 15) + detail_lines * (body_size + 13) + score_lines * (small_size + 12) + 24
+            draw.rounded_rectangle((margin - 12, card_top, width - margin + 12, card_top + card_height), radius=20, fill="#f3f8f0", outline="#cbdcc6", width=3)
+            draw_wrapped(rank, margin + 18, card_top + 18, latin_small, tamil_small, "#315b36", text_width - 36, 10)
+            detail_y = card_top + 18 + small_size + 15
+            for item in details:
+                detail_y = draw_wrapped(item, margin + 18, detail_y, latin_body, tamil_body, "#34463a", text_width - 36, 10)
+            if score:
+                score_top = card_top + card_height - (len(wrap_mixed(score, latin_small, tamil_small, text_width - 90)) * (small_size + 12)) - 15
+                draw.rounded_rectangle((margin + 10, score_top - 5, width - margin - 10, card_top + card_height - 10), radius=12, fill="#e5f1df")
+                for line in wrap_mixed(score, latin_small, tamil_small, text_width - 90):
+                    draw_mixed(line, margin + 25, score_top, latin_small, tamil_small, "#244b2c")
+                    score_top += small_size + 12
+            y = card_top + card_height + 18
+    else:
+        for fact in (facts or []):
+            y = draw_wrapped("- " + str(fact), margin + 8, y, latin_body, tamil_body, "#34463a", text_width - 16, 13)
+            y += 5
 
     if not safety:
         safety = ("புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்." if is_tamil else "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification.")
@@ -2614,7 +2636,7 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     return output.getvalue()
 
 
-def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety, language):
+def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety, language, provider="Gemini"):
     from PIL import ImageDraw, ImageFont
     import os
 
@@ -2803,20 +2825,34 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
     y += 22
 
-    heading = "முக்கியத் தகவல்கள்" if is_tamil else "Key information"
-    y = wrapped(
-        heading, "heading", margin, y,
-        width - 2 * margin, "#46634a", max_lines=1
-    )
+    heading = ("முக்கியப் பரிந்துரைகள்" if is_tamil else "Ranked suggestions") if provider == "PlantNet" else ("முக்கியத் தகவல்கள்" if is_tamil else "Key information")
+    y = wrapped(heading, "heading", margin, y, width - 2 * margin, "#46634a", max_lines=1)
     y += 8
 
-    for fact in list(facts or [])[:4]:
-        y = wrapped(
-            "- " + str(fact), "body",
-            margin + 12, y, width - 2 * margin - 24,
-            "#34463a", line_gap=9, max_lines=3
-        )
-        y += 8
+    if provider == "PlantNet":
+        for index, fact in enumerate(list(facts or [])[:3], start=1):
+            parts = [part.strip() for part in str(fact).split(" | ") if part.strip()]
+            rank = parts[0] if parts else (f"பரிந்துரை {index}" if is_tamil else f"Suggestion {index}")
+            score = next((p for p in parts if ("மதிப்பெண்:" in p or "Match score:" in p)), "")
+            details = [p for p in parts[1:] if p != score]
+            card_top = y
+            detail_lines = sum(len(wrap_mixed(item, "body", width - 2 * margin - 90)) for item in details)
+            score_lines = len(wrap_mixed(score, "small", width - 2 * margin - 90)) if score else 0
+            card_height = 30 + line_height("small", 8) + detail_lines * line_height("body", 8) + score_lines * line_height("small", 8) + 30
+            draw.rounded_rectangle((margin - 15, card_top, width - margin + 15, card_top + card_height), radius=18, fill="#f3f8f0", outline="#cbdcc6", width=3)
+            wrapped(rank, "small", margin + 18, card_top + 15, width - 2 * margin - 36, "#315b36", max_lines=1)
+            detail_y = card_top + 15 + line_height("small", 8)
+            for item in details:
+                detail_y = wrapped(item, "body", margin + 18, detail_y, width - 2 * margin - 36, "#34463a", line_gap=7, max_lines=2)
+            if score:
+                score_top = card_top + card_height - line_height("small", 8) - 18
+                draw.rounded_rectangle((margin + 8, score_top - 5, width - margin - 8, card_top + card_height - 8), radius=12, fill="#e5f1df")
+                wrapped(score, "small", margin + 22, score_top, width - 2 * margin - 44, "#244b2c", max_lines=1)
+            y = card_top + card_height + 16
+    else:
+        for fact in list(facts or [])[:4]:
+            y = wrapped("- " + str(fact), "body", margin + 12, y, width - 2 * margin - 24, "#34463a", line_gap=9, max_lines=3)
+            y += 8
 
     y += 15
 
@@ -3498,6 +3534,13 @@ if uploaded_file:
                                     f"{confidence * 100:.1f}%"
                                 )
     
+                            family = candidate.get("family")
+                            if isinstance(family, str) and family.strip():
+                                st.caption(
+                                    ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
+                                    + family.strip()
+                                )
+
                             # Show the closest PlantNet reference photo with attribution.
                             reference_images = candidate.get("reference_images", [])
                             if isinstance(reference_images, list) and reference_images:
@@ -3519,7 +3562,7 @@ if uploaded_file:
                                     try:
                                         st.image(
                                             image_url,
-                                            width=280,
+                                            width=180,
                                             caption=(
                                                 "Pl@ntNet reference photo — compare visible plant features"
                                                 if language != "தமிழ்"
@@ -3542,14 +3585,6 @@ if uploaded_file:
                                             if language != "தமிழ்"
                                             else "ஒப்பீட்டுப் படம் தற்போது கிடைக்கவில்லை."
                                         )
-        
-                            family = candidate.get("family")
-        
-                            if isinstance(family, str) and family.strip():
-                                st.write(
-                                    ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
-                                    + family.strip()
-                                )
         
                             # V5.3: display the prepared bilingual profile for known plants.
                             profile = _v53_match_profile(
@@ -4316,7 +4351,7 @@ if uploaded_file:
                         try:
                             _v55_png = _v55_make_plant_png(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language
+                                _v55_facts, _v55_safety, language, provider=provider
                             )
                             st.download_button(
                                 "📷 PNG படம்" if language == "தமிழ்" else "📷 Download PNG",
@@ -4346,7 +4381,7 @@ if uploaded_file:
                         try:
                             _v55_pdf = _v55_make_plant_pdf(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language
+                                _v55_facts, _v55_safety, language, provider=provider
                             )
                             st.download_button(
                                 "📄 PDF அறிக்கை" if language == "தமிழ்" else "📄 Download PDF",
