@@ -3362,6 +3362,13 @@ if uploaded_file:
                 )
 
             if provider == "PlantNet":
+                # Explain the current API language limitation only to Tamil-UI users.
+                # Keep this separate from the admin-only language diagnostic.
+                if language == "தமிழ்":
+                    st.info(
+                        "🌐 **Pl@ntNet மொழி குறிப்பு:** தற்போது Pl@ntNet API தமிழில் தாவர அடையாளப் பரிந்துரைகளை வழங்குவதற்கான மொழி ஆதரவைப் பட்டியலிடவில்லை. எனவே அதன் பொதுப் பெயர்கள் மற்றும் பரிந்துரைகள் ஆங்கிலத்தில் காட்டப்படலாம். தமிழில் விரிவான தாவர விளக்கம் மற்றும் தகவல்களைப் பெற **Gemini AI அடையாளத்தை முயற்சிக்கவும்**. நம்பகமான தமிழ்ப் பெயர் கிடைத்தால் அது தனியாகக் காட்டப்படும்."
+                    )
+
                 if st.session_state.get("plantnet_direct_test_run", False):
                     _pn_lang = result.get("request_language", "unknown")
                     _pn_ta_supported = result.get("tamil_language_supported", False)
