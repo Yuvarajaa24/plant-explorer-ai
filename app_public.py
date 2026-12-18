@@ -548,6 +548,23 @@ st.markdown(
         padding: 0.7rem 1rem !important; line-height: 1.35 !important;
     }
 
+    /* Mobile-only Ready to explore text alignment. Desktop retains centered button text. */
+    @media (max-width: 640px) {
+        div.st-key-v5514_action_content h3,
+        div.st-key-v5514_action_content p,
+        div.st-key-v5514_action_content [role="note"] {
+            text-align: left !important;
+        }
+        div.st-key-v5514_action_content div.stButton > button {
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }
+        div.st-key-v5514_action_content div.stButton > button p,
+        div.st-key-v5514_action_content div.stButton > button span {
+            text-align: left !important;
+        }
+    }
+
     /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
     @media (max-width: 640px) {
         div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"],
@@ -1155,10 +1172,14 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
         "images": (filename, image_bytes, mime_type)
     }
 
+    # Keep the API language at English until the authenticated
+    # /v2/languages list confirms Tamil (ta) is supported for this key.
+    # Tamil vernacular names are resolved separately from GBIF below.
     params = {
         "api-key": api_key.strip(),
         "lang": "en",
-        "nb-results": 3
+        "nb-results": 3,
+        "include-related-images": "true"
     }
 
     response = requests.post(
@@ -1238,12 +1259,27 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
         else:
             profile_match_name = " ".join(profile_match_name.strip().split())
 
+        # PlantNet returns visually similar reference photos only when
+        # include-related-images=true. Preserve the original metadata so
+        # the UI can show the image and its required contributor/license credit.
+        related_images = item.get("images", [])
+        if not isinstance(related_images, list):
+            related_images = []
+
+        gbif_data = item.get("gbif", {})
+        gbif_id = (
+            str(gbif_data.get("id", "")).strip()
+            if isinstance(gbif_data, dict) else ""
+        )
+
         candidates.append({
             "scientific_name": scientific_name.strip(),
             "profile_match_name": profile_match_name,
             "common_names": common_names,
             "family": family_name.strip(),
-            "confidence": confidence
+            "confidence": confidence,
+            "gbif_id": gbif_id,
+            "reference_images": related_images[:3]
         })
 
     if not candidates:
@@ -3236,40 +3272,70 @@ if uploaded_file:
                             if isinstance(name, str) and name.strip()
                         ]
     
-                        tamil_common_names = {
-                            "Justicia adhatoda": "ஆடாதோடை",
-                            "Adhatoda vasica": "ஆடாதோடை",
-                            "Azadirachta indica": "வேம்பு",
-                            "Ocimum tenuiflorum": "துளசி",
-                            "Ocimum sanctum": "துளசி",
-                            "Aloe vera": "கற்றாழை",
-                            "Mangifera indica": "மாமரம்",
-                            "Moringa oleifera": "முருங்கை",
-                            "Piper betle": "வெற்றிலை",
-                            "Murraya koenigii": "கறிவேப்பிலை",
-                            "Psidium guajava": "கொய்யா",
-                            "Zingiber officinale": "இஞ்சி",
-                            "Citrus limon": "எலுமிச்சை",
-                            "Carica papaya": "பப்பாளி",
-                            "Punica granatum": "மாதுளை",
-                            "Hibiscus rosa-sinensis": "செம்பருத்தி",
-                            "Mentha spicata": "புதினா",
-                            "Tamarindus indica": "புளியமரம்"
-                        }
-    
+                        # In Tamil mode, prefer a verified Tamil vernacular name
+                        # from the curated resolver / GBIF. Never translate a
+                        # botanical common name literally or invent a local name.
                         if language == "தமிழ்":
-                            tamil_name = tamil_common_names.get(scientific)
-    
-                            if tamil_name and tamil_name not in common_names:
-                                common_names.insert(0, tamil_name)
-    
-                        st.markdown(f"**{index}. {scientific}**")
-    
-                        if common_names:
-                            st.write(
-                                ("பொதுப் பெயர்கள்: " if language == "தமிழ்" else "Common names: ")
-                                + ", ".join(common_names[:5])
+                            tamil_name = resolve_tamil_common_name(
+                                common_names[0] if common_names else "",
+                                candidate.get("profile_match_name") or scientific
                             )
+                            if tamil_name and not tamil_name.startswith("தமிழ்ப் பெயர் பதிவில்"):
+                                st.write("பொதுப் பெயர்: " + tamil_name)
+                                if common_names:
+                                    st.caption("PlantNet பெயர்: " + ", ".join(common_names[:3]))
+                            elif common_names:
+                                st.write("பொதுப் பெயர் (ஆங்கிலம்): " + ", ".join(common_names[:3]))
+                                st.caption("இந்தத் தாவரத்திற்கான உறுதிப்படுத்தப்பட்ட தமிழ்ப் பெயர் தற்போது கிடைக்கவில்லை.")
+                            else:
+                                st.write("உறுதிப்படுத்தப்பட்ட தமிழ்ப் பொதுப்பெயர் கிடைக்கவில்லை.")
+                        elif common_names:
+                            st.write("Common names: " + ", ".join(common_names[:5]) )
+
+                        confidence = candidate.get("confidence")
+                        if isinstance(confidence, (int, float)):
+                            st.write(
+                                ("அடையாள மதிப்பெண்: " if language == "தமிழ்" else "Identification score: ")
+                                + f"{confidence * 100:.1f}%"
+                            )
+
+                        # Show the closest PlantNet reference photo with attribution.
+                        reference_images = candidate.get("reference_images", [])
+                        if isinstance(reference_images, list) and reference_images:
+                            for ref_image in reference_images[:1]:
+                                if not isinstance(ref_image, dict):
+                                    continue
+                                image_url = ref_image.get("url", "")
+                                if isinstance(image_url, dict):
+                                    image_url = (
+                                        image_url.get("m") or image_url.get("s")
+                                        or image_url.get("l") or ""
+                                    )
+                                if not isinstance(image_url, str) or not image_url.startswith("https://"):
+                                    continue
+                                try:
+                                    st.image(
+                                        image_url,
+                                        width=280,
+                                        caption=(
+                                            "Pl@ntNet reference photo — compare visible plant features"
+                                            if language != "தமிழ்"
+                                            else "Pl@ntNet ஒப்பீட்டுப் படம் — இலை, பூ, பழம் போன்ற தோற்றங்களை ஒப்பிடுங்கள்"
+                                        )
+                                    )
+                                    author = str(ref_image.get("author") or "Unknown contributor").strip()
+                                    license_name = str(ref_image.get("license") or "License not specified").strip()
+                                    st.caption(
+                                        f"Photo: {author} / Pl@ntNet · {license_name}"
+                                    )
+                                except Exception:
+                                    # A missing/unavailable reference image must not
+                                    # affect the identification result itself.
+                                    st.caption(
+                                        "Reference image unavailable."
+                                        if language != "தமிழ்"
+                                        else "ஒப்பீட்டுப் படம் தற்போது கிடைக்கவில்லை."
+                                    )
     
                         family = candidate.get("family")
     
