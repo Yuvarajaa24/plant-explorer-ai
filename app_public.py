@@ -380,6 +380,16 @@ st.markdown(
         accent-color: #347A45;
     }
 
+    /* Match ordinary English body copy to the introductory 1.05rem size.
+       The rule activates only while English is selected; headings stay unchanged. */
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp p,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp li,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"] {
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
+    }
+
     /* V5.5.14 — desktop-inspired visual hierarchy adapted to a real phone viewport. */
     @media (max-width: 640px) {
         .stAppViewContainer .main .block-container {
@@ -462,14 +472,36 @@ st.markdown(
         }
     }
 
+    /* Keep the photo and Identify Plant panel side by side on real phone screens. */
     @media (max-width: 640px) {
         div.st-key-v5511_upload_layout [data-testid="stHorizontalBlock"] {
-            flex-direction: column !important;
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: flex-start !important;
+            gap: 0.55rem !important;
+            width: 100% !important;
         }
 
         div.st-key-v5511_upload_layout [data-testid="column"] {
+            box-sizing: border-box !important;
+            min-width: 0 !important;
+            width: calc(50% - 0.275rem) !important;
+            max-width: calc(50% - 0.275rem) !important;
+            flex: 1 1 0% !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        div.st-key-v5511_upload_layout [data-testid="stImage"] img {
+            max-width: 100% !important;
+            max-height: 190px !important;
+        }
+
+        div.st-key-v5511_upload_layout div.stButton > button {
             width: 100% !important;
-            flex: 1 1 100% !important;
+            padding-left: 0.35rem !important;
+            padding-right: 0.35rem !important;
+            font-size: 0.92rem !important;
         }
 
         .stAppViewContainer .main .block-container {
