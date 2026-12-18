@@ -3524,7 +3524,6 @@ if uploaded_file:
                             candidate_columns = st.columns(3, gap="small")
 
                             for index, candidate in enumerate(candidates[:3], start=1):
-                            for index, candidate in enumerate(candidates[:3], start=1):
             
                                 if not isinstance(candidate, dict):
                                     continue
