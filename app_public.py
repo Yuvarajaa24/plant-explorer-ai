@@ -1440,6 +1440,22 @@ def resolve_tamil_common_name(common_name, scientific_name):
     curated_names = {
         "justicia adhatoda": "ஆடாதோடை",
         "adhatoda vasica": "ஆடாதோடை",
+        "azadirachta indica": "வேம்பு",
+        "ocimum tenuiflorum": "துளசி",
+        "ocimum sanctum": "துளசி",
+        "aloe vera": "கற்றாழை",
+        "mangifera indica": "மாமரம்",
+        "moringa oleifera": "முருங்கை",
+        "piper betle": "வெற்றிலை",
+        "murraya koenigii": "கறிவேப்பிலை",
+        "psidium guajava": "கொய்யா",
+        "zingiber officinale": "இஞ்சி",
+        "citrus limon": "எலுமிச்சை",
+        "carica papaya": "பப்பாளி",
+        "punica granatum": "மாதுளை",
+        "hibiscus rosa-sinensis": "செம்பருத்தி",
+        "mentha spicata": "புதினா",
+        "tamarindus indica": "புளியமரம்",
     }
 
     normalized_scientific = " ".join(
@@ -3309,8 +3325,12 @@ if uploaded_file:
                                 if isinstance(image_url, dict):
                                     image_url = (
                                         image_url.get("m") or image_url.get("s")
-                                        or image_url.get("l") or ""
+                                        or image_url.get("l") or image_url.get("o") or ""
                                     )
+                                if not image_url:
+                                    alternate_urls = ref_image.get("urls", [])
+                                    if isinstance(alternate_urls, list) and alternate_urls:
+                                        image_url = alternate_urls[0]
                                 if not isinstance(image_url, str) or not image_url.startswith("https://"):
                                     continue
                                 try:
@@ -3323,11 +3343,14 @@ if uploaded_file:
                                             else "Pl@ntNet ஒப்பீட்டுப் படம் — இலை, பூ, பழம் போன்ற தோற்றங்களை ஒப்பிடுங்கள்"
                                         )
                                     )
-                                    author = str(ref_image.get("author") or "Unknown contributor").strip()
+                                    citation = ref_image.get("citation", "")
+                                    author = str(ref_image.get("author") or "").strip()
                                     license_name = str(ref_image.get("license") or "License not specified").strip()
-                                    st.caption(
-                                        f"Photo: {author} / Pl@ntNet · {license_name}"
-                                    )
+                                    if isinstance(citation, str) and citation.strip():
+                                        credit_line = citation.strip()
+                                    else:
+                                        credit_line = f"Photo: {author or 'Contributor not named'} / Pl@ntNet · {license_name}"
+                                    st.caption(credit_line)
                                 except Exception:
                                     # A missing/unavailable reference image must not
                                     # affect the identification result itself.
