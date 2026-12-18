@@ -480,7 +480,6 @@ st.markdown(
         }
 
         div.st-key-v5514_action_content div.stButton > button {
-            display: block !important;
             width: 100% !important;
             max-width: 360px !important;
             margin-left: auto !important;
@@ -672,6 +671,47 @@ st.markdown(
         }
     }
 
+
+    /* Requested footer heading sizes, protected from generic mobile h2/h3 rules. */
+    .stApp .st-key-v5514_footer_story h3 {
+        font-size: 1.5rem !important;
+        line-height: 1.4 !important;
+        font-weight: 600 !important;
+    }
+    .stApp .st-key-v5514_footer_story h2 {
+        font-size: 1.45rem !important;
+        line-height: 1.4 !important;
+        font-weight: 600 !important;
+    }
+
+    /* Last-in-cascade alignment rules for the mobile action section. */
+    .stApp .st-key-v5514_action_content h3,
+    .stApp .st-key-v5514_action_content [data-testid="stMarkdownContainer"] {
+        text-align: center !important;
+    }
+    .stApp .st-key-v5514_action_content div.stButton > button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        box-sizing: border-box !important;
+        padding: 0.7rem 1rem !important;
+    }
+    .stApp .st-key-v5514_action_content div.stButton > button > div {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        text-align: center !important;
+    }
+    .stApp .st-key-v5514_action_content div.stButton > button p,
+    .stApp .st-key-v5514_action_content div.stButton > button span {
+        width: 100% !important;
+        margin: 0 !important;
+        text-align: center !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True
@@ -797,7 +837,32 @@ TEXT_FIELDS = [
 LIST_FIELDS = ["quick_facts", "scientific_references"]
 
 
-def validate_plant_result(data):
+def clean_tamil_generated_text(value):
+    """Remove obvious tokenizer/script artefacts without altering botanical names."""
+    if not isinstance(value, str):
+        return value
+
+    value = re.sub(
+        r"<\s*(?:bos|eos|pad|unk|s|/s)\s*>\s*\d*",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+    # The observed Devanagari-Pa substitution maps unambiguously to Tamil ப.
+    value = value.replace("प", "ப")
+    value = re.sub(r"[\u0900-\u097F]", "", value)
+
+    # Remove one stray Latin character embedded within a Tamil word only.
+    value = re.sub(
+        r"(?<=[\u0B80-\u0BFF])[A-Za-z](?=[\u0B80-\u0BFF])",
+        "",
+        value,
+    )
+    value = re.sub(r"[ \t]{2,}", " ", value)
+    return value.strip()
+
+
+def validate_plant_result(data, output_language="English"):
 
     if not isinstance(data, dict) or not data:
         raise ValueError("AI response must be a non-empty JSON object.")
@@ -834,6 +899,23 @@ def validate_plant_result(data):
                 result[field] = "Information unavailable."
 
     result["quick_facts"] = result["quick_facts"][:3]
+
+    if output_language == "Tamil":
+        # Preserve Latin botanical identifiers and exact reference titles.
+        protected_fields = {"scientific_name", "plant_family", "scientific_references"}
+
+        def clean_nested_text(value):
+            if isinstance(value, str):
+                return clean_tamil_generated_text(value)
+            if isinstance(value, list):
+                return [clean_nested_text(item) for item in value]
+            if isinstance(value, dict):
+                return {key: clean_nested_text(item) for key, item in value.items()}
+            return value
+
+        for field, value in result.items():
+            if field not in protected_fields:
+                result[field] = clean_nested_text(value)
 
     return result
 
@@ -1014,7 +1096,7 @@ def identify_plant(image, output_language):
     except (json.JSONDecodeError, TypeError):
         raise ValueError("Gemini returned an invalid or empty JSON response.")
 
-    return validate_plant_result(parsed_data)
+    return validate_plant_result(parsed_data, output_language=output_language)
 
 
 
@@ -4035,7 +4117,7 @@ else:
 
 st.divider()
 
-with st.container(border=True):
+with st.container(border=True, key="v5514_footer_story"):
     if language == "தமிழ்":
         st.markdown(
             '<h3 style="font-size:1.5rem !important; line-height:1.4; font-weight:600;">'
