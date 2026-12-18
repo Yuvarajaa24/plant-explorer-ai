@@ -1899,6 +1899,12 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     # measured content height below, so long text cannot cut off the footer.
     poster = Image.new("RGB", (width, 12000), "#f5f8f1")
     draw = ImageDraw.Draw(poster)
+    # Preserve the original white card surface; its final outline is drawn
+    # after the content height is measured.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, poster.height - 35),
+        radius=34, fill="white", outline="white", width=1
+    )
 
     def is_tamil_char(char):
         return 0x0B80 <= ord(char) <= 0x0BFF
@@ -2044,6 +2050,12 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
     # have been measured. The normal report keeps its existing 1800px height.
     page = Image.new("RGB", (width, height), "#f5f8f1")
     draw = ImageDraw.Draw(page)
+    # Preserve the original white card surface; its final outline is drawn
+    # after the content height is measured.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, height - 35),
+        radius=32, fill="white", outline="white", width=1
+    )
 
     sizes = {
         "title": 55,
