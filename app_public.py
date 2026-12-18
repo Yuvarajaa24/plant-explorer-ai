@@ -3145,6 +3145,8 @@ def render_botanical_welcome_card():
         unsafe_allow_html=True
     )
 
+plantnet_direct_test_button = False
+
 if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
@@ -3179,6 +3181,45 @@ if uploaded_file:
                     type="primary",
                     width="stretch"
                 )
+
+                # Private, opt-in PlantNet-only verification route.
+                # It is absent from the public UI unless an administrator
+                # configures a server-side token and opens the private URL flag.
+                try:
+                    _plantnet_test_token = st.secrets.get(
+                        "PLANTNET_DIRECT_TEST_TOKEN", ""
+                    )
+                except Exception:
+                    _plantnet_test_token = ""
+
+                if (
+                    isinstance(_plantnet_test_token, str)
+                    and _plantnet_test_token.strip()
+                    and st.query_params.get("plantnet_test") == "1"
+                ):
+                    with st.expander(
+                        "🔒 Admin: PlantNet-only verification",
+                        expanded=False
+                    ):
+                        _plantnet_entered_token = st.text_input(
+                            "Private verification token",
+                            type="password",
+                            key="_plantnet_direct_test_token_input"
+                        )
+                        _plantnet_test_clicked = st.button(
+                            "Run PlantNet-only test",
+                            key="_plantnet_direct_test_button"
+                        )
+                        if _plantnet_test_clicked:
+                            import hmac as _plantnet_hmac
+                            if _plantnet_hmac.compare_digest(
+                                _plantnet_entered_token,
+                                _plantnet_test_token
+                            ):
+                                plantnet_direct_test_button = True
+                            else:
+                                st.error("Verification token is incorrect.")
+
                 render_botanical_welcome_card()
 
     current_image_bytes = uploaded_file.getvalue()
@@ -3189,54 +3230,69 @@ if uploaded_file:
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
 
-    if identify_button or st.session_state.get("identification_result") is not None:
+    if identify_button or plantnet_direct_test_button or st.session_state.get("identification_result") is not None:
 
         st.session_state["identification_error"] = None
 
         try:
 
-            if identify_button:
+            if identify_button or plantnet_direct_test_button:
 
-                with st.spinner("தாவரத்தை அடையாளம் காண்கிறது..." if language == "தமிழ்" else "Identifying your plant..."):
-
-                    try:
-                        result = identify_plant(image, "Tamil" if language == "தமிழ்" else "English")
-                        provider = "Gemini"
-
-                    except Exception as gemini_error:
-                        if not is_gemini_fallback_eligible(gemini_error):
-                            raise
-
-                        gemini_code = str(
-                            getattr(gemini_error, "code", "") or ""
-                        )[:30]
-
-                        gemini_status = str(
-                            getattr(gemini_error, "status", "") or ""
-                        )[:60]
-
-                        logging.warning(
-                            "Gemini primary identification failed; "
-                            "switching to PlantNet fallback. "
-                            "exception_type=%s code=%s status=%s",
-                            type(gemini_error).__name__,
-                            gemini_code,
-                            gemini_status
+                if plantnet_direct_test_button:
+                    with st.spinner(
+                        "PlantNet சோதனை நடைபெறுகிறது..."
+                        if language == "தமிழ்"
+                        else "Testing PlantNet directly..."
+                    ):
+                        result = identify_with_plantnet(
+                            current_image_bytes,
+                            uploaded_file.name,
+                            uploaded_file.type or "image/jpeg",
+                            output_language=language
                         )
+                    provider = "PlantNet"
 
-                        with st.spinner(
-                            "மாற்று அடையாளம் காணும் சேவையைப் பயன்படுத்துகிறது..."
-                            if language == "தமிழ்"
-                            else "Trying backup plant identification..."
-                        ):
-                            result = identify_with_plantnet(
-                                current_image_bytes,
-                                uploaded_file.name,
-                                uploaded_file.type or "image/jpeg",
-                                output_language=language
+                else:
+                    with st.spinner("தாவரத்தை அடையாளம் காண்கிறது..." if language == "தமிழ்" else "Identifying your plant..."):
+
+                        try:
+                            result = identify_plant(image, "Tamil" if language == "தமிழ்" else "English")
+                            provider = "Gemini"
+
+                        except Exception as gemini_error:
+                            if not is_gemini_fallback_eligible(gemini_error):
+                                raise
+
+                            gemini_code = str(
+                                getattr(gemini_error, "code", "") or ""
+                            )[:30]
+
+                            gemini_status = str(
+                                getattr(gemini_error, "status", "") or ""
+                            )[:60]
+
+                            logging.warning(
+                                "Gemini primary identification failed; "
+                                "switching to PlantNet fallback. "
+                                "exception_type=%s code=%s status=%s",
+                                type(gemini_error).__name__,
+                                gemini_code,
+                                gemini_status
                             )
 
-                        provider = "PlantNet"
+                            with st.spinner(
+                                "மாற்று அடையாளம் காணும் சேவையைப் பயன்படுத்துகிறது..."
+                                if language == "தமிழ்"
+                                else "Trying backup plant identification..."
+                            ):
+                                result = identify_with_plantnet(
+                                    current_image_bytes,
+                                    uploaded_file.name,
+                                    uploaded_file.type or "image/jpeg",
+                                    output_language=language
+                                )
+
+                            provider = "PlantNet"
 
                 st.session_state["identification_result"] = result
                 st.session_state["identification_provider"] = provider
