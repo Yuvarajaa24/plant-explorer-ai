@@ -4452,149 +4452,38 @@ if uploaded_file:
                 )
 
         except Exception as e:
+            logging.exception("Plant identification provider failed")
+            st.session_state["identification_error"] = True
+            st.session_state["identification_error_provider"] = (
+                "PlantNet" if plantnet_button else "Gemini"
+            )
+            st.session_state.pop("identification_result", None)
+            st.session_state.pop("identification_provider", None)
 
-            status_code = str(
-                getattr(e, "code", None)
-                or getattr(e, "status_code", None)
-                or ""
-            ).strip()
+    # Friendly provider-specific recovery; technical status details stay private.
+    if st.session_state.get("identification_error"):
+        failed_provider = st.session_state.get("identification_error_provider", "Gemini")
+        if failed_provider == "PlantNet":
+            st.warning(
+                "Pl@ntNet மூலம் இப்போது தாவரத்தை அடையாளம் காண முடியவில்லை. விரிவான தகவல்களுக்கு Gemini AI-யை முயற்சிக்கலாம்."
+                if language == "தமிழ்"
+                else "PlantNet identification is temporarily unavailable. You can try Gemini AI for a detailed plant analysis."
+            )
+            if st.button("🌿 Gemini AI-யில் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Try Gemini AI", key="v5512_retry_gemini"):
+                st.session_state["identification_retry_provider"] = "Gemini"
+                st.session_state["identification_error"] = None
+                st.rerun()
+        else:
+            st.warning(
+                "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. புகைப்பட அடையாளத்திற்காக Pl@ntNet-ஐ முயற்சிக்கலாம்."
+                if language == "தமிழ்"
+                else "Gemini AI analysis is temporarily unavailable. You can try PlantNet for photo-based identification."
+            )
+            if st.button("📷 Pl@ntNet-இல் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Try PlantNet", key="v5512_retry_plantnet"):
+                st.session_state["identification_retry_provider"] = "PlantNet"
+                st.session_state["identification_error"] = None
+                st.rerun()
 
-            api_status = str(
-                getattr(e, "status", None) or ""
-            ).lower()
-
-            api_message = str(
-                getattr(e, "message", None) or ""
-            ).lower()
-
-            error_text = " ".join([
-                str(e).lower(),
-                api_status,
-                api_message,
-                str(getattr(e, "details", "")).lower()
-            ])
-
-            if (
-                status_code == "429"
-                or "resource_exhausted" in error_text
-                or "quota" in error_text
-                or "rate limit" in error_text
-            ):
-                st.session_state["identification_error"] = "quota"
-
-            elif (
-                status_code in ("401", "403")
-                or "unauthenticated" in error_text
-                or "unauthorized" in error_text
-                or "permission_denied" in error_text
-                or "permission denied" in error_text
-                or "api key" in error_text
-                or "invalid api key" in error_text
-            ):
-                st.session_state["identification_error"] = "api_access"
-
-            elif isinstance(
-                e,
-                (
-                    requests.Timeout,
-                    requests.ConnectionError,
-                    httpx.TimeoutException,
-                    httpx.NetworkError,
-                )
-            ):
-                st.session_state["identification_error"] = "service_busy"
-
-            elif (
-                status_code.startswith("5")
-                or "service_unavailable" in error_text
-                or "overloaded" in error_text
-                or "deadline_exceeded" in error_text
-            ):
-                st.session_state["identification_error"] = "service_busy"
-
-            else:
-                st.session_state["identification_error"] = "general"
-
-            # TEMPORARY PRIVATE DIAGNOSTIC LOG
-            try:
-                diagnostic_message = str(
-                    getattr(e, "message", None) or e
-                )[:1000]
-
-                for secret_key in (
-                    os.environ.get("GEMINI_API_KEY", ""),
-                    st.secrets.get("PLANTNET_API_KEY", "")
-                ):
-                    if isinstance(secret_key, str) and secret_key:
-                        diagnostic_message = diagnostic_message.replace(
-                            secret_key, "[REDACTED]"
-                        )
-
-                diagnostic = {
-                    "exception_type": type(e).__name__,
-                    "code": str(getattr(e, "code", "") or ""),
-                    "status": str(getattr(e, "status", "") or ""),
-                    "message": diagnostic_message
-                }
-
-                with open(
-                    "/content/plant_explorer_identification_debug.json",
-                    "w",
-                    encoding="utf-8"
-                ) as debug_file:
-                    json.dump(
-                        diagnostic,
-                        debug_file,
-                        indent=2,
-                        ensure_ascii=False
-                    )
-
-            except Exception:
-                pass
-
-
-    # DISPLAY SAVED ERROR IN THE CURRENT LANGUAGE
-    error_kind = st.session_state.get("identification_error")
-
-    if error_kind == "service_busy":
-        st.warning(
-            "அடையாளம் காணும் சேவை தற்போது அதிக பயன்பாட்டில் உள்ளது. "
-            "சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The identification service is temporarily experiencing high demand. "
-            "Please wait a little and try again."
-        )
-
-    elif error_kind == "quota":
-        st.warning(
-            "அடையாளம் காணும் சேவையின் பயன்பாட்டு வரம்பு எட்டப்பட்டுள்ளது. "
-            "பயன்பாட்டு வரம்பு மீண்டும் புதுப்பிக்கப்பட்ட பிறகு முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The identification service usage limit has been reached. "
-            "Please try again after the usage limit resets."
-        )
-
-    elif error_kind == "api_access":
-        st.error(
-            "API அணுகலைச் சரிபார்க்க முடியவில்லை. "
-            "API அமைப்பைச் சரிபார்க்கவும்."
-            if language == "தமிழ்"
-            else
-            "API access could not be verified. "
-            "Please check the API configuration."
-        )
-
-    elif error_kind == "general":
-        st.error(
-            "தற்போது தாவரத்தை அடையாளம் காண முடியவில்லை. "
-            "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The plant could not be identified right now. "
-            "Please try again later."
-        )
 else:
     render_botanical_welcome_card()
 
