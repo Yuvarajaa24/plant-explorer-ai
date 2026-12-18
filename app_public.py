@@ -1407,7 +1407,7 @@ def resolve_tamil_common_name(common_name, scientific_name):
     }
 
     normalized_scientific = " ".join(
-        re.sub(r"\*|\(.*?\)", "", str(scientific_name or "")).split()
+        re.sub(r"\*|\(.*?\)", "", str(scientific_name or "")).split()[:2]
     ).lower()
 
     if normalized_scientific in curated_names:
