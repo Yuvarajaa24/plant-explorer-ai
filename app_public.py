@@ -553,6 +553,37 @@ st.markdown(
             border-radius: 12px;
         }
     }
+
+    /* V5.5.14 text-size pass: make all small body/interface text match
+       the "Discover plants around you" reference (1.05rem).
+       Applies in English and Tamil; semantic headings remain unchanged. */
+    .stApp p,
+    .stApp li,
+    .stApp label,
+    .stApp small,
+    .stApp figcaption,
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stCaptionContainer"] *,
+    .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stWidgetLabel"] *,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stMarkdownContainer"] li,
+    .stApp [data-testid="stRadio"] label,
+    .stApp [data-testid="stRadio"] label *,
+    .stApp [data-testid="stFileUploader"] section,
+    .stApp [data-testid="stFileUploader"] section *,
+    .stApp [data-testid="stMetric"] label,
+    .stApp [data-testid="stMetric"] [data-testid="stMetricValue"],
+    .stApp [data-testid="stAlert"] p,
+    .stApp [data-testid="stExpander"] summary,
+    .stApp [data-testid="stExpander"] summary *,
+    .stApp div.stButton > button,
+    .stApp div[data-testid="stDownloadButton"] button {
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
+    }
+
     </style>
     """,
     unsafe_allow_html=True
