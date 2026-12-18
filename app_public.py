@@ -1442,12 +1442,7 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
         "candidates": candidates,
         "remaining_requests": data.get("remainingIdentificationRequests"),
         "model_version": str(data.get("version", "")),
-        # Admin-only diagnostic: records the language actually sent to PlantNet.
-        "request_language": plantnet_language,
-        "requested_ui_language": output_language,
-        "tamil_language_supported": "ta" in supported_languages,
-        "language_lookup_status": language_lookup.get("lookup_status", "unknown"),
-        "language_lookup_http_status": language_lookup.get("http_status")
+        "requested_ui_language": output_language
     }
 
 
@@ -3353,17 +3348,16 @@ if uploaded_file:
         st.session_state.pop("identification_result", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
-        st.session_state.pop("plantnet_direct_test_run", None)
 
-    if identify_button or plantnet_button or plantnet_direct_test_button or st.session_state.get("identification_result") is not None:
+    if identify_button or plantnet_button or st.session_state.get("identification_result") is not None:
 
         st.session_state["identification_error"] = None
 
         try:
 
-            if identify_button or plantnet_button or plantnet_direct_test_button:
+            if identify_button or plantnet_button:
 
-                if plantnet_button or plantnet_direct_test_button:
+                if plantnet_button:
                     with st.spinner(
                         "Pl@ntNet புகைப்படப் பரிந்துரைகளைப் பெறுகிறது..."
                         if language == "தமிழ்"
@@ -3393,7 +3387,6 @@ if uploaded_file:
                 st.session_state["identification_provider"] = provider
                 st.session_state["identification_language"] = language
                 st.session_state["identification_image_bytes"] = current_image_bytes
-                st.session_state["plantnet_direct_test_run"] = bool(plantnet_direct_test_button)
 
             else:
                 result = st.session_state["identification_result"]
@@ -3421,33 +3414,6 @@ if uploaded_file:
                     if language == "தமிழ்":
                         st.info(
                             "🌐 **Pl@ntNet மொழி குறிப்பு:** தற்போது Pl@ntNet API தமிழில் தாவர அடையாளப் பரிந்துரைகளை வழங்குவதற்கான மொழி ஆதரவைப் பட்டியலிடவில்லை. எனவே அதன் பொதுப் பெயர்கள் மற்றும் பரிந்துரைகள் ஆங்கிலத்தில் காட்டப்படலாம். தமிழில் விரிவான தாவர விளக்கம் மற்றும் தகவல்களைப் பெற **Gemini AI அடையாளத்தை முயற்சிக்கவும்**. நம்பகமான தமிழ்ப் பெயர் கிடைத்தால் அது தனியாகக் காட்டப்படும்."
-                        )
-
-                    if st.session_state.get("plantnet_direct_test_run", False):
-                        _pn_lang = result.get("request_language", "unknown")
-                        _pn_ta_supported = result.get("tamil_language_supported", False)
-                        _pn_lookup = result.get("language_lookup_status", "unknown")
-                        _pn_http = result.get("language_lookup_http_status")
-                        if _pn_lang == "ta":
-                            st.info(
-                                "Admin verification: PlantNet API-க்கு lang=ta அனுப்பப்பட்டது. இது Tamil language request என்பதை உறுதிப்படுத்துகிறது; ஒவ்வொரு தாவரத்திற்கும் Tamil common name இருக்கும் என்பதற்கு உத்தரவாதமில்லை."
-                                if language == "தமிழ்"
-                                else "Admin verification: PlantNet API received lang=ta. This confirms a Tamil-language request, but does not guarantee Tamil common names for every plant."
-                            )
-                        elif _pn_lookup == "success":
-                            st.warning(
-                                "Admin verification: PlantNet language list வெற்றிகரமாகப் பெறப்பட்டது; அதில் Tamil (ta) இல்லை. அதனால் lang=en அனுப்பப்பட்டது."
-                                if language == "தமிழ்"
-                                else "Admin verification: PlantNet language list was retrieved successfully, but it does not contain Tamil (ta). The request therefore used lang=en."
-                            )
-                        else:
-                            st.error(
-                                f"Admin verification: PlantNet language lookup வெற்றியடையவில்லை ({_pn_lookup}); அதனால் பாதுகாப்பாக lang=en அனுப்பப்பட்டது."
-                                if language == "தமிழ்"
-                                else f"Admin verification: PlantNet language lookup did not succeed ({_pn_lookup}); the request safely used lang=en."
-                            )
-                        st.caption(
-                            f"Diagnostic details: requested UI language={result.get('requested_ui_language', 'unknown')}; PlantNet request lang={_pn_lang}; Tamil listed as supported={_pn_ta_supported}; lookup status={_pn_lookup}; HTTP status={_pn_http if _pn_http is not None else 'not available'}."
                         )
 
                     _V53_PROFILE_DATA = _v53_load_profiles()
