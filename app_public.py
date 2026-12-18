@@ -1285,57 +1285,6 @@ def _v53_match_profile(scientific_name, profile_data):
     )
     return profiles_by_name.get(canonical_name)
 
-@st.cache_data(ttl=300, show_spinner=False)
-def get_plantnet_supported_languages():
-    """Return PlantNet language codes plus a safe diagnostic status."""
-    result = {
-        "languages": [],
-        "lookup_status": "not_checked",
-        "http_status": None
-    }
-    try:
-        api_key = st.secrets.get("PLANTNET_API_KEY", "")
-        if not isinstance(api_key, str) or not api_key.strip():
-            result["lookup_status"] = "missing_api_key"
-            return result
-
-        response = requests.get(
-            "https://my-api.plantnet.org/v2/languages",
-            params={"api-key": api_key.strip()},
-            timeout=(5, 8)
-        )
-        result["http_status"] = response.status_code
-        response.raise_for_status()
-
-        try:
-            languages = response.json()
-        except ValueError:
-            result["lookup_status"] = "invalid_json"
-            return result
-
-        if not isinstance(languages, list) or not all(
-            isinstance(code, str) for code in languages
-        ):
-            result["lookup_status"] = "invalid_payload"
-            return result
-
-        result["languages"] = languages
-        result["lookup_status"] = "success"
-        return result
-    except requests.exceptions.Timeout:
-        result["lookup_status"] = "timeout"
-        return result
-    except requests.exceptions.HTTPError:
-        result["lookup_status"] = "http_error"
-        return result
-    except requests.exceptions.RequestException:
-        result["lookup_status"] = "request_error"
-        return result
-    except Exception:
-        result["lookup_status"] = "unexpected_error"
-        return result
-
-
 def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output_language="English"):
 
     api_key = st.secrets.get("PLANTNET_API_KEY", "")
@@ -1349,20 +1298,10 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
         "images": (filename, image_bytes, mime_type)
     }
 
-    # Use Tamil only when the authenticated PlantNet language catalogue
-    # was successfully retrieved and explicitly contains the ISO code "ta".
-    language_lookup = {
-        "languages": [],
-        "lookup_status": "not_needed",
-        "http_status": None
-    }
-    supported_languages = []
+    # PlantNet language catalogue verification was temporary admin diagnostics.
+    # Use its established English response; Tamil names are resolved by the app's
+    # curated/GBIF/Gemini display-name hierarchy without an extra API request.
     plantnet_language = "en"
-    if output_language == "தமிழ்":
-        language_lookup = get_plantnet_supported_languages()
-        supported_languages = language_lookup.get("languages", [])
-        if language_lookup.get("lookup_status") == "success" and "ta" in supported_languages:
-            plantnet_language = "ta"
 
     params = {
         "api-key": api_key.strip(),
@@ -1484,8 +1423,7 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
         "best_match": best_match,
         "candidates": candidates,
         "remaining_requests": data.get("remainingIdentificationRequests"),
-        "model_version": str(data.get("version", "")),
-        "requested_ui_language": output_language
+        "model_version": str(data.get("version", ""))
     }
 
 
