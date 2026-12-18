@@ -83,6 +83,13 @@ st.markdown(
         div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
             display: flex !important;
             flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        div.st-key-v5512_three_panel_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
         }
         div.st-key-v5512_photo_panel,
         div.st-key-v5512_gemini_panel,
@@ -454,7 +461,9 @@ st.markdown(
             flex: 0 0 100% !important;
             min-width: 0 !important;
         }
-        div.st-key-v5512_panel {
+        div.st-key-v5512_photo_panel,
+        div.st-key-v5512_gemini_panel,
+        div.st-key-v5512_plantnet_panel {
             min-height: 0 !important;
             height: auto !important;
             padding: 0.85rem !important;
