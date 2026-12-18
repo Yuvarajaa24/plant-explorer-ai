@@ -684,10 +684,12 @@ st.markdown(
         font-weight: 600 !important;
     }
 
-    /* Last-in-cascade alignment rules for the mobile action section. */
+    /* Ready-to-explore copy is left-aligned on desktop and mobile.
+       The primary button label keeps its existing centered alignment. */
     .stApp .st-key-v5514_action_content h3,
-    .stApp .st-key-v5514_action_content [data-testid="stMarkdownContainer"] {
-        text-align: center !important;
+    .stApp .st-key-v5514_action_content [data-testid="stMarkdownContainer"],
+    .stApp .st-key-v5514_action_content [role="note"] {
+        text-align: left !important;
     }
     .stApp .st-key-v5514_action_content div.stButton > button {
         display: flex !important;
@@ -991,7 +993,7 @@ def identify_plant(image, output_language):
     - When output_language is Tamil, use clear, natural, simple Tamil suitable for the general public.
     - Do not leave explanations, descriptions, quick facts, characteristics, habitat, uses, toxicity, safety, evidence summaries or limitations in English when Tamil is requested.
     - Keep scientific names, Latin botanical family names, author names, exact publication titles, DOI identifiers and URLs unchanged.
-    - Translate common names and plant type into Tamil when a reliable Tamil equivalent is known; never invent a Tamil name.
+    - For common_name in Tamil, use the complete, standard Tamil vernacular name when known; do not shorten, truncate or mix scripts inside a Tamil word. If no reliable Tamil vernacular name is known, retain the source common name rather than inventing one.
     - Keep the JSON keys exactly as provided; translate the values only.
     - Keep identification to 2 short sentences.
     - Give exactly 3 quick facts.
@@ -1340,6 +1342,93 @@ def verify_plant_name(name):
         "original_status": status,
         "confidence": confidence
     }
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_gbif_tamil_vernacular_name(scientific_name):
+    """Return a GBIF-recorded Tamil vernacular name when one is available."""
+    if not isinstance(scientific_name, str) or not scientific_name.strip():
+        return ""
+
+    try:
+        match_response = requests.get(
+            "https://api.gbif.org/v1/species/match",
+            params={"name": scientific_name.strip(), "kingdom": "Plantae"},
+            timeout=12,
+        )
+        match_response.raise_for_status()
+        match = match_response.json()
+
+        taxon_key = match.get("acceptedUsageKey") or match.get("usageKey")
+        if not taxon_key:
+            return ""
+
+        names_response = requests.get(
+            f"https://api.gbif.org/v1/species/{taxon_key}/vernacularNames",
+            params={"language": "ta"},
+            timeout=12,
+        )
+        names_response.raise_for_status()
+        names = names_response.json().get("results", [])
+
+        tamil_names = [
+            item.get("vernacularName", "").strip()
+            for item in names
+            if isinstance(item, dict)
+            and isinstance(item.get("vernacularName"), str)
+            and item.get("vernacularName", "").strip()
+            and re.search(r"[\u0B80-\u0BFF]", item.get("vernacularName", ""))
+        ]
+        if not tamil_names:
+            return ""
+
+        preferred = next(
+            (
+                item.get("vernacularName", "").strip()
+                for item in names
+                if isinstance(item, dict)
+                and item.get("preferred") is True
+                and isinstance(item.get("vernacularName"), str)
+                and item.get("vernacularName", "").strip() in tamil_names
+            ),
+            "",
+        )
+        return preferred or tamil_names[0]
+    except Exception:
+        # Common-name lookup is supplementary; never block plant identification.
+        return ""
+
+
+def resolve_tamil_common_name(common_name, scientific_name):
+    """Prefer curated/GBIF Tamil names; otherwise preserve a genuine Tamil name."""
+    curated_names = {
+        "justicia adhatoda": "ஆடாதோடை",
+        "adhatoda vasica": "ஆடாதோடை",
+    }
+
+    normalized_scientific = " ".join(
+        re.sub(r"\*|\(.*?\)", "", str(scientific_name or "")).split()
+    ).lower()
+
+    if normalized_scientific in curated_names:
+        return curated_names[normalized_scientific]
+
+    gbif_name = get_gbif_tamil_vernacular_name(scientific_name)
+    if gbif_name:
+        return gbif_name
+
+    source_name = str(common_name or "").strip()
+    if not source_name:
+        return "தமிழ்ப் பொதுப்பெயர் கிடைக்கவில்லை"
+
+    # Keep a Tamil name already supplied by Gemini, but remove an English
+    # parenthetical alias so the Tamil display remains clean.
+    tamil_part = re.sub(r"\s*\([^)]*[A-Za-z][^)]*\)\s*$", "", source_name).strip()
+    if re.search(r"[\u0B80-\u0BFF]", tamil_part) and not re.search(r"[A-Za-z]", tamil_part):
+        return tamil_part
+
+    # No verified Tamil equivalent: show the source name transparently.
+    return f"தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை · {source_name}"
 
 
 
@@ -3148,6 +3237,8 @@ if uploaded_file:
                         ]
     
                         tamil_common_names = {
+                            "Justicia adhatoda": "ஆடாதோடை",
+                            "Adhatoda vasica": "ஆடாதோடை",
                             "Azadirachta indica": "வேம்பு",
                             "Ocimum tenuiflorum": "துளசி",
                             "Ocimum sanctum": "துளசி",
@@ -3360,17 +3451,23 @@ if uploaded_file:
 
                 st.subheader("🌿 தாவர அடையாளம்" if language == "தமிழ்" else "🌿 Plant Identification")
 
-                st.header(
-                    result.get("common_name") or (
-                        "அறியப்படாத தாவரம்"
-                        if language == "தமிழ்"
-                        else "Unknown plant"
-                    )
-                )
-
                 scientific_name = result.get(
                     "scientific_name", ""
                 )
+
+                display_common_name = result.get("common_name") or (
+                    "அறியப்படாத தாவரம்"
+                    if language == "தமிழ்"
+                    else "Unknown plant"
+                )
+                if language == "தமிழ்":
+                    display_common_name = resolve_tamil_common_name(
+                        display_common_name,
+                        scientific_name,
+                    )
+                    result["common_name"] = display_common_name
+
+                st.header(display_common_name)
 
                 scientific_name = re.sub(
                     r"\*",
