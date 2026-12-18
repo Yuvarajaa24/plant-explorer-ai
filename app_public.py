@@ -1159,23 +1159,55 @@ def _v53_match_profile(scientific_name, profile_data):
     )
     return profiles_by_name.get(canonical_name)
 
-@st.cache_data(ttl=86400, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def get_plantnet_supported_languages():
-    """Cache PlantNet's supported language codes for one day."""
+    """Return PlantNet language codes plus a safe diagnostic status."""
+    result = {
+        "languages": [],
+        "lookup_status": "not_checked",
+        "http_status": None
+    }
     try:
         api_key = st.secrets.get("PLANTNET_API_KEY", "")
         if not isinstance(api_key, str) or not api_key.strip():
-            return []
+            result["lookup_status"] = "missing_api_key"
+            return result
+
         response = requests.get(
             "https://my-api.plantnet.org/v2/languages",
             params={"api-key": api_key.strip()},
             timeout=(5, 8)
         )
+        result["http_status"] = response.status_code
         response.raise_for_status()
-        languages = response.json()
-        return languages if isinstance(languages, list) else []
+
+        try:
+            languages = response.json()
+        except ValueError:
+            result["lookup_status"] = "invalid_json"
+            return result
+
+        if not isinstance(languages, list) or not all(
+            isinstance(code, str) for code in languages
+        ):
+            result["lookup_status"] = "invalid_payload"
+            return result
+
+        result["languages"] = languages
+        result["lookup_status"] = "success"
+        return result
+    except requests.exceptions.Timeout:
+        result["lookup_status"] = "timeout"
+        return result
+    except requests.exceptions.HTTPError:
+        result["lookup_status"] = "http_error"
+        return result
+    except requests.exceptions.RequestException:
+        result["lookup_status"] = "request_error"
+        return result
     except Exception:
-        return []
+        result["lookup_status"] = "unexpected_error"
+        return result
 
 
 def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output_language="English"):
@@ -1191,14 +1223,19 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
         "images": (filename, image_bytes, mime_type)
     }
 
-    # Ask PlantNet for Tamil names only when its own authenticated language
-    # catalogue confirms that Tamil (ta) is supported. If this lookup fails,
-    # continue safely in English and use GBIF/curated Tamil names in the UI.
+    # Use Tamil only when the authenticated PlantNet language catalogue
+    # was successfully retrieved and explicitly contains the ISO code "ta".
+    language_lookup = {
+        "languages": [],
+        "lookup_status": "not_needed",
+        "http_status": None
+    }
     supported_languages = []
     plantnet_language = "en"
     if output_language == "தமிழ்":
-        supported_languages = get_plantnet_supported_languages()
-        if "ta" in supported_languages:
+        language_lookup = get_plantnet_supported_languages()
+        supported_languages = language_lookup.get("languages", [])
+        if language_lookup.get("lookup_status") == "success" and "ta" in supported_languages:
             plantnet_language = "ta"
 
     params = {
@@ -1325,7 +1362,9 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
         # Admin-only diagnostic: records the language actually sent to PlantNet.
         "request_language": plantnet_language,
         "requested_ui_language": output_language,
-        "tamil_language_supported": "ta" in supported_languages
+        "tamil_language_supported": "ta" in supported_languages,
+        "language_lookup_status": language_lookup.get("lookup_status", "unknown"),
+        "language_lookup_http_status": language_lookup.get("http_status")
     }
 
 
@@ -3326,20 +3365,28 @@ if uploaded_file:
                 if st.session_state.get("plantnet_direct_test_run", False):
                     _pn_lang = result.get("request_language", "unknown")
                     _pn_ta_supported = result.get("tamil_language_supported", False)
+                    _pn_lookup = result.get("language_lookup_status", "unknown")
+                    _pn_http = result.get("language_lookup_http_status")
                     if _pn_lang == "ta":
                         st.info(
                             "Admin verification: PlantNet API-க்கு lang=ta அனுப்பப்பட்டது. இது Tamil language request என்பதை உறுதிப்படுத்துகிறது; ஒவ்வொரு தாவரத்திற்கும் Tamil common name இருக்கும் என்பதற்கு உத்தரவாதமில்லை."
                             if language == "தமிழ்"
                             else "Admin verification: PlantNet API received lang=ta. This confirms a Tamil-language request, but does not guarantee Tamil common names for every plant."
                         )
-                    else:
+                    elif _pn_lookup == "success":
                         st.warning(
-                            "Admin verification: PlantNet API-க்கு lang=en அனுப்பப்பட்டது. Tamil (ta) supported-language list-ல் கிடைக்கவில்லை அல்லது language lookup தோல்வியடைந்தது."
+                            "Admin verification: PlantNet language list வெற்றிகரமாகப் பெறப்பட்டது; அதில் Tamil (ta) இல்லை. அதனால் lang=en அனுப்பப்பட்டது."
                             if language == "தமிழ்"
-                            else "Admin verification: PlantNet API received lang=en. Tamil (ta) was not present in the supported-language list, or the language lookup failed."
+                            else "Admin verification: PlantNet language list was retrieved successfully, but it does not contain Tamil (ta). The request therefore used lang=en."
+                        )
+                    else:
+                        st.error(
+                            f"Admin verification: PlantNet language lookup வெற்றியடையவில்லை ({_pn_lookup}); அதனால் பாதுகாப்பாக lang=en அனுப்பப்பட்டது."
+                            if language == "தமிழ்"
+                            else f"Admin verification: PlantNet language lookup did not succeed ({_pn_lookup}); the request safely used lang=en."
                         )
                     st.caption(
-                        f"Diagnostic details: requested UI language={result.get('requested_ui_language', 'unknown')}; PlantNet request lang={_pn_lang}; Tamil listed as supported={_pn_ta_supported}."
+                        f"Diagnostic details: requested UI language={result.get('requested_ui_language', 'unknown')}; PlantNet request lang={_pn_lang}; Tamil listed as supported={_pn_ta_supported}; lookup status={_pn_lookup}; HTTP status={_pn_http if _pn_http is not None else 'not available'}."
                     )
 
                 _V53_PROFILE_DATA = _v53_load_profiles()
