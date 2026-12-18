@@ -4644,11 +4644,11 @@ st.divider()
 with st.container(border=True, key="v5514_footer_story"):
     if language == "தமிழ்":
         st.markdown(
-            '<h3 style="font-size:1.5rem !important; line-height:1.4; font-weight:600;">'
+            '<h3 style="font-size:1.2rem !important; line-height:1.35; font-weight:600;">'
             '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
             unsafe_allow_html=True
         )
-        st.markdown("<h2 style=\"font-size:1.45rem !important; line-height:1.4; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style=\"font-size:1.15rem !important; line-height:1.35; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
         st.caption(
             "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
             "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
