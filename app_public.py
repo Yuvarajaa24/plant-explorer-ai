@@ -2069,8 +2069,16 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     width = 1080
     margin = 75
     text_width = width - 2 * margin
+    # Use a generous working canvas; the exported card is cropped to the
+    # measured content height below, so long text cannot cut off the footer.
     poster = Image.new("RGB", (width, 12000), "#f5f8f1")
     draw = ImageDraw.Draw(poster)
+    # Preserve the original white card surface; its final outline is drawn
+    # after the content height is measured.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, poster.height - 35),
+        radius=34, fill="white", outline="white", width=1
+    )
 
     def is_tamil_char(char):
         return 0x0B80 <= ord(char) <= 0x0BFF
@@ -2132,7 +2140,7 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             y += max(line_height, actual_height + gap)
         return y
 
-    draw.rounded_rectangle((35, 35, 1045, 11965), radius=34, fill="white", outline="#d6e3d1", width=4)
+    # Draw the card border after measuring the final content height.
     y = 65
     y = draw_wrapped("PLANT EXPLORER AI", margin, y, latin_small, tamil_small, "#46634a", text_width)
 
@@ -2169,8 +2177,20 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     footer = "Educational information - AI identification may be incorrect"
     y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
 
-    final_height = min(max(y + 55, 700), 11950)
-    poster = poster.crop((0, 0, width, final_height))
+    final_height = max(y + 55, 700)
+    # Expand the working image if unusually long content exceeds its initial
+    # canvas, then draw the complete border against the final dimensions.
+    if final_height > poster.height:
+        expanded = Image.new("RGB", (width, final_height), "#f5f8f1")
+        expanded.paste(poster, (0, 0))
+        poster = expanded
+    else:
+        poster = poster.crop((0, 0, width, final_height))
+    draw = ImageDraw.Draw(poster)
+    draw.rounded_rectangle(
+        (35, 35, width - 35, final_height - 35),
+        radius=34, fill="white", outline="#d6e3d1", width=4
+    )
     output = BytesIO()
     poster.save(output, format="PNG", optimize=True)
     return output.getvalue()
