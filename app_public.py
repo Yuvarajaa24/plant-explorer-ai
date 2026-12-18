@@ -422,9 +422,11 @@ st.markdown(
         }
 
         /* Restore the original mobile flow: photo first, Ready to explore below. */
-        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"] {
+        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"],
+        div.st-key-v5514_upload_layout .stHorizontalBlock {
             display: flex !important;
             flex-direction: column !important;
+            grid-template-columns: minmax(0, 1fr) !important;
             flex-wrap: nowrap !important;
             align-items: stretch !important;
             gap: 0.9rem !important;
@@ -434,7 +436,8 @@ st.markdown(
             box-sizing: border-box !important;
         }
 
-        div.st-key-v5514_upload_layout [data-testid="column"] {
+        div.st-key-v5514_upload_layout [data-testid="column"],
+        div.st-key-v5514_upload_layout .stColumn {
             box-sizing: border-box !important;
             flex: 0 0 100% !important;
             width: 100% !important;
@@ -480,9 +483,9 @@ st.markdown(
 
         div.st-key-v5514_upload_layout [data-testid="stImage"] img {
             display: block;
-            width: auto !important;
-            max-width: min(100%, 260px) !important;
-            max-height: 260px !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: none !important;
             height: auto !important;
             object-fit: contain;
             margin: 0 auto !important;
@@ -534,9 +537,11 @@ st.markdown(
 
     /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
     @media (max-width: 640px) {
-        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"] {
+        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"],
+        div.st-key-v5514_upload_layout .stHorizontalBlock {
             display: flex !important;
             flex-direction: column !important;
+            grid-template-columns: minmax(0, 1fr) !important;
             flex-wrap: nowrap !important;
             align-items: stretch !important;
             gap: 0.9rem !important;
@@ -546,7 +551,8 @@ st.markdown(
             box-sizing: border-box !important;
         }
 
-        div.st-key-v5514_upload_layout [data-testid="column"] {
+        div.st-key-v5514_upload_layout [data-testid="column"],
+        div.st-key-v5514_upload_layout .stColumn {
             box-sizing: border-box !important;
             flex: 0 0 100% !important;
             width: 100% !important;
@@ -621,6 +627,35 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
         font-size: 1.05rem !important;
         line-height: 1.55 !important;
+    }
+
+    /* Final V5.5.14 mobile correction: main-app photo-first flow and full-width photo. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5514_upload_layout div[data-testid="stHorizontalBlock"],
+        .stApp div.st-key-v5514_upload_layout .stHorizontalBlock {
+            display: flex !important;
+            flex-direction: column !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+        .stApp div.st-key-v5514_upload_layout div[data-testid="column"],
+        .stApp div.st-key-v5514_upload_layout .stColumn {
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+        .stApp div.st-key-v5514_upload_layout div[data-testid="stImage"],
+        .stApp div.st-key-v5514_upload_layout div[data-testid="stImage"] img {
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            height: auto !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
     }
 
     </style>
@@ -2198,7 +2233,8 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
 
     # Draw the card border after measuring the final content height.
     y = 65
-    y = draw_wrapped("PLANT EXPLORER AI", margin, y, latin_small, tamil_small, "#46634a", text_width)
+    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
+    y = draw_wrapped(export_brand, margin, y, latin_small, tamil_small, "#46634a", text_width)
 
     if image_bytes:
         from io import BytesIO
@@ -2230,7 +2266,11 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         safety_y += small_size + 20
 
     y += safety_height + 55
-    footer = "Educational information - AI identification may be incorrect"
+    footer = (
+        "கல்வி நோக்கத்திற்கான தகவல் - AI அடையாளம் காணுதல் தவறாக இருக்கலாம்"
+        if is_tamil else
+        "Educational information - AI identification may be incorrect"
+    )
     y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
 
     final_height = max(y + 55, 700)
@@ -2411,8 +2451,9 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
     margin = 90
     y = 75
 
+    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
     y = wrapped(
-        "PLANT EXPLORER AI", "small",
+        export_brand, "small",
         margin, y, width - 2 * margin,
         "#46634a", max_lines=1
     )
@@ -3959,7 +4000,7 @@ st.divider()
 with st.container(border=True):
     if language == "தமிழ்":
         st.markdown(
-            '<h3 style="font-size:1rem !important; line-height:1.4; font-weight:600;">'
+            '<h3 style="font-size:1.6rem !important; line-height:1.4; font-weight:600;">'
             '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
             unsafe_allow_html=True
         )
@@ -3970,7 +4011,11 @@ with st.container(border=True):
         )
         st.caption("🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்.")
     else:
-        st.markdown("### 🌱 Discover. Learn. Protect.")
+        st.markdown(
+            '<h3 style="font-size:1.6rem !important; line-height:1.4; font-weight:600;">'
+            '🌱 Discover. Learn. Protect.</h3>',
+            unsafe_allow_html=True
+        )
         st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">Every plant has a story.</h2>", unsafe_allow_html=True)
         st.caption(
             "Explore plant diversity through AI-assisted identification "
