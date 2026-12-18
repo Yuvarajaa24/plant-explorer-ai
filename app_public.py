@@ -3902,7 +3902,7 @@ st.divider()
 with st.container(border=True):
     if language == "தமிழ்":
         st.markdown("### 🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.")
-        st.markdown("## ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.")
+        st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
         st.caption(
             "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
             "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
@@ -3910,7 +3910,7 @@ with st.container(border=True):
         st.caption("🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்.")
     else:
         st.markdown("### 🌱 Discover. Learn. Protect.")
-        st.markdown("## Every plant has a story.")
+        st.markdown("<h2 style=\"font-size:1.45rem; line-height:1.4; font-weight:600;\">Every plant has a story.</h2>", unsafe_allow_html=True)
         st.caption(
             "Explore plant diversity through AI-assisted identification "
             "and scientific knowledge."
