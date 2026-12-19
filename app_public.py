@@ -767,13 +767,25 @@ st.markdown(
             padding: 0.65rem !important;
             margin: 0.45rem 0 !important;
         }
-        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_gemini_uses_safety_group),
-        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_gemini_scientific_evidence_group) {
+        /* Explore More has one outer card only. Flatten every nested card and expander on mobile. */
+        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"] {
             border: 0 !important;
             background: transparent !important;
             box-shadow: none !important;
             padding: 0 !important;
-            margin: 0.2rem 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5516_gemini_explore_more div[data-testid="stExpander"] {
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
         }
     }
 
