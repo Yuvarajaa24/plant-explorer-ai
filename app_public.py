@@ -1058,7 +1058,7 @@ st.markdown(
     }
 
 
-    /* V5.5.32: Center the uploaded plant image and use the full photo-card width. */
+    /* V5.5.36: Match main-branch native image sizing while centering it in the photo card. */
     .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
         display: flex !important;
         flex-direction: column !important;
@@ -1067,56 +1067,101 @@ st.markdown(
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
+        margin: auto !important;
         text-align: center !important;
     }
     .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] > img,
     .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] img {
         display: block !important;
         box-sizing: border-box !important;
-        width: 100% !important;
+        width: auto !important;
+        height: auto !important;
         max-width: 100% !important;
-        height: 230px !important;
-        max-height: 230px !important;
+        max-height: 265px !important;
         object-fit: contain !important;
         object-position: center center !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
+        margin: auto !important;
     }
 
-    /* V5.5.34: Slightly enlarge only the Tamil language prompt on mobile. */
-    @media (max-width: 640px) {
-        body:has(.v5533-tamil-mode) .stApp .v5534-tamil-prompt {
-            font-size: 1.25rem !important;
-            line-height: 1.4 !important;
-            font-weight: 650 !important;
-        }
+    /* V5.5.36: Tamil language prompt uses the same plain typography as English. */
+    .stApp .v5534-tamil-prompt {
+        font-size: inherit !important;
+        line-height: inherit !important;
+        font-weight: inherit !important;
+        background: transparent !important;
+        color: inherit !important;
+        padding: 0 !important;
+        border: 0 !important;
+        text-decoration: none !important;
     }
 
-    /* V5.5.35: Center the image wrapper within Streamlit's nested photo-card layout.
-       Desktop only; preserve the established mobile card dimensions and flow. */
+    /* V5.5.36: Center the native-size image wrapper in the available desktop card space. */
     @media (min-width: 901px) {
-        .stApp div.st-key-v5512_photo_panel [data-testid="stVerticalBlock"] {
-            display: flex !important;
-            flex-direction: column !important;
-            flex: 1 1 auto !important;
-            height: 100% !important;
-            min-height: 0 !important;
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"] {
+            justify-content: center !important;
         }
         .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
-            display: flex !important;
-            flex: 1 1 auto !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            min-height: 0 !important;
-            width: 100% !important;
-            margin: auto 0 !important;
-        }
-        .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] img {
-            object-position: center center !important;
+            align-self: center !important;
+            flex: 0 1 auto !important;
             margin: auto !important;
+        }
+    }
+
+    /* V5.5.36: Compact provider cards on phones: title, one-line purpose and action only. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.75rem !important;
+            gap: 0.35rem !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {
+            display: none !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel h3,
+        .stApp div.st-key-v5512_plantnet_panel h3 {
+            margin: 0 0 0.15rem 0 !important;
+            font-size: 1rem !important;
+            line-height: 1.25 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel p,
+        .stApp div.st-key-v5512_plantnet_panel p {
+            margin: 0 !important;
+            font-size: 0.82rem !important;
+            line-height: 1.25 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stButton"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+            margin-top: 0.2rem !important;
+            padding: 0 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel button,
+        .stApp div.st-key-v5512_plantnet_panel button {
+            min-height: 2.35rem !important;
+            padding: 0.35rem 0.55rem !important;
+            font-size: 0.78rem !important;
+            line-height: 1.15 !important;
+            white-space: normal !important;
+        }
+        .stApp .v5521-mobile-panel-spacer {
+            height: 0.65rem !important;
+            min-height: 0.65rem !important;
+        }
+        /* Compact mobile alerts without hiding or truncating safety information. */
+        .stApp [data-testid="stAlert"] {
+            padding: 0.35rem 0.55rem !important;
+            margin: 0.35rem 0 !important;
+            border-radius: 10px !important;
+        }
+        .stApp [data-testid="stAlert"] p,
+        .stApp [data-testid="stAlert"] li,
+        .stApp [data-testid="stAlert"] span:not([class*="material"]) {
+            font-size: 0.78rem !important;
+            line-height: 1.25 !important;
+            margin-top: 0.1rem !important;
+            margin-bottom: 0.1rem !important;
         }
     }
 
@@ -1124,7 +1169,7 @@ st.markdown(
        rather than emitting a standalone media rule from the language-switch block. */
     @media (max-width: 640px) {
         body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
-            font-size: 0.90rem !important;
+            font-size: 1.08rem !important;
             line-height: 1.3 !important;
         }
     }
@@ -4170,9 +4215,9 @@ if uploaded_file or _saved_image_bytes_before_upload:
             with st.container(key="v5512_gemini_panel"):
                 st.subheader("🌿 Gemini AI")
                 st.write(
-                    "விரிவான தாவர விளக்கம், அறிவியல் தகவல்கள், வாழிடம், பயன்பாடுகள், சூழலியல் முக்கியத்துவம் மற்றும் பாதுகாப்புக் குறிப்புகள்."
+                    "விரிவான தாவர ஆய்வு மற்றும் அறிவியல் தகவல்கள்."
                     if language == "தமிழ்"
-                    else "Detailed educational plant analysis, scientific information, habitat, documented uses, ecological importance and safety notes."
+                    else "Detailed plant analysis and scientific facts."
                 )
                 identify_button = st.button(
                     "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
@@ -4188,9 +4233,9 @@ if uploaded_file or _saved_image_bytes_before_upload:
             with st.container(key="v5512_plantnet_panel"):
                 st.subheader("📷 Pl@ntNet")
                 st.write(
-                    "புகைப்படத்தின் அடிப்படையில் பொருத்தமான தாவரப் பரிந்துரைகள், தரவரிசை, அறிவியல் பெயர்கள், குடும்பப் பெயர்கள் மற்றும் குறிப்பு புகைப்படங்கள்."
+                    "புகைப்படத்தின் மூலம் தாவரப் பொருத்தப் பரிந்துரைகள்."
                     if language == "தமிழ்"
-                    else "Photo-based plant identification with ranked suggestions, scientific names, botanical families and reference photographs."
+                    else "Photo-based plant matches and suggestions."
                 )
                 st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Photo-match scores are suggestions, not proof of identity.")
                 plantnet_button = st.button(
