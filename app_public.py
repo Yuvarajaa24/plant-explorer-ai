@@ -949,6 +949,40 @@ st.markdown(
         margin: 0.35rem 0 0.2rem 0 !important;
     }
 
+    /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
+        font-size: 1.05rem !important;
+        line-height: 1.3 !important;
+    }
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        text-align: center !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_gemini_panel [data-testid="stButton"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+        margin-top: auto !important;
+        margin-bottom: auto !important;
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
+        align-self: stretch !important;
+    }
+    @media (max-width: 640px) {
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            row-gap: 1.35rem !important;
+            gap: 1.35rem !important;
+        }
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp .v5521-mobile-panel-spacer {
+            height: 1.35rem !important;
+        }
+    }
+    @media (min-width: 641px) {
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            column-gap: 1.35rem !important;
+        }
+    }
+
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
        consistently on desktop and mobile; semantic headings remain unchanged. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
