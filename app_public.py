@@ -767,235 +767,6 @@ st.markdown(
             padding: 0.65rem !important;
             margin: 0.45rem 0 !important;
         }
-        /* Explore More has one outer card only. Flatten every nested card and expander on mobile. */
-        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"] {
-            border: 0 !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        div.st-key-v5516_gemini_explore_more div[data-testid="stExpander"] {
-            border: 0 !important;
-            border-radius: 0 !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-        }
-        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-        }
-    }
-
-    /* V5.5.14 width correction: keep both columns fully inside narrow screens. */
-    @media (max-width: 640px) {
-        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"],
-        div.st-key-v5514_upload_layout .stHorizontalBlock {
-            display: flex !important;
-            flex-direction: column !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-            flex-wrap: nowrap !important;
-            align-items: stretch !important;
-            gap: 0.9rem !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            box-sizing: border-box !important;
-        }
-
-        div.st-key-v5514_upload_layout [data-testid="column"],
-        div.st-key-v5514_upload_layout .stColumn {
-            box-sizing: border-box !important;
-            flex: 0 0 100% !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            overflow: visible !important;
-            overflow-wrap: anywhere !important;
-        }
-
-        div.st-key-v5514_upload_layout [data-testid="stImage"] img {
-            max-width: 100% !important;
-            max-height: 160px !important;
-        }
-
-        div.st-key-v5514_upload_layout div.stButton > button {
-            width: 100% !important;
-            min-width: 0 !important;
-            padding-left: 0.2rem !important;
-            padding-right: 0.2rem !important;
-            font-size: 0.95rem !important;
-            white-space: normal !important;
-            overflow-wrap: anywhere !important;
-        }
-
-        .stAppViewContainer .main .block-container {
-            padding: 0.8rem 0.8rem 1rem;
-        }
-
-        h1 {
-            font-size: 1.55rem !important;
-            line-height: 1.2 !important;
-        }
-
-        h2 {
-            font-size: 1.25rem !important;
-        }
-
-        h3 {
-            font-size: 1.05rem !important;
-        }
-
-        div[data-testid="stExpander"] {
-            border-radius: 12px;
-        }
-    }
-
-    /* V5.5.14 text-size pass: make all small body/interface text match
-       the "Discover plants around you" reference (1.05rem).
-       Applies in English and Tamil; semantic headings remain unchanged. */
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp p,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp li,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp label,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp small,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp figcaption,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"],
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"],
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"] *,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"],
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] p,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] li,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stRadio"] label,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stRadio"] label *,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stFileUploader"] section,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stFileUploader"] section *,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stMetric"] label,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stMetric"] [data-testid="stMetricValue"],
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] p,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary *,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.stButton > button,
-    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 1.05rem !important;
-        line-height: 1.55 !important;
-    }
-
-    /* Final V5.5.14 mobile correction: main-app photo-first flow and full-width photo. */
-    @media (max-width: 640px) {
-        .stApp div.st-key-v5514_upload_layout div[data-testid="stHorizontalBlock"],
-        .stApp div.st-key-v5514_upload_layout .stHorizontalBlock {
-            display: flex !important;
-            flex-direction: column !important;
-            flex-wrap: nowrap !important;
-            align-items: stretch !important;
-            gap: 0.75rem !important;
-            grid-template-columns: minmax(0, 1fr) !important;
-        }
-        .stApp div.st-key-v5514_upload_layout div[data-testid="column"],
-        .stApp div.st-key-v5514_upload_layout .stColumn {
-            flex: 0 0 100% !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-        }
-        .stApp div.st-key-v5514_upload_layout div[data-testid="stImage"],
-        .stApp div.st-key-v5514_upload_layout div[data-testid="stImage"] img {
-            width: 100% !important;
-            max-width: 100% !important;
-            max-height: none !important;
-            height: auto !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-        }
-    }
-
-
-    /* Requested footer heading sizes, protected from generic mobile h2/h3 rules. */
-    .stApp .st-key-v5514_footer_story h3 {
-        font-size: 1.5rem !important;
-        line-height: 1.4 !important;
-        font-weight: 600 !important;
-    }
-    .stApp .st-key-v5514_footer_story h2 {
-        font-size: 1.45rem !important;
-        line-height: 1.4 !important;
-        font-weight: 600 !important;
-    }
-
-    /* Ready-to-explore copy is left-aligned on desktop and mobile.
-       The primary button label keeps its existing centered alignment. */
-    .stApp .st-key-v5514_action_content h3,
-    .stApp .st-key-v5514_action_content [data-testid="stMarkdownContainer"],
-    .stApp .st-key-v5514_action_content [role="note"] {
-        text-align: left !important;
-    }
-    .stApp .st-key-v5514_action_content div.stButton > button {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        box-sizing: border-box !important;
-        padding: 0.7rem 1rem !important;
-    }
-    .stApp .st-key-v5514_action_content div.stButton > button > div {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        text-align: center !important;
-    }
-    .stApp .st-key-v5514_action_content div.stButton > button p,
-    .stApp .st-key-v5514_action_content div.stButton > button span {
-        width: 100% !important;
-        margin: 0 !important;
-        text-align: center !important;
-    }
-
-    /* V5.5.11 responsive PlantNet candidate gallery:
-       three readable cards on desktop, stacked cards on phones. */
-    .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {
-        align-items: flex-start !important;
-        gap: 0.8rem !important;
-    }
-    .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {
-        min-width: 0 !important;
-        display: flex !important;
-        align-items: flex-start !important;
-    }
-    .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
-        width: 100% !important;
-        height: auto !important;
-        align-self: flex-start !important;
-    }
-    .stApp div.st-key-v5511_plantnet_candidate_grid h3 {
-        font-size: 1rem !important;
-        line-height: 1.35 !important;
-    }
-    .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stAlert"] p {
-        font-size: 0.88rem !important;
-        line-height: 1.4 !important;
-    }
-
-    @media (max-width: 640px) {
-        .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {
-            flex-direction: column !important;
-            flex-wrap: nowrap !important;
-            align-items: stretch !important;
-        }
-        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {
-            flex: 0 0 100% !important;
-            width: 100% !important;
-            max-width: 100% !important;
-        }
-    }
-
-    /* Mobile readability refinement: preserve the existing stacked layout,
-       but remove inner card frames that squeeze the text column. */
-    @media (max-width: 640px) {
         /* PlantNet: retain the single outer result frame; remove each nested
            candidate frame so text and reference details get the full width. */
         .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
@@ -4680,208 +4451,207 @@ if uploaded_file or _saved_image_bytes_before_upload:
 
 
 
-                with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications"):
+                    # REGIONAL DISTRIBUTION MAP
+
+                    st.subheader(
+                        "📍 தமிழ்நாட்டுத் தாவரப் பரவல்"
+                        if language == "தமிழ்"
+                        else "📍 Tamil Nadu Plant Distribution"
+                    )
+
+                    import pandas as pd
+                    import folium
+                    from folium.plugins import MarkerCluster
+                    from streamlit_folium import st_folium
+
+                    regional_file = os.path.join(
+                        os.path.dirname(os.path.abspath(__file__)),
+                        "Regional_Dataset",
+                        "Tamil_Nadu_Plant_Occurrences.csv"
+                    )
+
                     try:
-                        # SCIENTIFIC PUBLICATION SEARCH
 
-                        publication_data = {
-                            "publications": [],
-                            "sources_checked": [],
-                            "errors": []
-                        }
+                        regional_df = pd.read_csv(regional_file)
 
-                        if (
-                            isinstance(scientific_name, str)
-                            and scientific_name.strip()
-                            and scientific_name.strip().lower()
-                            not in invalid_scientific_names
-                        ):
+                        regional_name = " ".join(
+                            scientific_name.split()[:2]
+                        ).strip()
 
-                            try:
+                        plant_records = regional_df[
+                            regional_df["searched_plant"].str.lower()
+                            == regional_name.lower()
+                        ].copy()
 
-                                with st.spinner(
-                                    "அறிவியல் வெளியீடுகள் தேடப்படுகின்றன..."
+                        plant_records = plant_records[
+                            plant_records["latitude"].notna() &
+                            plant_records["longitude"].notna() &
+                            plant_records["coordinate_accuracy_m"].notna() &
+                            (plant_records["coordinate_accuracy_m"] <= 1000)
+                        ]
+
+                        if not plant_records.empty:
+
+                            unique_locations = plant_records[
+                                ["latitude", "longitude"]
+                            ].round(3).drop_duplicates()
+
+                            col1, col2 = st.columns(2)
+
+                            col1.metric(
+                                "பதிவுசெய்யப்பட்ட தாவரக் கண்காணிப்புகள்"
+                                if language == "தமிழ்"
+                                else "Documented observations",
+                                len(plant_records)
+                            )
+
+                            col2.metric(
+                                "தோராயமான தனித்துவமான இடங்கள்"
+                                if language == "தமிழ்"
+                                else "Approx. unique locations",
+                                len(unique_locations)
+                            )
+
+                            st.caption(
+                                (
+                                    "தமிழ்நாட்டிலிருந்து பெறப்பட்ட GBIF பதிவுகளை அடிப்படையாகக் கொண்டது. "
+                                    "1 கி.மீ. அல்லது அதற்குக் குறைவான இடஞ்சார் துல்லியமின்மை கொண்ட "
+                                    "பதிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படுகின்றன."
                                     if language == "தமிழ்"
-                                    else "Searching scientific publications..."
-                                ):
-
-                                    publication_data = search_scientific_publications(
-                                        scientific_name
-                                    )
-
-
-                            except Exception:
-
-                                st.warning(
-                                    (
-                                        "அறிவியல் வெளியீடுகள் தேடல் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                        if language == "தமிழ்"
-                                        else "Scientific publication search is temporarily unavailable."
-                                    )
+                                    else
+                                    "Based on GBIF records from Tamil Nadu. "
+                                    "Only observations with reported coordinate "
+                                    "uncertainty of 1 km or less are mapped."
                                 )
+                            )
+
+                            regional_map = folium.Map(
+                                location=[10.9, 78.5],
+                                zoom_start=7
+                            )
+
+                            cluster = MarkerCluster().add_to(regional_map)
+
+                            for _, row in plant_records.iterrows():
+
+                                gbif_id = row["gbif_id"]
+
+                                popup = f"""
+                                <b>{'தாவரம்' if language == 'தமிழ்' else 'Plant'}:</b> {regional_name}<br>
+                                <b>{'தேதி' if language == 'தமிழ்' else 'Date'}:</b> {row['event_date']}<br>
+                                <b>{'ஆயத்தொலைவு துல்லியம்' if language == 'தமிழ்' else 'Coordinate accuracy'}:</b>
+                                {row['coordinate_accuracy_m']} m<br>
+                                <a href="https://www.gbif.org/occurrence/{gbif_id}"
+                                target="_blank">{'அசல் GBIF பதிவைக் காண்க' if language == 'தமிழ்' else 'View original GBIF record'}</a>
+                                """
+
+                                folium.Marker(
+                                    location=[
+                                        row["latitude"],
+                                        row["longitude"]
+                                    ],
+                                    popup=folium.Popup(
+                                        popup,
+                                        max_width=300
+                                    )
+                                ).add_to(cluster)
+
+                            import streamlit.components.v1 as components
+
+                            components.html(
+                                regional_map._repr_html_(),
+                                height=280,
+                                scrolling=False
+                            )
 
                         else:
 
                             st.info(
                                 (
-                                    "சரியான அறிவியல் பெயர் கிடைக்காததால் வெளியீடுகள் தேடல் தவிர்க்கப்பட்டது."
+                                    "அடையாளம் காணப்பட்ட இந்தத் தாவரத்திற்கான பிராந்தியக் கண்காணிப்புத் "
+                                    "தரவுகள் தற்போது கிடைக்கவில்லை."
                                     if language == "தமிழ்"
                                     else
-                                    "Publication search skipped because a valid scientific "
-                                    "name was not available."
+                                    "Regional observation data is not currently "
+                                    "available for this identified species."
                                 )
                             )
 
+                    except Exception as map_error:
 
-                        with st.container(key="v5516_scientific_publications_box"):
-                            try:
-                                show_publication_results(publication_data)
-                            except Exception:
-                                logging.exception("Scientific publication rendering failed")
-                                st.info(
-                                    "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
-                                    if language == "தமிழ்"
-                                    else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
-                                )
-
-                        # REGIONAL DISTRIBUTION MAP
-
-                        st.subheader(
-                            "📍 தமிழ்நாட்டுத் தாவரப் பரவல்"
-                            if language == "தமிழ்"
-                            else "📍 Tamil Nadu Plant Distribution"
+                        st.warning(
+                            (
+                                "பிராந்தியப் பரவல் தகவல்கள் தற்காலிகமாகக் கிடைக்கவில்லை."
+                                if language == "தமிழ்"
+                                else
+                                "Regional distribution information is "
+                                "temporarily unavailable."
+                            )
                         )
 
-                        import pandas as pd
-                        import folium
-                        from folium.plugins import MarkerCluster
-                        from streamlit_folium import st_folium
+                except Exception:
+                    logging.exception("Scientific publication rendering failed")
+                    st.info(
+                        "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
+                        if language == "தமிழ்"
+                        else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
+                    )
 
-                        regional_file = os.path.join(
-                            os.path.dirname(os.path.abspath(__file__)),
-                            "Regional_Dataset",
-                            "Tamil_Nadu_Plant_Occurrences.csv"
-                        )
+
+                with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications"):
+                    # SCIENTIFIC PUBLICATION SEARCH
+
+                    publication_data = {
+                        "publications": [],
+                        "sources_checked": [],
+                        "errors": []
+                    }
+
+                    if (
+                        isinstance(scientific_name, str)
+                        and scientific_name.strip()
+                        and scientific_name.strip().lower()
+                        not in invalid_scientific_names
+                    ):
 
                         try:
 
-                            regional_df = pd.read_csv(regional_file)
+                            with st.spinner(
+                                "அறிவியல் வெளியீடுகள் தேடப்படுகின்றன..."
+                                if language == "தமிழ்"
+                                else "Searching scientific publications..."
+                            ):
 
-                            regional_name = " ".join(
-                                scientific_name.split()[:2]
-                            ).strip()
-
-                            plant_records = regional_df[
-                                regional_df["searched_plant"].str.lower()
-                                == regional_name.lower()
-                            ].copy()
-
-                            plant_records = plant_records[
-                                plant_records["latitude"].notna() &
-                                plant_records["longitude"].notna() &
-                                plant_records["coordinate_accuracy_m"].notna() &
-                                (plant_records["coordinate_accuracy_m"] <= 1000)
-                            ]
-
-                            if not plant_records.empty:
-
-                                unique_locations = plant_records[
-                                    ["latitude", "longitude"]
-                                ].round(3).drop_duplicates()
-
-                                col1, col2 = st.columns(2)
-
-                                col1.metric(
-                                    "பதிவுசெய்யப்பட்ட தாவரக் கண்காணிப்புகள்"
-                                    if language == "தமிழ்"
-                                    else "Documented observations",
-                                    len(plant_records)
+                                publication_data = search_scientific_publications(
+                                    scientific_name
                                 )
 
-                                col2.metric(
-                                    "தோராயமான தனித்துவமான இடங்கள்"
-                                    if language == "தமிழ்"
-                                    else "Approx. unique locations",
-                                    len(unique_locations)
-                                )
 
-                                st.caption(
-                                    (
-                                        "தமிழ்நாட்டிலிருந்து பெறப்பட்ட GBIF பதிவுகளை அடிப்படையாகக் கொண்டது. "
-                                        "1 கி.மீ. அல்லது அதற்குக் குறைவான இடஞ்சார் துல்லியமின்மை கொண்ட "
-                                        "பதிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படுகின்றன."
-                                        if language == "தமிழ்"
-                                        else
-                                        "Based on GBIF records from Tamil Nadu. "
-                                        "Only observations with reported coordinate "
-                                        "uncertainty of 1 km or less are mapped."
-                                    )
-                                )
-
-                                regional_map = folium.Map(
-                                    location=[10.9, 78.5],
-                                    zoom_start=7
-                                )
-
-                                cluster = MarkerCluster().add_to(regional_map)
-
-                                for _, row in plant_records.iterrows():
-
-                                    gbif_id = row["gbif_id"]
-
-                                    popup = f"""
-                                    <b>{'தாவரம்' if language == 'தமிழ்' else 'Plant'}:</b> {regional_name}<br>
-                                    <b>{'தேதி' if language == 'தமிழ்' else 'Date'}:</b> {row['event_date']}<br>
-                                    <b>{'ஆயத்தொலைவு துல்லியம்' if language == 'தமிழ்' else 'Coordinate accuracy'}:</b>
-                                    {row['coordinate_accuracy_m']} m<br>
-                                    <a href="https://www.gbif.org/occurrence/{gbif_id}"
-                                    target="_blank">{'அசல் GBIF பதிவைக் காண்க' if language == 'தமிழ்' else 'View original GBIF record'}</a>
-                                    """
-
-                                    folium.Marker(
-                                        location=[
-                                            row["latitude"],
-                                            row["longitude"]
-                                        ],
-                                        popup=folium.Popup(
-                                            popup,
-                                            max_width=300
-                                        )
-                                    ).add_to(cluster)
-
-                                import streamlit.components.v1 as components
-
-                                components.html(
-                                    regional_map._repr_html_(),
-                                    height=280,
-                                    scrolling=False
-                                )
-
-                            else:
-
-                                st.info(
-                                    (
-                                        "அடையாளம் காணப்பட்ட இந்தத் தாவரத்திற்கான பிராந்தியக் கண்காணிப்புத் "
-                                        "தரவுகள் தற்போது கிடைக்கவில்லை."
-                                        if language == "தமிழ்"
-                                        else
-                                        "Regional observation data is not currently "
-                                        "available for this identified species."
-                                    )
-                                )
-
-                        except Exception as map_error:
+                        except Exception:
 
                             st.warning(
                                 (
-                                    "பிராந்தியப் பரவல் தகவல்கள் தற்காலிகமாகக் கிடைக்கவில்லை."
+                                    "அறிவியல் வெளியீடுகள் தேடல் தற்காலிகமாகக் கிடைக்கவில்லை."
                                     if language == "தமிழ்"
-                                    else
-                                    "Regional distribution information is "
-                                    "temporarily unavailable."
+                                    else "Scientific publication search is temporarily unavailable."
                                 )
                             )
 
+                    else:
+
+                        st.info(
+                            (
+                                "சரியான அறிவியல் பெயர் கிடைக்காததால் வெளியீடுகள் தேடல் தவிர்க்கப்பட்டது."
+                                if language == "தமிழ்"
+                                else
+                                "Publication search skipped because a valid scientific "
+                                "name was not available."
+                            )
+                        )
+
+
+                    try:
+                        show_publication_results(publication_data)
                     except Exception:
                         logging.exception("Scientific publication rendering failed")
                         st.info(
