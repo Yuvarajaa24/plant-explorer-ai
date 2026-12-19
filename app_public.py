@@ -978,6 +978,27 @@ st.markdown(
         }
     }
 
+    /* Tighten vertical spacing between the three mobile provider panels.
+       Scope is limited to the phone layout; desktop spacing stays unchanged. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.3rem !important;
+            row-gap: 0.3rem !important;
+        }
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+    }
+
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
        consistently on desktop and mobile; semantic headings remain unchanged. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
