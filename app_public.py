@@ -4546,26 +4546,24 @@ if uploaded_file:
                 if language == "தமிழ்"
                 else "PlantNet identification is temporarily unavailable. You can try Gemini AI for a detailed plant analysis."
             )
-            if st.button(
+            st.button(
                 "🌿 Gemini AI-யில் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Try Gemini AI",
                 key="v5512_retry_gemini",
                 on_click=_v5515_queue_identification_retry,
                 args=("Gemini",)
-            ):
-                pass
+            )
         else:
             st.warning(
                 "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. புகைப்பட அடையாளத்திற்காக Pl@ntNet-ஐ முயற்சிக்கலாம்."
                 if language == "தமிழ்"
                 else "Gemini AI analysis is temporarily unavailable. You can try PlantNet for photo-based identification."
             )
-            if st.button(
+            st.button(
                 "📷 Pl@ntNet-இல் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Try PlantNet",
                 key="v5512_retry_plantnet",
                 on_click=_v5515_queue_identification_retry,
                 args=("PlantNet",)
-            ):
-                pass
+            )
 
 else:
     render_botanical_welcome_card()
