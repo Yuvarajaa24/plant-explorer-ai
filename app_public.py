@@ -930,6 +930,54 @@ st.markdown(
         }
     }
 
+    /* Mobile readability refinement: preserve the existing stacked layout,
+       but remove inner card frames that squeeze the text column. */
+    @media (max-width: 640px) {
+        /* PlantNet: retain the single outer result frame; remove each nested
+           candidate frame so text and reference details get the full width. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+            gap: 0.55rem !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid p,
+        .stApp div.st-key-v5511_plantnet_candidate_grid li,
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stMarkdownContainer"] p,
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stCaptionContainer"] * {
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stAlert"] p {
+            font-size: 0.95rem !important;
+            line-height: 1.45 !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid h3 {
+            font-size: 1.05rem !important;
+            line-height: 1.4 !important;
+        }
+
+        /* Gemini: keep the same headings, sections and order; remove only the
+           nested frame around the detailed information group on phone screens. */
+        .stApp div.st-key-v5511_gemini_info_group [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .stApp div.st-key-v5511_gemini_info_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+        }
+    }
+
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
        consistently on desktop and mobile; semantic headings remain unchanged. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
@@ -3455,7 +3503,7 @@ def render_v55_group(title, entries, icon="🌿"):
         "Identification Limitations": "அடையாளத்தின் வரம்புகள்",
     }
 
-    with st.container(border=True):
+    with st.container(key="v5511_gemini_info_group", border=True):
         st.markdown(f"**{icon} {group_title}**")
 
         for section_title, content, section_icon in visible_entries:
