@@ -3700,9 +3700,9 @@ def render_botanical_welcome_card():
         
     /* V5.5.16 mobile-only final frame correction:
        Keep the existing outer result frame, remove every nested frame inside it. */
-    @media (max-width: 640px) {
+    @media (max-width: 640px) {{
         .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] {
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] {{
             border: 0 !important;
             border-color: transparent !important;
             border-radius: 0 !important;
@@ -3711,52 +3711,52 @@ def render_botanical_welcome_card():
             outline: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
-        }
+        }}
 
         .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {{
             padding: 0 !important;
-        }
+        }}
 
         /* Remove the extra frames around candidate cards, summary cards and detail expanders. */
         .stApp div.st-key-v5511_plantnet_results div[data-testid="stExpander"],
-        .stApp div.st-key-v5511_gemini_results div[data-testid="stExpander"] {
+        .stApp div.st-key-v5511_gemini_results div[data-testid="stExpander"] {{
             border: 0 !important;
             border-color: transparent !important;
             border-radius: 0 !important;
             background: transparent !important;
             box-shadow: none !important;
             outline: 0 !important;
-        }
+        }}
 
         /* One outer result border remains for each provider; no inner card borders. */
         .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
             border: 1px solid #B8CFAC !important;
             border-radius: 14px !important;
             background: #FFFFFF !important;
             box-shadow: none !important;
-        }
+        }}
 
         /* Match the phone spacing between Photo / Gemini / PlantNet panels
            to the upload layout's photo-to-action spacing (0.75rem). */
-        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {{
             gap: 0.75rem !important;
             row-gap: 0.75rem !important;
-        }
-        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+        }}
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
             padding-top: 0 !important;
             padding-bottom: 0 !important;
             margin-top: 0 !important;
             margin-bottom: 0 !important;
-        }
+        }}
         .stApp div.st-key-v5512_photo_panel,
         .stApp div.st-key-v5512_gemini_panel,
-        .stApp div.st-key-v5512_plantnet_panel {
+        .stApp div.st-key-v5512_plantnet_panel {{
             margin-top: 0 !important;
             margin-bottom: 0 !important;
-        }
-    }
+        }}
+    }}
 
 </style>
         <div role="note" style="
