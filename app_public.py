@@ -70,14 +70,63 @@ st.markdown(
     div.st-key-v5512_plantnet_panel {
         box-sizing: border-box !important;
         width: 100% !important;
-        min-height: 420px !important;
-        height: 100% !important;
+        min-height: 440px !important;
+        height: 440px !important;
         display: flex !important;
         flex-direction: column !important;
         padding: 1rem !important;
         border: 1px solid #B8CFAC !important;
         border-radius: 18px !important;
         background: rgba(255,255,255,0.92) !important;
+    }
+    /* Keep the three desktop panels equal; photo dimensions never set card height. */
+    div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        max-height: 265px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+    }
+    div.st-key-v5512_gemini_panel [data-testid="stButton"],
+    div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+        margin-top: auto !important;
+        padding-top: 0.8rem !important;
+    }
+    /* Distinct provider button treatments. */
+    div.st-key-v5511_gemini_identify button {
+        background: #347A45 !important;
+        border-color: #245B38 !important;
+        color: #FFFFFF !important;
+    }
+    div.st-key-v5511_plantnet_identify button {
+        background: #E5F0DE !important;
+        border: 2px solid #6D9D54 !important;
+        color: #244B2C !important;
+    }
+    div.st-key-v5511_plantnet_identify button:hover {
+        background: #D2E5C8 !important;
+        color: #183B24 !important;
+    }
+    /* Candidate cards stretch to a common row height on desktop. */
+    div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {
+        align-items: stretch !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {
+        display: flex !important;
+        min-width: 0 !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] > div {
+        display: flex !important;
+        width: 100% !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
+        width: 100% !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
     }
     @media (max-width: 900px) and (min-width: 641px) {
         div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
@@ -467,6 +516,36 @@ st.markdown(
             min-height: 0 !important;
             height: auto !important;
             padding: 0.85rem !important;
+        }
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.55rem !important;
+        }
+        div.st-key-v5512_gemini_panel [data-testid="stButton"],
+        div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+            margin-top: 0.35rem !important;
+            padding-top: 0 !important;
+        }
+        /* Compact the nested result wrappers without removing the outer result card. */
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+            gap: 0.45rem !important;
+        }
+        div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"]:not(:first-child) {
+            border-color: transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"]:not(:first-child) > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
         }
         /* Reduce nested PlantNet wrappers while keeping content width comfortable. */
         div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(div.st-key-v5511_plantnet_candidate_grid) {
@@ -2922,9 +3001,36 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
                 wrapped(score, "small", margin + 22, score_top, width - 2 * margin - 44, "#244b2c", max_lines=1)
             y = card_top + card_height + 16
     else:
-        for fact in list(facts or [])[:4]:
-            y = wrapped("- " + str(fact), "body", margin + 12, y, width - 2 * margin - 24, "#34463a", line_gap=9, max_lines=3)
-            y += 8
+        # Gemini key facts use the same calm botanical card language as
+        # PlantNet's ranked suggestions, while retaining the original content.
+        for index, fact in enumerate(list(facts or [])[:4], start=1):
+            fact_text = str(fact or "").strip()
+            if not fact_text:
+                continue
+            fact_lines = wrap_mixed(fact_text, "body", width - 2 * margin - 92)
+            card_height = (
+                34 + max(1, len(fact_lines[:3])) * line_height("body", 9) + 28
+            )
+            card_top = y
+            draw.rounded_rectangle(
+                (margin - 15, card_top, width - margin + 15, card_top + card_height),
+                radius=18, fill="#f3f8f0", outline="#cbdcc6", width=3
+            )
+            number_label = f"{index:02d}"
+            draw.rounded_rectangle(
+                (margin + 8, card_top + 15, margin + 66, card_top + 69),
+                radius=12, fill="#e2eedb"
+            )
+            wrapped(
+                number_label, "small", margin + 20, card_top + 23,
+                42, "#315b36", max_lines=1
+            )
+            wrapped(
+                fact_text, "body", margin + 88, card_top + 16,
+                width - 2 * margin - 106, "#34463a",
+                line_gap=9, max_lines=3
+            )
+            y = card_top + card_height + 16
 
     y += 15
 
@@ -3297,6 +3403,12 @@ def render_botanical_welcome_card():
         unsafe_allow_html=True
     )
 
+def _v5515_queue_identification_retry(provider):
+    """Queue a provider retry before Streamlit performs its normal rerun."""
+    st.session_state["identification_retry_provider"] = provider
+    st.session_state["identification_error"] = None
+
+
 plantnet_button = False
 identify_button = False
 
@@ -3420,9 +3532,9 @@ if uploaded_file:
 
                     st.divider()
                     st.subheader(
-                        "🌿 மாற்று தாவர அடையாளம்"
+                        "🌿 Pl@ntNet புகைப்பட அடையாளம்"
                         if language == "தமிழ்"
-                        else "🌿 PlantNet Backup Identification"
+                        else "🌿 PlantNet Photo Identification"
                     )
 
                     st.caption(
@@ -4435,20 +4547,26 @@ if uploaded_file:
                 if language == "தமிழ்"
                 else "PlantNet identification is temporarily unavailable. You can try Gemini AI for a detailed plant analysis."
             )
-            if st.button("🌿 Gemini AI-யில் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Try Gemini AI", key="v5512_retry_gemini"):
-                st.session_state["identification_retry_provider"] = "Gemini"
-                st.session_state["identification_error"] = None
-                st.rerun()
+            if st.button(
+                "🌿 Gemini AI-யில் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Try Gemini AI",
+                key="v5512_retry_gemini",
+                on_click=_v5515_queue_identification_retry,
+                args=("Gemini",)
+            ):
+                pass
         else:
             st.warning(
                 "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. புகைப்பட அடையாளத்திற்காக Pl@ntNet-ஐ முயற்சிக்கலாம்."
                 if language == "தமிழ்"
                 else "Gemini AI analysis is temporarily unavailable. You can try PlantNet for photo-based identification."
             )
-            if st.button("📷 Pl@ntNet-இல் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Try PlantNet", key="v5512_retry_plantnet"):
-                st.session_state["identification_retry_provider"] = "PlantNet"
-                st.session_state["identification_error"] = None
-                st.rerun()
+            if st.button(
+                "📷 Pl@ntNet-இல் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Try PlantNet",
+                key="v5512_retry_plantnet",
+                on_click=_v5515_queue_identification_retry,
+                args=("PlantNet",)
+            ):
+                pass
 
 else:
     render_botanical_welcome_card()
