@@ -1005,7 +1005,7 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 0.90rem !important;
+        font-size: 1rem !important;
         line-height: 1.5 !important;
     }
 
