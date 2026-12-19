@@ -3543,6 +3543,7 @@ if uploaded_file:
 
     if saved_image_bytes != current_image_bytes:
         st.session_state.pop("identification_result", None)
+        st.session_state.pop("identification_original_common_name", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
         st.session_state.pop("identification_error", None)
@@ -3587,6 +3588,11 @@ if uploaded_file:
                     provider = "Gemini"
 
                 st.session_state["identification_result"] = result
+                # Preserve the provider's original common name separately. Display-language
+                # mapping must never overwrite the saved identification result.
+                st.session_state["identification_original_common_name"] = str(
+                    result.get("common_name", "") or ""
+                ) if provider == "Gemini" and isinstance(result, dict) else ""
                 st.session_state["identification_provider"] = provider
                 st.session_state["identification_language"] = language
                 st.session_state["identification_image_bytes"] = current_image_bytes
@@ -3954,17 +3960,21 @@ if uploaded_file:
                         "scientific_name", ""
                     )
 
-                    display_common_name = result.get("common_name") or (
+                    # Always start from the original Gemini name. The Tamil display
+                    # value is a local presentation value, never written back into result.
+                    original_common_name = st.session_state.get(
+                        "identification_original_common_name"
+                    ) or result.get("common_name") or ""
+                    display_common_name = original_common_name or (
                         "அறியப்படாத தாவரம்"
                         if language == "தமிழ்"
                         else "Unknown plant"
                     )
                     if language == "தமிழ்":
                         display_common_name = resolve_tamil_common_name(
-                            display_common_name,
+                            original_common_name,
                             scientific_name,
                         )
-                        result["common_name"] = display_common_name
 
                     st.header(display_common_name)
 
@@ -4431,8 +4441,21 @@ if uploaded_file:
                 _v55_facts = []
                 _v55_safety = ""
 
+                _v55_export_language = language
                 if isinstance(result, dict) and provider == "Gemini" and result.get("provider") != "PlantNet":
-                    _v55_common = str(result.get("common_name", "") or "")
+                    # Gemini descriptions and facts are generated in the saved identification
+                    # language. Keep exports in that same language even if the UI is switched.
+                    _v55_export_language = st.session_state.get(
+                        "identification_language", "English"
+                    )
+                    _v55_common = str(
+                        st.session_state.get("identification_original_common_name")
+                        or result.get("common_name", "") or ""
+                    )
+                    if _v55_export_language == "தமிழ்":
+                        _v55_common = resolve_tamil_common_name(
+                            _v55_common, result.get("scientific_name", "")
+                        )
                     _v55_scientific = str(result.get("scientific_name", "") or "")
                     _v55_family = str(result.get("plant_family", "") or "")
                     _v55_facts = result.get("quick_facts", [])
@@ -4545,7 +4568,7 @@ if uploaded_file:
                         try:
                             _v55_png = _v55_make_plant_png(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language, provider=provider
+                                _v55_facts, _v55_safety, _v55_export_language, provider=provider
                             )
                             st.download_button(
                                 "📷 PNG படம்" if language == "தமிழ்" else "📷 Download PNG",
@@ -4575,7 +4598,7 @@ if uploaded_file:
                         try:
                             _v55_pdf = _v55_make_plant_pdf(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language, provider=provider
+                                _v55_facts, _v55_safety, _v55_export_language, provider=provider
                             )
                             st.download_button(
                                 "📄 PDF அறிக்கை" if language == "தமிழ்" else "📄 Download PDF",
