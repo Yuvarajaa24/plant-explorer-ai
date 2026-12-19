@@ -759,14 +759,6 @@ st.markdown(
             box-shadow: none !important;
             padding: 0 !important;
         }
-        div.st-key-v5516_gemini_simple_view,
-        div.st-key-v5516_gemini_explore_more {
-            border: 1px solid #B8CFAC !important;
-            border-radius: 14px !important;
-            background: #FFFFFF !important;
-            padding: 0.65rem !important;
-            margin: 0.45rem 0 !important;
-        }
         /* PlantNet: retain the single outer result frame; remove each nested
            candidate frame so text and reference details get the full width. */
         .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
@@ -4130,7 +4122,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
 
                 # SIMPLE VIEW
     
-                    st.divider()
                     st.subheader(
                         "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
                     )
