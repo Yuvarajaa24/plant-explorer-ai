@@ -4348,9 +4348,9 @@ if uploaded_file or _saved_image_bytes_before_upload:
 
                     # Publication lookup/display is optional. Keep the
                     # Gemini analysis visible even if publication metadata is malformed.
-                st.divider()
+                    st.divider()
 
-                st.caption(
+                    st.caption(
                     (
                         "Plant Explorer AI ஒரு கல்வி நோக்கத்திற்கான கருவியாகும். "
                         "AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
@@ -4363,7 +4363,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         "GBIF verifies taxonomic records, not the photograph. "
                         "Never consume or use a plant based only on AI identification."
                     )
-                )
+                    )
 
 
 
@@ -4504,15 +4504,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                 "temporarily unavailable."
                             )
                         )
-
-                except Exception:
-                    logging.exception("Scientific publication rendering failed")
-                    st.info(
-                        "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
-                        if language == "தமிழ்"
-                        else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
-                    )
-
 
                 with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications"):
                     # SCIENTIFIC PUBLICATION SEARCH
