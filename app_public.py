@@ -895,16 +895,18 @@ st.markdown(
     /* V5.5.11 responsive PlantNet candidate gallery:
        three readable cards on desktop, stacked cards on phones. */
     .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {
-        align-items: stretch !important;
+        align-items: flex-start !important;
         gap: 0.8rem !important;
     }
     .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {
         min-width: 0 !important;
         display: flex !important;
+        align-items: flex-start !important;
     }
     .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
         width: 100% !important;
-        height: 100% !important;
+        height: auto !important;
+        align-self: flex-start !important;
     }
     .stApp div.st-key-v5511_plantnet_candidate_grid h3 {
         font-size: 1rem !important;
@@ -3572,6 +3574,11 @@ if uploaded_file:
                     "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
                     type="primary", width="stretch", key="v5511_gemini_identify"
                 )
+                st.caption(
+                    "ஆங்கிலம் மற்றும் தமிழில் ஆராயலாம்."
+                    if language == "தமிழ்"
+                    else "Explore in English and Tamil."
+                )
         with plantnet_column:
             with st.container(key="v5512_plantnet_panel"):
                 st.subheader("📷 Pl@ntNet")
@@ -3584,6 +3591,11 @@ if uploaded_file:
                 plantnet_button = st.button(
                     "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
                     type="secondary", width="stretch", key="v5511_plantnet_identify"
+                )
+                st.caption(
+                    "புகைப்படப் பொருத்தம் ஆங்கில மூலத் தரவைப் பயன்படுத்துகிறது; தமிழ் இடைமுகமும் கிடைக்கிறது."
+                    if language == "தமிழ்"
+                    else "Photo matching uses English source data; the Tamil interface is also available."
                 )
     render_botanical_welcome_card()
 
