@@ -3698,65 +3698,109 @@ def render_botanical_welcome_card():
                 .v5514-welcome-desktop-break {{ display: none; }}
             }}
         
-    /* V5.5.16 mobile-only final frame correction:
-       Keep the existing outer result frame, remove every nested frame inside it. */
+
+    /* V5.5.17 mobile-only result hierarchy and compact panel spacing. */
     @media (max-width: 640px) {{
-        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] {{
+        /* Provider results flow continuously below their provider headings. */
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
             border: 0 !important;
             border-color: transparent !important;
             border-radius: 0 !important;
             background: transparent !important;
             box-shadow: none !important;
-            outline: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
         }}
 
-        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {{
-            padding: 0 !important;
-        }}
-
-        /* Remove the extra frames around candidate cards, summary cards and detail expanders. */
-        .stApp div.st-key-v5511_plantnet_results div[data-testid="stExpander"],
-        .stApp div.st-key-v5511_gemini_results div[data-testid="stExpander"] {{
+        /* Gemini: remove only the Simple View / Explore More section frames.
+           Keep the useful individual result cards inside those sections. */
+        .stApp div.st-key-v5516_gemini_simple_view,
+        .stApp div.st-key-v5516_gemini_explore_more {{
             border: 0 !important;
             border-color: transparent !important;
             border-radius: 0 !important;
             background: transparent !important;
             box-shadow: none !important;
-            outline: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5516_gemini_explore_more div[data-testid="stExpander"] {{
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
         }}
 
-        /* One outer result border remains for each provider; no inner card borders. */
-        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"],
-        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
+        /* PlantNet: no shared results frame; retain the top-ranked callout
+           and each individual candidate card as separate bordered cards. */
+        .stApp div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) {{
+            border: 0 !important;
+            border-color: transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {{
+            border: 1px solid #B8CFAC !important;
+            border-radius: 13px !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            padding: 0.55rem !important;
+            margin: 0.25rem 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {{
+            display: flex !important;
+            justify-content: center !important;
+            width: 100% !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {{
+            display: block !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }}
+
+        /* One Scientific Publications frame contains all publication records;
+           individual publication expanders have no separate border. */
+        .stApp div.st-key-v5516_scientific_publications_box {{
             border: 1px solid #B8CFAC !important;
             border-radius: 14px !important;
             background: #FFFFFF !important;
+            padding: 0.65rem !important;
+            margin: 0.35rem 0 !important;
+        }}
+        .stApp div.st-key-v5516_scientific_publications_box div[data-testid="stExpander"] {{
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
             box-shadow: none !important;
+            border-bottom: 1px solid #E3EBDD !important;
         }}
 
-        /* Match the phone spacing between Photo / Gemini / PlantNet panels
-           to the upload layout's photo-to-action spacing (0.75rem). */
+        /* Tighten actual mobile row and vertical-block gaps between Photo,
+           Gemini and PlantNet cards. */
         .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {{
-            gap: 0.75rem !important;
-            row-gap: 0.75rem !important;
+            gap: 0.2rem !important;
+            row-gap: 0.2rem !important;
         }}
         .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {{
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-            margin-top: 0 !important;
-            margin-bottom: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] > div[data-testid="stVerticalBlock"] {{
+            gap: 0.25rem !important;
         }}
         .stApp div.st-key-v5512_photo_panel,
         .stApp div.st-key-v5512_gemini_panel,
         .stApp div.st-key-v5512_plantnet_panel {{
-            margin-top: 0 !important;
-            margin-bottom: 0 !important;
+            margin: 0 !important;
         }}
     }}
+
 
 </style>
         <div role="note" style="
@@ -4592,15 +4636,16 @@ if uploaded_file or _saved_image_bytes_before_upload:
     
                                 # Publication lookup/display is optional. Keep the
                                 # Gemini analysis visible even if publication metadata is malformed.
-                                try:
-                                    show_publication_results(publication_data)
-                                except Exception:
-                                    logging.exception("Scientific publication rendering failed")
-                                    st.info(
-                                        "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
-                                        if language == "தமிழ்"
-                                        else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
-                                    )
+                                with st.container(key="v5516_scientific_publications_box"):
+                                    try:
+                                        show_publication_results(publication_data)
+                                    except Exception:
+                                        logging.exception("Scientific publication rendering failed")
+                                        st.info(
+                                            "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
+                                            if language == "தமிழ்"
+                                            else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
+                                        )
     
                                 # REGIONAL DISTRIBUTION MAP
     
