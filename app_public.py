@@ -948,83 +948,6 @@ st.markdown(
         line-height: 1.5 !important;
     }
 
-    
-    /* V5.5.16: authoritative mobile spacing reset for Streamlit's nested blocks. */
-    @media (max-width: 640px) {
-      div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"],
-      div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
-        row-gap: 0.35rem !important;
-        gap: 0.35rem !important;
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
-      }
-      div.st-key-v5512_three_panel_layout [data-testid="column"] > div,
-      div.st-key-v5512_three_panel_layout [data-testid="column"] > div > div[data-testid="stVerticalBlock"] {
-        gap: 0.35rem !important;
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
-      }
-      div.st-key-v5512_photo_panel,
-      div.st-key-v5512_gemini_panel,
-      div.st-key-v5512_plantnet_panel {
-        margin: 0 !important;
-      }
-      /* Result containers keep one outer card; nested layout wrappers lose their extra frame and padding. */
-      div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"],
-      div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="v5511_plantnet_candidate_grid"]) {
-        border: 0 !important;
-        outline: 0 !important;
-        box-shadow: none !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"],
-      div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="v5511_plantnet_candidate_grid"]) > div[data-testid="stVerticalBlock"] {
-        padding: 0 !important;
-        margin: 0 !important;
-        gap: 0.45rem !important;
-      }
-      div.st-key-v5511_gemini_results [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlock"],
-      div.st-key-v5511_plantnet_results [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlock"] {
-        gap: 0.45rem !important;
-      }
-    }
-    /* Desktop: fixed equal provider/photo panels and balanced content rhythm. */
-    @media (min-width: 901px) {
-      div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
-        align-items: stretch !important;
-        gap: 1rem !important;
-      }
-      div.st-key-v5512_three_panel_layout [data-testid="column"] {
-        min-width: 0 !important;
-        flex: 1 1 0 !important;
-      }
-      div.st-key-v5512_photo_panel,
-      div.st-key-v5512_gemini_panel,
-      div.st-key-v5512_plantnet_panel {
-        height: 440px !important;
-        min-height: 440px !important;
-        max-height: 440px !important;
-        overflow: visible !important;
-      }
-      div.st-key-v5512_photo_panel [data-testid="stImage"] img {
-        max-height: 220px !important;
-        width: auto !important;
-        max-width: 100% !important;
-        object-fit: contain !important;
-      }
-      div.st-key-v5512_gemini_panel [data-testid="stMarkdownContainer"],
-      div.st-key-v5512_plantnet_panel [data-testid="stMarkdownContainer"] {
-        min-height: 0 !important;
-      }
-      div.st-key-v5512_gemini_panel [data-testid="stButton"],
-      div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
-        margin-top: auto !important;
-        padding-top: 0.55rem !important;
-      }
-    }
-
     </style>
     """,
     unsafe_allow_html=True
@@ -2799,10 +2722,6 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         y = draw_wrapped(scientific_name, margin, y + 4, latin_small, tamil_small, "#53645a", text_width)
 
     y += 18
-    facts_heading = ("முக்கியப் பரிந்துரைகள்" if is_tamil else "Ranked suggestions") if provider == "PlantNet" else ("முக்கியத் தகவல்கள்" if is_tamil else "Key information")
-    y = wrapped(facts_heading, "heading", margin, y, text_width, "#46634a", max_lines=1)
-    y += 8
-
     if provider == "PlantNet":
         for index, fact in enumerate(list(facts or [])[:3], start=1):
             parts = [part.strip() for part in str(fact).split(" | ") if part.strip()]
@@ -3158,9 +3077,11 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         safety_y += max(safety_line_height, actual_height + 10)
 
     footer = (
-        "கல்வி நோக்கத்திற்கான தகவல் - AI அடையாளம் தவறாக இருக்கலாம்"
+        "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
+        "GBIF வகைப்பாட்டுத் தகவல்கள் பதிவேற்றிய புகைப்படத்தை உறுதிப்படுத்துவதில்லை."
         if is_tamil else
-        "Educational information - AI identification may be incorrect"
+        "Educational information only. AI identification may be incorrect. "
+        "GBIF taxonomy records do not verify the uploaded photograph."
     )
 
     # Keep the disclaimer below the complete safety warning box.
@@ -3528,16 +3449,13 @@ if uploaded_file:
     current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
-    _retry_pending = st.session_state.get("identification_retry_provider") in ("Gemini", "PlantNet")
-    if saved_image_bytes != current_image_bytes and not _retry_pending:
+    if saved_image_bytes != current_image_bytes:
         st.session_state.pop("identification_result", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
         st.session_state.pop("identification_error", None)
         st.session_state.pop("identification_error_provider", None)
 
-    # Preserve the exact uploaded photo across provider failures and retries.
-    st.session_state["identification_image_bytes"] = current_image_bytes
     _retry_provider = st.session_state.pop("identification_retry_provider", None)
     identify_button = identify_button or _retry_provider == "Gemini"
     plantnet_button = plantnet_button or _retry_provider == "PlantNet"
