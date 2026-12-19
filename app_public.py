@@ -3563,7 +3563,7 @@ def render_v55_group(title, entries, icon="🌿"):
                 ]
             elif isinstance(content, str) and "\n" in content:
                 bullet_items = [
-                    re.sub(r"^\\s*[-•*]\\s*", "", item).strip()
+                    re.sub(r"^\s*[-•*]\s*", "", item).strip()
                     for item in content.splitlines()
                     if item.strip()
                 ]
