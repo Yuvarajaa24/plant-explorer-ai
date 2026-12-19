@@ -2799,9 +2799,17 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         return y
 
     # Draw the card border after measuring the final content height.
-    y = 65
+    # Premium botanical header band; content below remains measured dynamically.
+    draw.rounded_rectangle(
+        (55, 55, width - 55, 205), radius=28,
+        fill="#245B38", outline="#1B472B", width=2
+    )
     export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
-    y = draw_wrapped(export_brand, margin, y, latin_small, tamil_small, "#46634a", text_width)
+    draw_wrapped(
+        export_brand, margin + 22, 100, latin_small, tamil_small,
+        "#FFFFFF", text_width - 44
+    )
+    y = 235
 
     if image_bytes:
         from io import BytesIO
@@ -3035,15 +3043,17 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         return y
 
     margin = 90
-    y = 75
-
-    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
-    y = wrapped(
-        export_brand, "small",
-        margin, y, width - 2 * margin,
-        "#46634a", max_lines=1
+    # Matching botanical header band for the PDF report.
+    draw.rounded_rectangle(
+        (55, 55, width - 55, 205), radius=28,
+        fill="#245B38", outline="#1B472B", width=2
     )
-    y += 25
+    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
+    wrapped(
+        export_brand, "small", margin + 22, 105,
+        width - 2 * margin - 44, "#FFFFFF", max_lines=1
+    )
+    y = 235
 
     if image_bytes:
         photo = Image.open(BytesIO(image_bytes)).convert("RGB")
@@ -4542,7 +4552,7 @@ if uploaded_file:
                 if _v55_family:
                     _v55_facts = list(_v55_facts) if isinstance(_v55_facts, list) else [_v55_facts]
                     _v55_facts.append(
-                        ("குடும்பம்: " if language == "தமிழ்" else "Family: ") + _v55_family
+                        ("குடும்பம்: " if _v55_export_language == "தமிழ்" else "Family: ") + _v55_family
                     )
 
                 _v55_facts = [
@@ -4563,6 +4573,17 @@ if uploaded_file:
                         if language == "தமிழ்"
                         else "Download a shareable plant card or PDF."
                     )
+                    if (
+                        provider == "Gemini"
+                        and isinstance(result, dict)
+                        and result.get("provider") != "PlantNet"
+                        and _v55_export_language != language
+                    ):
+                        st.info(
+                            "இந்த Gemini முடிவு அடையாளம் காணப்பட்ட மொழியிலேயே ஏற்றுமதி செய்யப்படுகிறது. முழுத் தமிழில் அறிக்கை பெற, தமிழைத் தேர்ந்தெடுத்து மீண்டும் அடையாளம் காணவும்."
+                            if language == "தமிழ்" else
+                            "This Gemini report stays in the language used during identification. To get a fully English report, select English and identify the plant again."
+                        )
 
                     _v55_col1, _v55_col2 = st.columns(2)
 
