@@ -149,11 +149,25 @@ st.markdown(
             font-size: 1.08rem !important;
             line-height: 1.3 !important;
         }
-        div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
+        div.st-key-v5512_three_panel_layout [data-testid="stImage"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            display: block !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
             max-width: 100% !important;
+            height: 230px !important;
             max-height: 230px !important;
-            width: auto !important;
             object-fit: contain !important;
+            object-position: center center !important;
+            margin: 0 auto !important;
         }
         /* Keep Streamlit's image expand control visible against the photo card. */
         div.st-key-v5512_photo_panel [data-testid="stImage"] button {
@@ -957,6 +971,15 @@ st.markdown(
         margin: 0.55rem 0 0.2rem 0 !important;
     }
 
+    /* V5.5.32: Desktop English footer lines match the provider-card heading scale. */
+    @media (min-width: 901px) {
+        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-heading,
+        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-brand {
+            font-size: 1.25rem !important;
+            line-height: 1.45 !important;
+        }
+    }
+
     /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
         font-size: 0.90rem !important;
@@ -1020,7 +1043,7 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button span:not([class*="material"]),
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]),
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 0.95rem !important;
+        font-size: 1rem !important;
         line-height: 1.5 !important;
     }
 
@@ -1079,6 +1102,57 @@ st.markdown(
     .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption p {
         width: 100% !important;
         text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+
+    /* V5.5.32: Match every small Tamil text element to the 1rem welcome message. */
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp li,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp small,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp label,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp figcaption,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] p,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] li,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] p,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] span:not([class*="material"]),
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary span:not([class*="material"]),
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button span:not([class*="material"]),
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button,
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]) {
+        font-size: 1rem !important;
+        line-height: 1.5 !important;
+    }
+
+    /* V5.5.32: Center the uploaded plant image and use the full photo-card width. */
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        text-align: center !important;
+    }
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] > img,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        display: block !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 230px !important;
+        max-height: 230px !important;
+        object-fit: contain !important;
+        object-position: center center !important;
         margin-left: auto !important;
         margin-right: auto !important;
     }
