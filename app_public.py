@@ -913,13 +913,33 @@ st.markdown(
         .stApp .v5521-mobile-panel-spacer {
             display: block !important;
             width: 100% !important;
-            height: 0.9rem !important;
-            min-height: 0.9rem !important;
+            height: 1.1rem !important;
+            min-height: 1.1rem !important;
         }
         .stApp div[data-testid="stMarkdown"]:has(.v5521-mobile-panel-spacer) {
             margin: 0 !important;
             padding: 0 !important;
         }
+    }
+
+    /* V5.5.22: matched English/Tamil title and footer text sizing. */
+    .stApp .v5522-app-title {
+        font-size: 1.55rem !important;
+        line-height: 1.35 !important;
+        font-weight: 700 !important;
+        margin: 0.25rem 0 0.45rem 0 !important;
+    }
+    .stApp .v5522-footer-heading {
+        font-size: 1.05rem !important;
+        line-height: 1.45 !important;
+        font-weight: 600 !important;
+        margin: 0.15rem 0 !important;
+    }
+    .stApp .v5522-footer-brand {
+        font-size: 1.05rem !important;
+        line-height: 1.45 !important;
+        font-weight: 500 !important;
+        margin-top: 0.35rem !important;
     }
 
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
@@ -952,10 +972,11 @@ st.markdown(
 if "language" not in st.session_state:
     st.session_state.language = "English"
 
-st.title(
-    "🌿 தாவர ஆராய்ச்சி AI"
-    if st.session_state.language == "தமிழ்"
-    else "🌿 Plant Explorer AI"
+st.markdown(
+    '<div class="v5522-app-title">'
+    + ("🌿 தாவர ஆராய்ச்சி AI" if st.session_state.language == "தமிழ்" else "🌿 Plant Explorer AI")
+    + '</div>',
+    unsafe_allow_html=True
 )
 
 st.markdown(
@@ -5161,26 +5182,26 @@ st.divider()
 
 with st.container(border=True, key="v5514_footer_story"):
     if language == "தமிழ்":
-        st.markdown(
-            '<h3 style="font-size:1.2rem !important; line-height:1.35; font-weight:600;">'
-            '🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.</h3>',
-            unsafe_allow_html=True
-        )
-        st.markdown("<h2 style=\"font-size:1.15rem !important; line-height:1.35; font-weight:600;\">ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.</h2>", unsafe_allow_html=True)
-        st.caption(
+        footer_headline = "🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்."
+        footer_storyline = "ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு."
+        footer_brandline = "🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்."
+        footer_description = (
             "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
             "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
         )
-        st.caption("🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்.")
     else:
-        st.markdown(
-            '<h3 style="font-size:1.5rem !important; line-height:1.4; font-weight:600;">'
-            '🌱 Discover. Learn. Protect.</h3>',
-            unsafe_allow_html=True
-        )
-        st.markdown("<h2 style=\"font-size:1.45rem !important; line-height:1.4; font-weight:600;\">Every plant has a story.</h2>", unsafe_allow_html=True)
-        st.caption(
+        footer_headline = "🌱 Discover. Learn. Protect."
+        footer_storyline = "Every plant has a story."
+        footer_brandline = "🌿 Plant Explorer AI · Discover the green world around you."
+        footer_description = (
             "Explore plant diversity through AI-assisted identification "
             "and scientific knowledge."
         )
-        st.caption("🌿 Plant Explorer AI · Discover the green world around you.")
+
+    st.markdown(
+        f'<div class="v5522-footer-heading">{footer_headline}</div>'
+        f'<div class="v5522-footer-heading">{footer_storyline}</div>'
+        f'<div class="v5522-footer-brand">{footer_brandline}</div>',
+        unsafe_allow_html=True
+    )
+    st.caption(footer_description)
