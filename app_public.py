@@ -951,7 +951,7 @@ st.markdown(
 
     /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-        font-size: 1.05rem !important;
+        font-size: 0.95rem !important;
         line-height: 1.3 !important;
     }
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
