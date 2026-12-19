@@ -806,6 +806,72 @@ st.markdown(
         }
     }
 
+    /* V5.5.18 mobile-only spacing and readable inner padding for the three top panels. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.9rem !important;
+            row-gap: 0.9rem !important;
+        }
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            margin: 0 0 0.15rem 0 !important;
+            padding: 0.9rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 16px !important;
+            background: rgba(255,255,255,0.96) !important;
+        }
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {
+            padding: 0.15rem !important;
+            gap: 0.65rem !important;
+        }
+
+        /* Fit the reference photo to the available candidate-card width. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: 190px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
+            margin: 0 auto !important;
+        }
+
+        /* Publication warnings are notices, not publication records. */
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] {
+            border: 2px solid #D6A84F !important;
+            border-left: 6px solid #A66B18 !important;
+            border-radius: 12px !important;
+            background: #FFF4D8 !important;
+            padding: 0.75rem 0.85rem !important;
+            margin: 0.65rem 0 !important;
+            box-shadow: 0 1px 4px rgba(120, 82, 20, 0.12) !important;
+        }
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] *,
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] p {
+            color: #593B12 !important;
+            opacity: 1 !important;
+        }
+    }
+
     /* Tighten vertical spacing between the three mobile provider panels.
        Scope is limited to the phone layout; desktop spacing stays unchanged. */
     @media (max-width: 640px) {
@@ -4125,23 +4191,25 @@ if uploaded_file or _saved_image_bytes_before_upload:
                     st.subheader(
                         "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
                     )
-                    st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
-    
-                    identification_text = result.get("identification")
-    
-                    if isinstance(identification_text, str) and identification_text.strip():
-                        st.write(
-                            translate_fixed_display_value(
-                                "Quick Identification",
-                                identification_text
+
+                    with st.container(border=True, key="v5518_quick_identification"):
+                        st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
+
+                        identification_text = result.get("identification")
+
+                        if isinstance(identification_text, str) and identification_text.strip():
+                            st.write(
+                                translate_fixed_display_value(
+                                    "Quick Identification",
+                                    identification_text
+                                )
                             )
-                        )
-                    else:
-                        st.info(
-                            "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
-                            if language == "தமிழ்"
-                            else "Identification information unavailable."
-                        )
+                        else:
+                            st.info(
+                                "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                                if language == "தமிழ்"
+                                else "Identification information unavailable."
+                            )
     
                     # V5.5 public summary
                     render_v55_card(
@@ -4505,7 +4573,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                             )
                         )
 
-                with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications"):
+                with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications", key="v5518_publications_expander"):
                     # SCIENTIFIC PUBLICATION SEARCH
 
                     publication_data = {
