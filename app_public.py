@@ -2699,7 +2699,9 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     latin_body = ImageFont.truetype(latin_path, body_size, layout_engine=layout)
     latin_small = ImageFont.truetype(latin_path, small_size, layout_engine=layout)
 
-    if is_tamil:
+    # Load the Tamil font whenever available, even for an English export.
+    # A saved result can contain a Tamil common name or mixed-script text.
+    if tamil_path and os.path.isfile(tamil_path):
         tamil_title = ImageFont.truetype(tamil_path, title_size, layout_engine=layout)
         tamil_body = ImageFont.truetype(tamil_path, body_size, layout_engine=layout)
         tamil_small = ImageFont.truetype(tamil_path, small_size, layout_engine=layout)
