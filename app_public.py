@@ -3494,7 +3494,7 @@ def render_v55_card(title, content, icon="🌿"):
             st.write(display_content)
 
 
-def render_v55_group(title, entries, icon="🌿"):
+def render_v55_group(title, entries, icon="🌿", container_key="v5511_gemini_info_group"):
     visible_entries = []
 
     for section_title, content, section_icon in entries:
@@ -3545,7 +3545,7 @@ def render_v55_group(title, entries, icon="🌿"):
         "Identification Limitations": "அடையாளத்தின் வரம்புகள்",
     }
 
-    with st.container(key="v5511_gemini_info_group", border=True):
+    with st.container(key=container_key, border=True):
         st.markdown(f"**{icon} {group_title}**")
 
         for section_title, content, section_icon in visible_entries:
@@ -4427,7 +4427,8 @@ if uploaded_file:
                                 ("Toxic Plant Parts", result.get("toxic_parts"), "⚠️"),
                                 ("Safety Information", result.get("safety"), "🛡️"),
                             ],
-                            "🛡️"
+                            "🛡️",
+                            container_key="v5511_gemini_uses_safety_group"
                         )
 
                         render_v55_group(
@@ -4437,7 +4438,8 @@ if uploaded_file:
                                 ("Scientific References", result.get("scientific_references"), "📚"),
                                 ("Identification Limitations", result.get("limitations"), "🔍"),
                             ],
-                            "🔬"
+                            "🔬",
+                            container_key="v5511_gemini_scientific_evidence_group"
                         )
 
                         # Publication lookup/display is optional. Keep the
