@@ -147,9 +147,21 @@ st.markdown(
     @media (min-width: 901px) {
         div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
             max-width: 100% !important;
-            max-height: 330px !important;
+            max-height: 230px !important;
             width: auto !important;
             object-fit: contain !important;
+        }
+        /* Keep Streamlit's image expand control visible against the photo card. */
+        div.st-key-v5512_photo_panel [data-testid="stImage"] button {
+            background: #245B38 !important;
+            color: #FFFFFF !important;
+            border: 2px solid #FFFFFF !important;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.35) !important;
+            opacity: 1 !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] button svg {
+            fill: #FFFFFF !important;
+            color: #FFFFFF !important;
         }
     }
 
@@ -966,14 +978,16 @@ st.markdown(
 
         /* Gemini: keep the same headings, sections and order; remove only the
            nested frame around the detailed information group on phone screens. */
-        .stApp div.st-key-v5511_gemini_info_group [data-testid="stVerticalBlockBorderWrapper"] {
+        .stApp div.st-key-v5511_gemini_uses_safety_group [data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_scientific_evidence_group [data-testid="stVerticalBlockBorderWrapper"] {
             border: 0 !important;
             background: transparent !important;
             box-shadow: none !important;
             padding: 0 !important;
             margin: 0 !important;
         }
-        .stApp div.st-key-v5511_gemini_info_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+        .stApp div.st-key-v5511_gemini_uses_safety_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5511_gemini_scientific_evidence_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
             padding: 0 !important;
         }
     }
@@ -996,6 +1010,15 @@ st.markdown(
         .stApp div.st-key-v5512_plantnet_panel {
             margin-top: 0 !important;
             margin-bottom: 0 !important;
+        }
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] > div[data-testid="stVerticalBlock"] {
+            gap: 0.3rem !important;
+            row-gap: 0.3rem !important;
+        }
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_gemini_panel p,
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_plantnet_panel p {
+            font-size: 0.88rem !important;
+            line-height: 1.38 !important;
         }
     }
 
@@ -3821,6 +3844,16 @@ if uploaded_file:
                             )
         
                         with st.container(key="v5511_plantnet_candidate_grid"):
+                            st.markdown(
+                                "### ⭐ முதன்மைப் பரிந்துரை — மற்ற பரிந்துரைகளுடன் ஒப்பிடுங்கள்"
+                                if language == "தமிழ்"
+                                else "### ⭐ Top-ranked suggestion — compare it with the other suggestions"
+                            )
+                            st.caption(
+                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது உறுதியான அடையாளம் அல்ல."
+                                if language == "தமிழ்"
+                                else "The first suggestion has the highest match score; it is not a confirmed identification."
+                            )
                             candidate_columns = st.columns(3, gap="small")
 
                             for index, candidate in enumerate(candidates[:3], start=1):
@@ -3842,17 +3875,10 @@ if uploaded_file:
                                         _pn_rank = _pn_medals.get(index, "🌿")
                                         st.markdown(
                                             f"### {_pn_rank} " + (
-                                                ("முதன்மைப் பரிந்துரை" if language == "தமிழ்" else "Top match")
-                                                if index == 1 else
-                                                (f"பரிந்துரை {index}" if language == "தமிழ்" else f"Suggestion {index}")
+                                                f"பரிந்துரை {index}" if language == "தமிழ்"
+                                                else f"Suggestion {index}"
                                             )
                                         )
-                                        if index == 1:
-                                            st.success(
-                                                "⭐ அதிக மதிப்பெண் பெற்ற பரிந்துரை — புகைப்படத்துடன் ஒப்பிடவும்"
-                                                if language == "தமிழ்" else
-                                                "⭐ Highest-ranked suggestion — compare it with your photo."
-                                            )
                                         st.markdown(
                                             ("**அறிவியல் பெயர்:** *" if language == "தமிழ்" else "**Scientific name:** *")
                                             + scientific + "*"
