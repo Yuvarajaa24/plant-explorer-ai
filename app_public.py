@@ -5,7 +5,6 @@ from io import BytesIO
 import json
 import logging
 import re
-import textwrap
 import requests
 import httpx
 from google.genai.errors import APIError
@@ -3690,7 +3689,7 @@ def render_botanical_welcome_card():
         welcome_font_size = "1.05rem"
 
     st.markdown(
-        textwrap.dedent(f"""
+        re.sub(r"(?m)^ {8}", "", f"""
         <style>
             .v5514-welcome-mobile-break {{ display: none; }}
             .v5514-welcome-desktop-break {{ display: block; }}
