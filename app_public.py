@@ -2342,7 +2342,7 @@ def show_publication_results(data):
         else "📚 Scientific Publications"
     )
 
-    st.caption(
+    st.info(
         (
             "PubMed மற்றும் Crossref தரவுத்தளங்களிலிருந்து வெளியீட்டுத் தகவல்கள் பெறப்பட்டுள்ளன. "
             "இந்தப் பதிவுகள் குறிப்பிட்ட கூற்றுகளுக்கு ஆதரவாக உள்ளனவா என்பது மதிப்பீடு செய்யப்படவில்லை."
@@ -2353,7 +2353,7 @@ def show_publication_results(data):
         )
     )
 
-    st.caption(
+    st.info(
         "வெளியீட்டு இணையதளங்கள் வேறு தளங்களுக்கு திருப்பிவிடப்படலாம்; "
         "இறுதியாகத் திறக்கப்படும் தளத்தின் பாதுகாப்பை இந்தச் செயலி உறுதி செய்ய முடியாது."
         if language == "தமிழ்"
@@ -2468,13 +2468,13 @@ def show_publication_results(data):
                 )
                 with st.container(key=f"v5516_publication_abstract_{index}"):
                     st.write(abstract)
-                st.caption(
+                st.info(
                     "காட்சிக்காக ஆய்வுச் சுருக்கம் மூன்று வரிகளாகக் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
                     if language == "தமிழ்"
                     else "Abstract shortened to three lines for display; refer to the original publication for the full abstract."
                 )
 
-                st.caption(
+                st.info(
                     (
                         "ஆய்வுச் சுருக்கம் வெளியீட்டுத் தரவுத்தளத்திலிருந்து பெறப்பட்டது; "
                         "இது தனியாக மதிப்பீடு செய்யப்படவில்லை."
@@ -2505,14 +2505,14 @@ def show_publication_results(data):
                     else f"[Open publication record]({url})"
                 )
             else:
-                st.caption(
+                st.info(
                     "வெளியீட்டு இணைப்பு கிடைக்கவில்லை அல்லது சரிபார்க்கப்படவில்லை."
                     if language == "தமிழ்"
                     else "Publication link unavailable or not validated."
                 )
 
             if not publication.get("claim_support_assessed", False):
-                st.caption(
+                st.info(
                     (
                         "குறிப்பிட்ட மருத்துவ, உணவுப் பயன்பாடு அல்லது நச்சுத்தன்மைக் கூற்றுகளுக்கான "
                         "ஆதரவு மதிப்பீடு செய்யப்படவில்லை."
@@ -3629,6 +3629,207 @@ def render_botanical_welcome_card():
         .stApp div.st-key-v5512_plantnet_panel {{
             margin: 0 !important;
             padding: 0 !important;
+        }}
+    }}
+
+
+    /* V5.5.19 mobile corrections: override the earlier zero-gap/zero-padding
+       rules that were cancelling the card spacing added in V5.5.18. */
+    @media (max-width: 640px) {{
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+            row-gap: 0.75rem !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {{
+            box-sizing: border-box !important;
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0.9rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 16px !important;
+            background: rgba(255,255,255,0.97) !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 0.1rem !important;
+            gap: 0.55rem !important;
+            row-gap: 0.55rem !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel h3,
+        .stApp div.st-key-v5512_gemini_panel h3,
+        .stApp div.st-key-v5512_plantnet_panel h3 {{
+            margin: 0 0 0.35rem 0 !important;
+            line-height: 1.35 !important;
+            text-align: left !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel p,
+        .stApp div.st-key-v5512_gemini_panel p,
+        .stApp div.st-key-v5512_plantnet_panel p,
+        .stApp div.st-key-v5512_photo_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {{
+            margin-top: 0.15rem !important;
+            margin-bottom: 0.45rem !important;
+            line-height: 1.48 !important;
+            text-align: left !important;
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+        }}
+        .stApp div.st-key-v5512_gemini_panel div.stButton,
+        .stApp div.st-key-v5512_plantnet_panel div.stButton {{
+            margin-top: 0.35rem !important;
+            padding-top: 0 !important;
+        }}
+
+        /* The shared provider result border must not enclose the Simple View
+           and Explore More headings on mobile. Match both possible Streamlit
+           keyed-container DOM shapes; keep the Quick Identification card. */
+        .stApp div.st-key-v5511_gemini_results[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_plantnet_results[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            border: 0 !important;
+            border-color: transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlock"] {{
+            gap: 0.65rem !important;
+            row-gap: 0.65rem !important;
+            padding: 0 !important;
+        }}
+
+        /* Simple View is a plain heading. Quick Identification is its own
+           always-visible bordered parent section (not an expander). */
+        .stApp div.st-key-v5518_quick_identification[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5518_quick_identification > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding: 0.85rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            margin: 0.35rem 0 0.65rem !important;
+        }}
+
+        /* PlantNet candidates stack at full card width on phones. This fixes
+           the narrow three-column layout that constrained 150px images. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+            row-gap: 0.75rem !important;
+            width: 100% !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {{
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] > div {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            padding: 0.8rem !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {{
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+            text-align: center !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] > div {{
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {{
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: 220px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
+            margin: 0 auto !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid figcaption {{
+            width: 100% !important;
+            text-align: center !important;
+            overflow-wrap: anywhere !important;
+        }}
+
+        /* Make publication notices visibly different from publication records. */
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlert"] > [data-testid="stAlertContainer"],
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] {{
+            box-sizing: border-box !important;
+            display: block !important;
+            border: 2px solid #D6A84F !important;
+            border-left: 6px solid #A66B18 !important;
+            border-radius: 12px !important;
+            background: #FFF4D8 !important;
+            padding: 0.75rem 0.85rem !important;
+            margin: 0.65rem 0 !important;
+            box-shadow: 0 1px 4px rgba(120,82,20,0.12) !important;
+        }}
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] *,
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] p {{
+            color: #593B12 !important;
+            opacity: 1 !important;
+        }}
+        .stApp div[class*="st-key-v5516_publication_abstract_"] [data-testid="stMarkdownContainer"] p {{
+            display: -webkit-box !important;
+            -webkit-box-orient: vertical !important;
+            -webkit-line-clamp: 3 !important;
+            line-clamp: 3 !important;
+            overflow: hidden !important;
         }}
     }}
 
