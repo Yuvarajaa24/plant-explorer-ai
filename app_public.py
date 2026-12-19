@@ -970,8 +970,8 @@ st.markdown(
     @media (min-width: 901px) {
         body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-heading,
         body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-brand {
-            font-size: 1.25rem !important;
-            line-height: 1.45 !important;
+            font-size: 1.85rem !important;
+            line-height: 1.3 !important;
         }
     }
 
@@ -1015,7 +1015,7 @@ st.markdown(
     /* V5.5.33: Slightly enlarge the English Plant Photography heading on desktop. */
     @media (min-width: 901px) {
         body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-            font-size: 1.30rem !important;
+            font-size: 1.40rem !important;
             line-height: 1.3 !important;
         }
     }
@@ -1085,6 +1085,33 @@ st.markdown(
         margin-right: auto !important;
     }
 
+    /* V5.5.34: Slightly enlarge only the Tamil language prompt on mobile. */
+    @media (max-width: 640px) {
+        body:has(.v5533-tamil-mode) .stApp .v5534-tamil-prompt {
+            font-size: 1.25rem !important;
+            line-height: 1.4 !important;
+            font-weight: 650 !important;
+        }
+    }
+
+    /* V5.5.34: Center the photo content within the available desktop card space.
+       Mobile card layout is deliberately left unchanged. */
+    @media (min-width: 901px) {
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            min-height: 0 !important;
+        }
+        .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            margin-top: auto !important;
+            margin-bottom: auto !important;
+            justify-content: center !important;
+        }
+    }
+
     </style>
     """,
     unsafe_allow_html=True
@@ -1116,7 +1143,11 @@ language = st.radio(
     key="language",
     label_visibility="collapsed"
 )
-st.caption("🌐 Discover in English. தமிழில் ஆராயுங்கள்.")
+st.markdown(
+    '<div class="v5534-language-prompt">🌐 Discover in English. '
+    '<span class="v5534-tamil-prompt">தமிழில் ஆராயுங்கள்.</span></div>',
+    unsafe_allow_html=True
+)
 
 if language == "தமிழ்":
     st.markdown(
@@ -1156,7 +1187,7 @@ if language == "தமிழ்":
 
         @media (max-width: 640px) {
             body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
-                font-size: 0.78rem !important;
+                font-size: 0.90rem !important;
                 line-height: 1.3 !important;
             }
         }
