@@ -960,6 +960,13 @@ st.markdown(
         width: 100% !important;
         justify-content: center !important;
     }
+    /* V5.5.25: Center the English photo caption beneath the uploaded image too. */
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        text-align: center !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_gemini_panel [data-testid="stButton"],
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
         margin-top: auto !important;
