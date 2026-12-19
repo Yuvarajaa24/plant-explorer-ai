@@ -3008,9 +3008,8 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
             if not fact_text:
                 continue
             fact_lines = wrap_mixed(fact_text, "body", width - 2 * margin - 92)
-            card_height = (
-                34 + max(1, len(fact_lines[:3])) * line_height("body", 9) + 28
-            )
+            rendered_lines = min(len(fact_lines), 3) + (1 if len(fact_lines) > 3 else 0)
+            card_height = 34 + max(1, rendered_lines) * line_height("body", 9) + 28
             card_top = y
             draw.rounded_rectangle(
                 (margin - 15, card_top, width - margin + 15, card_top + card_height),
