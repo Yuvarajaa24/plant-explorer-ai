@@ -935,18 +935,18 @@ st.markdown(
         display: block !important;
         width: 100% !important;
         box-sizing: border-box !important;
-        text-align: center !important;
+        text-align: left !important;
         overflow-wrap: anywhere !important;
         line-height: 1.5 !important;
         font-size: 1.15rem !important;
     }
     .stApp .v5522-footer-heading {
         font-weight: 650 !important;
-        margin: 0.2rem 0 0.35rem 0 !important;
+        margin: 0.2rem 0 0.85rem 0 !important;
     }
     .stApp .v5522-footer-brand {
         font-weight: 600 !important;
-        margin: 0.35rem 0 0.2rem 0 !important;
+        margin: 0.55rem 0 0.2rem 0 !important;
     }
 
     /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
@@ -1008,6 +1008,43 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
         font-size: 0.95rem !important;
         line-height: 1.5 !important;
+    }
+
+    /* V5.5.26: Match the footer's 1.15rem size across small text lines in both languages. */
+    .stApp p,
+    .stApp li,
+    .stApp small,
+    .stApp label,
+    .stApp figcaption,
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stCaptionContainer"] *,
+    .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stMarkdownContainer"] li,
+    .stApp [data-testid="stAlert"] p,
+    .stApp [data-testid="stExpander"] summary {
+        font-size: 1.15rem !important;
+        line-height: 1.5 !important;
+    }
+
+    /* Center both English and Tamil photo captions directly below the uploaded image. */
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stImageCaption"],
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        text-align: center !important;
+        margin: 0.45rem auto 0 !important;
+    }
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"] p,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stImageCaption"] p,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption p {
+        width: 100% !important;
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
     }
 
     </style>
