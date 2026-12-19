@@ -929,6 +929,14 @@ st.markdown(
         font-weight: 700 !important;
         margin: 0.25rem 0 0.45rem 0 !important;
     }
+
+    /* V5.5.31 desktop-only hierarchy: enlarge the app title in either language. */
+    @media (min-width: 901px) {
+        .stApp .v5522-app-title {
+            font-size: 1.85rem !important;
+            line-height: 1.3 !important;
+        }
+    }
     /* V5.5.23: Give each footer line its own clear, consistently aligned heading row. */
     .stApp .v5522-footer-heading,
     .stApp .v5522-footer-brand {
@@ -1012,8 +1020,30 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button span:not([class*="material"]),
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]),
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 1rem !important;
+        font-size: 0.95rem !important;
         line-height: 1.5 !important;
+    }
+
+
+    /* V5.5.31: Precise responsive heading sizes requested for the three top panels. */
+    @media (min-width: 901px) {
+        /* English Plant Photography matches the Gemini AI panel heading. */
+        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.25rem !important;
+            line-height: 1.3 !important;
+        }
+        /* Give the Tamil photo-panel heading a little more prominence on desktop. */
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
+    }
+    @media (max-width: 640px) {
+        /* Reduce only the Tamil photo heading on phones; other headings stay unchanged. */
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 0.82rem !important;
+            line-height: 1.3 !important;
+        }
     }
 
     /* V5.5.26: Match the footer's 1.15rem size across small text lines in both languages. */
