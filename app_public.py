@@ -3881,7 +3881,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                 "The first suggestion has the highest match score; it is not a confirmed identification."
                             )
                         )
-                    candidates = result.get("candidates", [])
+                    with st.container(border=True):
+                        candidates = result.get("candidates", [])
         
                         if not isinstance(candidates, list):
                             candidates = []
