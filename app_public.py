@@ -3208,13 +3208,22 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         )
         safety_y += max(safety_line_height, actual_height + 10)
 
-    footer = (
-        "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
-        "GBIF வகைப்பாட்டுத் தகவல்கள் பதிவேற்றிய புகைப்படத்தை உறுதிப்படுத்துவதில்லை."
-        if is_tamil else
-        "Educational information only. AI identification may be incorrect. "
-        "GBIF taxonomy records do not verify the uploaded photograph."
-    )
+    if provider == "PlantNet":
+        # Match the concise educational footer already used in PlantNet PNG.
+        footer = (
+            "கல்வி நோக்கத்திற்கான தகவல் - AI அடையாளம் காணுதல் தவறாக இருக்கலாம்"
+            if is_tamil else
+            "Educational information - AI identification may be incorrect"
+        )
+    else:
+        # Keep the existing, more detailed Gemini PDF disclaimer unchanged.
+        footer = (
+            "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
+            "GBIF வகைப்பாட்டுத் தகவல்கள் பதிவேற்றிய புகைப்படத்தை உறுதிப்படுத்துவதில்லை."
+            if is_tamil else
+            "Educational information only. AI identification may be incorrect. "
+            "GBIF taxonomy records do not verify the uploaded photograph."
+        )
 
     # Keep the disclaimer below the complete safety warning box.
     # Extend the PDF page when the warning or disclaimer needs more room.
