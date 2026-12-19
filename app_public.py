@@ -929,17 +929,24 @@ st.markdown(
         font-weight: 700 !important;
         margin: 0.25rem 0 0.45rem 0 !important;
     }
+    /* V5.5.23: Give each footer line its own clear, consistently aligned heading row. */
+    .stApp .v5522-footer-heading,
+    .stApp .v5522-footer-brand {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+        line-height: 1.5 !important;
+        font-size: 1.15rem !important;
+    }
     .stApp .v5522-footer-heading {
-        font-size: 1.05rem !important;
-        line-height: 1.45 !important;
-        font-weight: 600 !important;
-        margin: 0.15rem 0 !important;
+        font-weight: 650 !important;
+        margin: 0.2rem 0 0.35rem 0 !important;
     }
     .stApp .v5522-footer-brand {
-        font-size: 1.05rem !important;
-        line-height: 1.45 !important;
-        font-weight: 500 !important;
-        margin-top: 0.35rem !important;
+        font-weight: 600 !important;
+        margin: 0.35rem 0 0.2rem 0 !important;
     }
 
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
