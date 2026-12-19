@@ -2427,6 +2427,11 @@ def translate_publication_display_value(value):
 
 def show_publication_results(data):
 
+    # Treat publication metadata as untrusted optional data. A malformed record
+    # must not interrupt the already-rendered Gemini plant analysis.
+    if not isinstance(data, dict):
+        data = {}
+
     st.divider()
     st.subheader(
         "📚 அறிவியல் வெளியீடுகள்"
@@ -2454,15 +2459,29 @@ def show_publication_results(data):
         "this app cannot guarantee the safety of the final destination."
     )
 
-    publications = data.get("publications", [])
+    raw_publications = data.get("publications", [])
+    publications = (
+        [item for item in raw_publications if isinstance(item, dict)]
+        if isinstance(raw_publications, list)
+        else []
+    )
 
     sources = data.get("sources_checked", [])
-    if sources:
+    if isinstance(sources, str):
+        sources_text = sources
+    elif isinstance(sources, (list, tuple, set)):
+        sources_text = ", ".join(
+            str(item) for item in sources if item is not None
+        )
+    else:
+        sources_text = ""
+
+    if sources_text:
         st.write(
             "**சரிபார்க்கப்பட்ட ஆதாரங்கள்:**"
             if language == "தமிழ்"
             else "**Sources checked:**",
-            ", ".join(sources)
+            sources_text
         )
 
     if not publications:
@@ -2535,6 +2554,8 @@ def show_publication_results(data):
             )
 
             abstract = publication.get("abstract", "")
+            if not isinstance(abstract, str):
+                abstract = str(abstract) if abstract is not None else ""
 
             if abstract and abstract != "Abstract not available.":
                 st.write(
@@ -3534,14 +3555,27 @@ def render_v55_group(title, entries, icon="🌿"):
                 else section_title
             )
 
+            st.markdown(f"**{section_icon} {display_section_title}**")
             if isinstance(content, list):
-                st.markdown(f"**{section_icon} {display_section_title}**")
-                for item in content:
+                bullet_items = [
+                    item.strip() for item in content
+                    if isinstance(item, str) and item.strip()
+                ]
+            elif isinstance(content, str) and "\n" in content:
+                bullet_items = [
+                    re.sub(r"^\\s*[-•*]\\s*", "", item).strip()
+                    for item in content.splitlines()
+                    if item.strip()
+                ]
+            else:
+                bullet_items = []
+
+            if bullet_items:
+                for item in bullet_items:
                     st.markdown(
                         f"- {translate_fixed_display_value(section_title, item)}"
                     )
             else:
-                st.markdown(f"**{section_icon} {display_section_title}**")
                 st.write(
                     translate_fixed_display_value(section_title, content)
                 )
@@ -4406,7 +4440,17 @@ if uploaded_file:
                             "🔬"
                         )
 
-                        show_publication_results(publication_data)
+                        # Publication lookup/display is optional. Keep the
+                        # Gemini analysis visible even if publication metadata is malformed.
+                        try:
+                            show_publication_results(publication_data)
+                        except Exception:
+                            logging.exception("Scientific publication rendering failed")
+                            st.info(
+                                "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
+                                if language == "தமிழ்"
+                                else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
+                            )
 
                         # REGIONAL DISTRIBUTION MAP
 
@@ -4790,7 +4834,8 @@ if uploaded_file:
             logging.exception("Plant identification provider failed")
             st.session_state["identification_error"] = True
             st.session_state["identification_error_provider"] = (
-                "PlantNet" if plantnet_button else "Gemini"
+                st.session_state.get("identification_provider")
+                or ("PlantNet" if plantnet_button else "Gemini")
             )
             st.session_state.pop("identification_result", None)
             st.session_state.pop("identification_provider", None)
