@@ -1157,6 +1157,98 @@ def validate_plant_result(data, output_language="English"):
     return result
 
 
+# GEMINI IDENTIFICATION STATUS
+# This status is derived from the existing Gemini response; it makes no extra API call.
+
+def get_gemini_identification_status(result):
+    """Return a conservative, qualitative status for Gemini's existing plant result."""
+    if not isinstance(result, dict):
+        return "uncertain"
+
+    def normalise(value):
+        return re.sub(r"\s+", " ", value.strip().casefold()) if isinstance(value, str) else ""
+
+    common_name = normalise(result.get("common_name"))
+    scientific_name = normalise(result.get("scientific_name"))
+    plant_type = normalise(result.get("plant_type"))
+
+    no_plant_markers = {
+        "no plant identified",
+        "தாவரம் அடையாளம் காணப்படவில்லை",
+        "தாவரத்தை அடையாளம் காண முடியவில்லை",
+    }
+    not_applicable = {"not applicable", "பொருந்தாது"}
+    if (
+        common_name in no_plant_markers
+        or (
+            scientific_name in not_applicable
+            and plant_type in not_applicable
+        )
+    ):
+        return "not_identified"
+
+    uncertain_markers = {
+        "uncertain",
+        "unknown",
+        "information unavailable.",
+        "not available",
+        "தெளிவற்றது",
+        "உறுதியற்றது",
+        "தெரியவில்லை",
+    }
+    if (
+        scientific_name in uncertain_markers
+        or common_name in uncertain_markers
+        or not scientific_name
+        or scientific_name in not_applicable
+    ):
+        return "uncertain"
+
+    return "preliminary"
+
+
+def render_gemini_identification_status(result, output_language):
+    """Show a concise bilingual status without changing the identification result."""
+    status = get_gemini_identification_status(result)
+
+    if output_language == "தமிழ்":
+        messages = {
+            "preliminary": (
+                "அடையாள நிலை: ஆரம்பநிலை அடையாளம்",
+                "பதிவேற்றிய புகைப்படத்தின் அடிப்படையில் Gemini AI இந்தத் தாவரத்தைச் சாத்தியமான அடையாளமாகப் பரிந்துரைக்கிறது. இது உறுதிப்படுத்தப்பட்ட தாவரவியல் அடையாளம் அல்ல.",
+            ),
+            "uncertain": (
+                "அடையாள நிலை: உறுதியற்றது",
+                "இந்தப் புகைப்படத்தில் உள்ள விவரங்கள் மூலம் தாவரத்தை நம்பகமாக அடையாளம் காண முடியாமல் இருக்கலாம். தெளிவான இலை, பூ அல்லது முழுத் தாவரப் புகைப்படம் உதவக்கூடும்.",
+            ),
+            "not_identified": (
+                "அடையாள நிலை: தாவரம் அடையாளம் காணப்படவில்லை",
+                "இந்தப் புகைப்படத்தின் அடிப்படையில் தாவரத்தை அடையாளம் காண முடியவில்லை. தாவரம் தெளிவாகத் தெரியும் மற்றொரு புகைப்படத்தை முயற்சிக்கவும்.",
+            ),
+        }
+    else:
+        messages = {
+            "preliminary": (
+                "Identification status: Preliminary identification",
+                "Gemini AI suggests this plant as a possible identification based on the uploaded photograph. This is not a confirmed botanical identification.",
+            ),
+            "uncertain": (
+                "Identification status: Uncertain",
+                "The available visual details may not be sufficient for reliable identification. A clearer photo of the leaves, flowers or whole plant may help.",
+            ),
+            "not_identified": (
+                "Identification status: Plant not identified",
+                "The plant could not be identified from this photograph. Try another photo in which the plant is clearly visible.",
+            ),
+        }
+
+    title, message = messages[status]
+    if status == "preliminary":
+        st.info(f"**{title}**\n\n{message}")
+    else:
+        st.warning(f"**{title}**\n\n{message}")
+
+
 # GEMINI-TO-PLANTNET FALLBACK ELIGIBILITY
 
 
@@ -3875,6 +3967,8 @@ if uploaded_file:
                         result["common_name"] = display_common_name
 
                     st.header(display_common_name)
+
+                    render_gemini_identification_status(result, language)
 
                     scientific_name = re.sub(
                         r"\*",
