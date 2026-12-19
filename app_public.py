@@ -902,6 +902,26 @@ st.markdown(
         }
     }
 
+    /* V5.5.21: explicit mobile-only spacers; desktop panel layout stays unchanged. */
+    .stApp .v5521-mobile-panel-spacer {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    @media (max-width: 640px) {
+        .stApp .v5521-mobile-panel-spacer {
+            display: block !important;
+            width: 100% !important;
+            height: 0.9rem !important;
+            min-height: 0.9rem !important;
+        }
+        .stApp div[data-testid="stMarkdown"]:has(.v5521-mobile-panel-spacer) {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+    }
+
     /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
        consistently on desktop and mobile; semantic headings remain unchanged. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
@@ -3850,54 +3870,6 @@ def render_botanical_welcome_card():
 
 
 
-    /* V5.5.20: enforce visible mobile gaps between the stacked upload result panels. */
-    @media (max-width: 640px) {{
-        .stApp div.st-key-v5512_three_panel_layout {{
-            width: 100% !important;
-            margin-top: 0.85rem !important;
-            padding: 0 !important;
-        }}
-        .stApp div.st-key-v5512_three_panel_layout [data-testid="stHorizontalBlock"] {{
-            display: flex !important;
-            flex-direction: column !important;
-            align-items: stretch !important;
-            gap: 0 !important;
-            row-gap: 0 !important;
-            width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-        }}
-        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] {{
-            display: block !important;
-            box-sizing: border-box !important;
-            flex: 0 0 100% !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            min-width: 0 !important;
-            margin: 0 0 0.9rem 0 !important;
-            padding: 0 !important;
-        }}
-        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"]:last-child {{
-            margin-bottom: 0 !important;
-        }}
-        .stApp div.st-key-v5512_photo_panel,
-        .stApp div.st-key-v5512_gemini_panel,
-        .stApp div.st-key-v5512_plantnet_panel {{
-            display: block !important;
-            box-sizing: border-box !important;
-            width: 100% !important;
-            min-height: 0 !important;
-            height: auto !important;
-            margin: 0 !important;
-            padding: 0.9rem !important;
-        }}
-        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
-        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
-        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {{
-            gap: 0.55rem !important;
-            row-gap: 0.55rem !important;
-        }}
-
         /* The Simple View content has one parent card; no nested Quick ID box. */
         .stApp div.st-key-v5519_simple_view_content[data-testid="stVerticalBlockBorderWrapper"],
         .stApp div.st-key-v5519_simple_view_content > div[data-testid="stVerticalBlockBorderWrapper"] {{
@@ -3957,6 +3929,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
             with st.container(key="v5512_photo_panel"):
                 st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
                 st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
+            st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
         with gemini_column:
             with st.container(key="v5512_gemini_panel"):
                 st.subheader("🌿 Gemini AI")
@@ -3974,6 +3947,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                     if language == "தமிழ்"
                     else "Explore in English and Tamil."
                 )
+            st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
         with plantnet_column:
             with st.container(key="v5512_plantnet_panel"):
                 st.subheader("📷 Pl@ntNet")
@@ -4465,6 +4439,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         )
                     )
 
+
+            if provider == "Gemini":
                 # SIMPLE VIEW — standalone heading, one always-visible parent card.
                 st.subheader(
                     "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
