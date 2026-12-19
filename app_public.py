@@ -161,13 +161,13 @@ st.markdown(
         div.st-key-v5512_photo_panel [data-testid="stImage"] img {
             display: block !important;
             box-sizing: border-box !important;
-            width: 100% !important;
+            width: auto !important;
+            height: auto !important;
             max-width: 100% !important;
-            height: 230px !important;
-            max-height: 230px !important;
+            max-height: 265px !important;
             object-fit: contain !important;
             object-position: center center !important;
-            margin: 0 auto !important;
+            margin: auto !important;
         }
         /* Keep Streamlit's image expand control visible against the photo card. */
         div.st-key-v5512_photo_panel [data-testid="stImage"] button {
@@ -1158,10 +1158,19 @@ st.markdown(
         .stApp [data-testid="stAlert"] p,
         .stApp [data-testid="stAlert"] li,
         .stApp [data-testid="stAlert"] span:not([class*="material"]) {
+            display: block !important;
             font-size: 0.78rem !important;
             line-height: 1.25 !important;
             margin-top: 0.1rem !important;
             margin-bottom: 0.1rem !important;
+            white-space: nowrap !important;
+            overflow-x: auto !important;
+            text-overflow: clip !important;
+            scrollbar-width: none !important;
+        }
+        .stApp [data-testid="stAlert"] p::-webkit-scrollbar,
+        .stApp [data-testid="stAlert"] li::-webkit-scrollbar {
+            display: none !important;
         }
     }
 
