@@ -1006,7 +1006,7 @@ st.markdown(
         height: 440px !important;
         min-height: 440px !important;
         max-height: 440px !important;
-        overflow: hidden !important;
+        overflow: visible !important;
       }
       div.st-key-v5512_photo_panel [data-testid="stImage"] img {
         max-height: 220px !important;
