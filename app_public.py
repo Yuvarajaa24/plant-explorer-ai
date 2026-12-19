@@ -951,7 +951,7 @@ st.markdown(
 
     /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-        font-size: 0.95rem !important;
+        font-size: 0.90rem !important;
         line-height: 1.3 !important;
     }
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
@@ -990,8 +990,7 @@ st.markdown(
         }
     }
 
-    /* Tamil UI typography: slightly smaller than the English body copy (1.05rem),
-       consistently on desktop and mobile; semantic headings remain unchanged. */
+    /* V5.5.28: Slightly reduce Tamil-only small text; English typography stays unchanged. */
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp li,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp label,
@@ -1006,7 +1005,7 @@ st.markdown(
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button,
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 0.95rem !important;
+        font-size: 0.90rem !important;
         line-height: 1.5 !important;
     }
 
