@@ -145,6 +145,10 @@ st.markdown(
         div.st-key-v5512_plantnet_panel { min-height: 0 !important; height: auto !important; }
     }
     @media (min-width: 901px) {
+        div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
         div.st-key-v5512_three_panel_layout [data-testid="stImage"] img {
             max-width: 100% !important;
             max-height: 230px !important;
@@ -446,6 +450,15 @@ st.markdown(
         }
     }
 
+    /* V5.5.16: Clamp publication abstract visually to three lines; keep source data intact. */
+    div.st-key-v5516_publication_abstract [data-testid="stMarkdownContainer"] p {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical !important;
+        -webkit-line-clamp: 3 !important;
+        overflow: hidden !important;
+        line-clamp: 3 !important;
+    }
+
     /* V5.5.13: Slightly larger English-only introductory text. */
     div.st-key-v5513_english_intro
     [data-testid="stCaptionContainer"] p {
@@ -735,6 +748,32 @@ st.markdown(
         div.st-key-v5514_action_content div.stButton > button p,
         div.st-key-v5514_action_content div.stButton > button span {
             text-align: left !important;
+        }
+    }
+
+    /* V5.5.16 mobile-only Gemini section hierarchy. */
+    @media (max-width: 640px) {
+        div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        div.st-key-v5516_gemini_simple_view,
+        div.st-key-v5516_gemini_explore_more {
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            padding: 0.65rem !important;
+            margin: 0.45rem 0 !important;
+        }
+        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_gemini_uses_safety_group),
+        div.st-key-v5516_gemini_explore_more div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_gemini_scientific_evidence_group) {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0.2rem 0 !important;
         }
     }
 
@@ -2586,14 +2625,13 @@ def show_publication_results(data):
                     if language == "தமிழ்"
                     else "**Research abstract:**"
                 )
-                st.write(abstract[:1500])
-
-                if len(abstract) > 1500:
-                    st.caption(
-                        "காட்சிக்காக ஆய்வுச் சுருக்கம் சுருக்கப்பட்டுள்ளது."
-                        if language == "தமிழ்"
-                        else "Abstract shortened for display."
-                    )
+                with st.container(key="v5516_publication_abstract"):
+                    st.write(abstract)
+                st.caption(
+                    "காட்சிக்காக ஆய்வுச் சுருக்கம் மூன்று வரிகளாகக் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
+                    if language == "தமிழ்"
+                    else "Abstract shortened to three lines for display; refer to the original publication for the full abstract."
+                )
 
                 st.caption(
                     (
@@ -3680,8 +3718,12 @@ def _v5515_queue_identification_retry(provider):
 plantnet_button = False
 identify_button = False
 
-if uploaded_file:
-    image = Image.open(uploaded_file).convert("RGB")
+_saved_image_bytes_before_upload = st.session_state.get("identification_image_bytes", b"")
+if uploaded_file or _saved_image_bytes_before_upload:
+    current_image_bytes = uploaded_file.getvalue() if uploaded_file else _saved_image_bytes_before_upload
+    active_image_name = uploaded_file.name if uploaded_file else st.session_state.get("identification_image_name", "plant_photo.jpg")
+    active_image_type = uploaded_file.type if uploaded_file else st.session_state.get("identification_image_type", "image/jpeg")
+    image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
     with st.container(key="v5512_three_panel_layout"):
         photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
         with photo_column:
@@ -3725,7 +3767,6 @@ if uploaded_file:
                 )
     render_botanical_welcome_card()
 
-    current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
     if saved_image_bytes != current_image_bytes:
@@ -3756,8 +3797,8 @@ if uploaded_file:
                     ):
                         result = identify_with_plantnet(
                             current_image_bytes,
-                            uploaded_file.name,
-                            uploaded_file.type or "image/jpeg",
+                            active_image_name,
+                            active_image_type or "image/jpeg",
                             output_language=language
                         )
                     provider = "PlantNet"
@@ -3783,6 +3824,8 @@ if uploaded_file:
                 st.session_state["identification_provider"] = provider
                 st.session_state["identification_language"] = language
                 st.session_state["identification_image_bytes"] = current_image_bytes
+                st.session_state["identification_image_name"] = active_image_name
+                st.session_state["identification_image_type"] = active_image_type or "image/jpeg"
 
             else:
                 result = st.session_state["identification_result"]
@@ -3828,7 +3871,17 @@ if uploaded_file:
                     )
 
                     with st.container(border=True):
-                        candidates = result.get("candidates", [])
+                        st.markdown(
+                            (
+                                "**⭐ முதன்மைப் பரிந்துரை — மற்ற பரிந்துரைகளுடன் ஒப்பிடுங்கள்**  \n"
+                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது உறுதியான அடையாளம் அல்ல."
+                                if language == "தமிழ்"
+                                else
+                                "**⭐ Top-ranked suggestion — compare it with the other suggestions**  \n"
+                                "The first suggestion has the highest match score; it is not a confirmed identification."
+                            )
+                        )
+                    candidates = result.get("candidates", [])
         
                         if not isinstance(candidates, list):
                             candidates = []
@@ -3844,17 +3897,7 @@ if uploaded_file:
                             )
         
                         with st.container(key="v5511_plantnet_candidate_grid"):
-                            st.markdown(
-                                "### ⭐ முதன்மைப் பரிந்துரை — மற்ற பரிந்துரைகளுடன் ஒப்பிடுங்கள்"
-                                if language == "தமிழ்"
-                                else "### ⭐ Top-ranked suggestion — compare it with the other suggestions"
-                            )
-                            st.caption(
-                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது உறுதியான அடையாளம் அல்ல."
-                                if language == "தமிழ்"
-                                else "The first suggestion has the highest match score; it is not a confirmed identification."
-                            )
-                            candidate_columns = st.columns(3, gap="small")
+                            candidate_columns = st.columns(min(3, max(1, len(candidates))), gap="small")
 
                             for index, candidate in enumerate(candidates[:3], start=1):
             
@@ -3911,9 +3954,15 @@ if uploaded_file:
                                                 st.write("பொதுப் பெயர் (ஆங்கிலம்): " + ", ".join(common_names[:3]))
                                                 st.caption("இந்தத் தாவரத்திற்கான உறுதிப்படுத்தப்பட்ட தமிழ்ப் பெயர் தற்போது கிடைக்கவில்லை.")
                                             else:
-                                                st.write("உறுதிப்படுத்தப்பட்ட தமிழ்ப் பொதுப்பெயர் கிடைக்கவில்லை.")
+                                                st.write("தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை.")
                                         elif common_names:
-                                            st.write("Common names: " + ", ".join(common_names[:5]) )
+                                            st.write("Common names: " + ", ".join(common_names[:5]))
+                                        else:
+                                            st.write(
+                                                "பொதுப் பெயர் வழங்கப்படவில்லை."
+                                                if language == "தமிழ்"
+                                                else "Common name not provided by PlantNet."
+                                            )
                 
                                         confidence = candidate.get("confidence")
                                         if isinstance(confidence, (int, float)):
@@ -4104,18 +4153,10 @@ if uploaded_file:
                                                             st.caption("GBIF record: " + gbif_url)
                     
                                                 else:
-                                                    st.caption(
-                                                        "கூடுதல் தாவர விளக்கம் கிடைக்கவில்லை."
-                                                        if language == "தமிழ்"
-                                                        else "No additional sourced botanical description is available."
-                                                    )
+                                                    pass
                     
                                             except Exception:
-                                                st.caption(
-                                                    "கூடுதல் தாவர விளக்கம் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                                    if language == "தமிழ்"
-                                                    else "Additional botanical description is temporarily unavailable."
-                                                )
+                                                pass
                     
                                         # Internal PlantNet score is retained for candidate data,
                                         # but is intentionally not displayed as public confidence.
@@ -4160,11 +4201,16 @@ if uploaded_file:
                         if language == "தமிழ்"
                         else "Unknown plant"
                     )
-                    if language == "தமிழ்":
+                    identified_language_for_name = st.session_state.get(
+                        "identification_language", "English"
+                    )
+                    if language == "தமிழ்" and identified_language_for_name == "தமிழ்":
                         display_common_name = resolve_tamil_common_name(
                             original_common_name,
                             scientific_name,
                         )
+                    elif language == "தமிழ்":
+                        display_common_name = original_common_name or "அறியப்படாத தாவரம்"
 
                     st.header(display_common_name)
 
@@ -4191,451 +4237,453 @@ if uploaded_file:
                         )
                     )
 
+                    with st.container(key="v5516_gemini_simple_view", border=True):
                     # SIMPLE VIEW
-
-                    st.divider()
-                    st.subheader(
-                        "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
-                    )
-                    st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
-
-                    identification_text = result.get("identification")
-
-                    if isinstance(identification_text, str) and identification_text.strip():
-                        st.write(
-                            translate_fixed_display_value(
-                                "Quick Identification",
-                                identification_text
-                            )
-                        )
-                    else:
-                        st.info(
-                            "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
-                            if language == "தமிழ்"
-                            else "Identification information unavailable."
-                        )
-
-                    # V5.5 public summary
-                    render_v55_card(
-                        "Botanical Characteristics",
-                        result.get("characteristics"),
-                        "🌼"
-                    )
-
-                    render_v55_card(
-                        "Habitat and Distribution",
-                        result.get("habitat"),
-                        "🌍"
-                    )
-
-                    facts = result.get("quick_facts", [])
-
-                    if isinstance(facts, list):
-                        facts = [
-                            fact for fact in facts
-                            if isinstance(fact, str) and fact.strip()
-                        ][:3]
-                    else:
-                        facts = []
-
-                    if facts:
-                        render_v55_card(
-                            "Interesting Facts",
-                            facts,
-                            "🌱"
-                        )
-
-                    render_v55_card(
-                        "Ecological Importance",
-                        result.get("ecological_importance"),
-                        "🐝"
-                    )
-
-                    render_v55_card(
-                        "Documented Uses",
-                        result.get("documented_uses"),
-                        "📖"
-                    )
-
-                    st.warning(
-                        "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
-                        "இந்த முடிவை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-                        if language == "தமிழ்"
-                        else
-                        "⚠️ Plant identification by AI may be incorrect. "
-                        "Never eat or use a plant based only on this result."
-                    )
-
-                    # EXPLORE MORE
-
-                    with st.expander("📚 மேலும் அறிய - விரிவான தகவல்கள்" if language == "தமிழ்" else "📚 Explore More - Detailed Information"):
-
-                        # GBIF VERIFICATION
-
+    
                         st.divider()
-
                         st.subheader(
-                            "🔬 தாவர அறிவியல் பெயர் சரிபார்ப்பு"
-                            if language == "தமிழ்"
-                            else "🔬 Botanical Name Check"
+                            "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
                         )
-
-                        st.caption(
-                            "GBIF தாவரத்தின் அறிவியல் பெயர் மற்றும் வகைப்பாட்டைச் சரிபார்க்கிறது. "
-                            "புகைப்படத்தில் உள்ள தாவரத்தின் அடையாளத்தை இது உறுதிப்படுத்தாது."
+                        st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
+    
+                        identification_text = result.get("identification")
+    
+                        if isinstance(identification_text, str) and identification_text.strip():
+                            st.write(
+                                translate_fixed_display_value(
+                                    "Quick Identification",
+                                    identification_text
+                                )
+                            )
+                        else:
+                            st.info(
+                                "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                                if language == "தமிழ்"
+                                else "Identification information unavailable."
+                            )
+    
+                        # V5.5 public summary
+                        render_v55_card(
+                            "Botanical Characteristics",
+                            result.get("characteristics"),
+                            "🌼"
+                        )
+    
+                        render_v55_card(
+                            "Habitat and Distribution",
+                            result.get("habitat"),
+                            "🌍"
+                        )
+    
+                        facts = result.get("quick_facts", [])
+    
+                        if isinstance(facts, list):
+                            facts = [
+                                fact for fact in facts
+                                if isinstance(fact, str) and fact.strip()
+                            ][:3]
+                        else:
+                            facts = []
+    
+                        if facts:
+                            render_v55_card(
+                                "Interesting Facts",
+                                facts,
+                                "🌱"
+                            )
+    
+                        render_v55_card(
+                            "Ecological Importance",
+                            result.get("ecological_importance"),
+                            "🐝"
+                        )
+    
+                        render_v55_card(
+                            "Documented Uses",
+                            result.get("documented_uses"),
+                            "📖"
+                        )
+    
+                        st.warning(
+                            "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
+                            "இந்த முடிவை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
                             if language == "தமிழ்"
                             else
-                            "GBIF checks scientific-name taxonomy. "
-                            "It does not verify the identity of the photographed plant."
+                            "⚠️ Plant identification by AI may be incorrect. "
+                            "Never eat or use a plant based only on this result."
                         )
-
-                        invalid_scientific_names = {
-                            "unknown",
-                            "uncertain",
-                            "not applicable",
-                            "not available",
-                            "information unavailable",
-                            "none",
-                            "null"
-                        }
-
-                        if (
-                            isinstance(scientific_name, str)
-                            and scientific_name.strip()
-                            and scientific_name.strip().lower()
-                            not in invalid_scientific_names
-                        ):
-
-                            try:
-
-                                with st.spinner(
-                                    "தாவர அறிவியல் பெயர் சரிபார்க்கப்படுகிறது..."
-                                    if language == "தமிழ்"
-                                    else "Verifying botanical name..."
-                                ):
-
-                                    verification = verify_plant_name(
-                                        scientific_name
-                                    )
-
-                                if verification["verified"]:
-
-                                    st.success(
-                                        "✅ GBIF வகைப்பாட்டுப் பொருத்தம் கண்டறியப்பட்டது"
+    
+                        with st.container(key="v5516_gemini_explore_more", border=True):
+                    # EXPLORE MORE
+    
+                        with st.expander("📚 மேலும் அறிய - விரிவான தகவல்கள்" if language == "தமிழ்" else "📚 Explore More - Detailed Information"):
+    
+                            # GBIF VERIFICATION
+    
+                            st.divider()
+    
+                            st.subheader(
+                                "🔬 தாவர அறிவியல் பெயர் சரிபார்ப்பு"
+                                if language == "தமிழ்"
+                                else "🔬 Botanical Name Check"
+                            )
+    
+                            st.caption(
+                                "GBIF தாவரத்தின் அறிவியல் பெயர் மற்றும் வகைப்பாட்டைச் சரிபார்க்கிறது. "
+                                "புகைப்படத்தில் உள்ள தாவரத்தின் அடையாளத்தை இது உறுதிப்படுத்தாது."
+                                if language == "தமிழ்"
+                                else
+                                "GBIF checks scientific-name taxonomy. "
+                                "It does not verify the identity of the photographed plant."
+                            )
+    
+                            invalid_scientific_names = {
+                                "unknown",
+                                "uncertain",
+                                "not applicable",
+                                "not available",
+                                "information unavailable",
+                                "none",
+                                "null"
+                            }
+    
+                            if (
+                                isinstance(scientific_name, str)
+                                and scientific_name.strip()
+                                and scientific_name.strip().lower()
+                                not in invalid_scientific_names
+                            ):
+    
+                                try:
+    
+                                    with st.spinner(
+                                        "தாவர அறிவியல் பெயர் சரிபார்க்கப்படுகிறது..."
                                         if language == "தமிழ்"
-                                        else "✅ GBIF Taxonomy Match Found"
-                                    )
-
-                                    st.markdown(
-                                        (
-                                            "**ஏற்றுக்கொள்ளப்பட்ட அறிவியல் பெயர்:** "
-                                            if language == "தமிழ்"
-                                            else "**Accepted scientific name:** "
+                                        else "Verifying botanical name..."
+                                    ):
+    
+                                        verification = verify_plant_name(
+                                            scientific_name
                                         )
-                                        + f"*{verification['accepted_name']}*"
-                                    )
-
-                                    st.write(
-                                        (
-                                            "**தாவரக் குடும்பம்:**"
+    
+                                    if verification["verified"]:
+    
+                                        st.success(
+                                            "✅ GBIF வகைப்பாட்டுப் பொருத்தம் கண்டறியப்பட்டது"
                                             if language == "தமிழ்"
-                                            else "**Botanical family:**"
-                                        ),
-                                        verification["family"] or (
-                                            "கிடைக்கவில்லை" if language == "தமிழ்" else "Unavailable"
+                                            else "✅ GBIF Taxonomy Match Found"
                                         )
-                                    )
-
-                                    if verification["original_status"] == "SYNONYM":
-
-                                        st.caption(
+    
+                                        st.markdown(
                                             (
-                                                "AI பரிந்துரைத்த பெயர் ஒரு மாற்றுப் பெயராகும். "
-                                                "மேலே ஏற்றுக்கொள்ளப்பட்ட பெயர் காட்டப்பட்டுள்ளது."
+                                                "**ஏற்றுக்கொள்ளப்பட்ட அறிவியல் பெயர்:** "
                                                 if language == "தமிழ்"
-                                                else
-                                                "The AI suggested a synonym. "
-                                                "The accepted name is displayed above."
+                                                else "**Accepted scientific name:** "
+                                            )
+                                            + f"*{verification['accepted_name']}*"
+                                        )
+    
+                                        st.write(
+                                            (
+                                                "**தாவரக் குடும்பம்:**"
+                                                if language == "தமிழ்"
+                                                else "**Botanical family:**"
+                                            ),
+                                            verification["family"] or (
+                                                "கிடைக்கவில்லை" if language == "தமிழ்" else "Unavailable"
                                             )
                                         )
-
-                                else:
-
+    
+                                        if verification["original_status"] == "SYNONYM":
+    
+                                            st.caption(
+                                                (
+                                                    "AI பரிந்துரைத்த பெயர் ஒரு மாற்றுப் பெயராகும். "
+                                                    "மேலே ஏற்றுக்கொள்ளப்பட்ட பெயர் காட்டப்பட்டுள்ளது."
+                                                    if language == "தமிழ்"
+                                                    else
+                                                    "The AI suggested a synonym. "
+                                                    "The accepted name is displayed above."
+                                                )
+                                            )
+    
+                                    else:
+    
+                                        st.warning(
+                                            (
+                                                "GBIF-இல் நம்பகமான வகைப்பாட்டுப் பொருத்தம் கிடைக்கவில்லை. "
+                                                "இது புகைப்பட அடையாளத்தை உறுதிப்படுத்தவோ மறுக்கவோ செய்யாது."
+                                                if language == "தமிழ்"
+                                                else
+                                                "No reliable taxonomic match was found in GBIF. "
+                                                "This does not confirm or reject the photo identification."
+                                            )
+                                        )
+    
+                                except Exception:
+    
                                     st.warning(
                                         (
-                                            "GBIF-இல் நம்பகமான வகைப்பாட்டுப் பொருத்தம் கிடைக்கவில்லை. "
-                                            "இது புகைப்பட அடையாளத்தை உறுதிப்படுத்தவோ மறுக்கவோ செய்யாது."
+                                            "தாவர அறிவியல் பெயர் சரிபார்ப்பு தற்காலிகமாகக் கிடைக்கவில்லை."
                                             if language == "தமிழ்"
-                                            else
-                                            "No reliable taxonomic match was found in GBIF. "
-                                            "This does not confirm or reject the photo identification."
+                                            else "Botanical verification is temporarily unavailable."
                                         )
                                     )
-
-                            except Exception:
-
-                                st.warning(
-                                    (
-                                        "தாவர அறிவியல் பெயர் சரிபார்ப்பு தற்காலிகமாகக் கிடைக்கவில்லை."
-                                        if language == "தமிழ்"
-                                        else "Botanical verification is temporarily unavailable."
-                                    )
-                                )
-
-                        else:
-
-                            st.warning(
-                                (
-                                    "அறிவியல் பெயர் சரிபார்ப்புக்குக் கிடைக்கவில்லை."
-                                    if language == "தமிழ்"
-                                    else "A scientific name was not available for verification."
-                                )
-                            )
-
-                        # SCIENTIFIC PUBLICATION SEARCH
-
-                        publication_data = {
-                            "publications": [],
-                            "sources_checked": [],
-                            "errors": []
-                        }
-
-                        if (
-                            isinstance(scientific_name, str)
-                            and scientific_name.strip()
-                            and scientific_name.strip().lower()
-                            not in invalid_scientific_names
-                        ):
-
-                            try:
-
-                                with st.spinner(
-                                    "அறிவியல் வெளியீடுகள் தேடப்படுகின்றன..."
-                                    if language == "தமிழ்"
-                                    else "Searching scientific publications..."
-                                ):
-
-                                    publication_data = search_scientific_publications(
-                                        scientific_name
-                                    )
-
-
-                            except Exception:
-
-                                st.warning(
-                                    (
-                                        "அறிவியல் வெளியீடுகள் தேடல் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                        if language == "தமிழ்"
-                                        else "Scientific publication search is temporarily unavailable."
-                                    )
-                                )
-
-                        else:
-
-                            st.info(
-                                (
-                                    "சரியான அறிவியல் பெயர் கிடைக்காததால் வெளியீடுகள் தேடல் தவிர்க்கப்பட்டது."
-                                    if language == "தமிழ்"
-                                    else
-                                    "Publication search skipped because a valid scientific "
-                                    "name was not available."
-                                )
-                            )
-
-
-                        render_v55_group(
-                            "Uses and Safety",
-                            [
-                                ("Medicinal Importance", result.get("medicinal_importance"), "💊"),
-                                ("Food Uses", result.get("food_uses"), "🍎"),
-                                ("Edibility Classification", result.get("edibility"), "🌿"),
-                                ("Toxicity Information", result.get("toxicity"), "☠️"),
-                                ("Toxic Plant Parts", result.get("toxic_parts"), "⚠️"),
-                                ("Safety Information", result.get("safety"), "🛡️"),
-                            ],
-                            "🛡️",
-                            container_key="v5511_gemini_uses_safety_group"
-                        )
-
-                        render_v55_group(
-                            "Scientific Evidence",
-                            [
-                                ("Evidence Quality", result.get("evidence_quality"), "🔬"),
-                                ("Scientific References", result.get("scientific_references"), "📚"),
-                                ("Identification Limitations", result.get("limitations"), "🔍"),
-                            ],
-                            "🔬",
-                            container_key="v5511_gemini_scientific_evidence_group"
-                        )
-
-                        # Publication lookup/display is optional. Keep the
-                        # Gemini analysis visible even if publication metadata is malformed.
-                        try:
-                            show_publication_results(publication_data)
-                        except Exception:
-                            logging.exception("Scientific publication rendering failed")
-                            st.info(
-                                "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
-                                if language == "தமிழ்"
-                                else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
-                            )
-
-                        # REGIONAL DISTRIBUTION MAP
-
-                        st.subheader(
-                            "📍 தமிழ்நாட்டுத் தாவரப் பரவல்"
-                            if language == "தமிழ்"
-                            else "📍 Tamil Nadu Plant Distribution"
-                        )
-
-                        import pandas as pd
-                        import folium
-                        from folium.plugins import MarkerCluster
-                        from streamlit_folium import st_folium
-
-                        regional_file = os.path.join(
-                            os.path.dirname(os.path.abspath(__file__)),
-                            "Regional_Dataset",
-                            "Tamil_Nadu_Plant_Occurrences.csv"
-                        )
-
-                        try:
-
-                            regional_df = pd.read_csv(regional_file)
-
-                            regional_name = " ".join(
-                                scientific_name.split()[:2]
-                            ).strip()
-
-                            plant_records = regional_df[
-                                regional_df["searched_plant"].str.lower()
-                                == regional_name.lower()
-                            ].copy()
-
-                            plant_records = plant_records[
-                                plant_records["latitude"].notna() &
-                                plant_records["longitude"].notna() &
-                                plant_records["coordinate_accuracy_m"].notna() &
-                                (plant_records["coordinate_accuracy_m"] <= 1000)
-                            ]
-
-                            if not plant_records.empty:
-
-                                unique_locations = plant_records[
-                                    ["latitude", "longitude"]
-                                ].round(3).drop_duplicates()
-
-                                col1, col2 = st.columns(2)
-
-                                col1.metric(
-                                    "பதிவுசெய்யப்பட்ட தாவரக் கண்காணிப்புகள்"
-                                    if language == "தமிழ்"
-                                    else "Documented observations",
-                                    len(plant_records)
-                                )
-
-                                col2.metric(
-                                    "தோராயமான தனித்துவமான இடங்கள்"
-                                    if language == "தமிழ்"
-                                    else "Approx. unique locations",
-                                    len(unique_locations)
-                                )
-
-                                st.caption(
-                                    (
-                                        "தமிழ்நாட்டிலிருந்து பெறப்பட்ட GBIF பதிவுகளை அடிப்படையாகக் கொண்டது. "
-                                        "1 கி.மீ. அல்லது அதற்குக் குறைவான இடஞ்சார் துல்லியமின்மை கொண்ட "
-                                        "பதிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படுகின்றன."
-                                        if language == "தமிழ்"
-                                        else
-                                        "Based on GBIF records from Tamil Nadu. "
-                                        "Only observations with reported coordinate "
-                                        "uncertainty of 1 km or less are mapped."
-                                    )
-                                )
-
-                                regional_map = folium.Map(
-                                    location=[10.9, 78.5],
-                                    zoom_start=7
-                                )
-
-                                cluster = MarkerCluster().add_to(regional_map)
-
-                                for _, row in plant_records.iterrows():
-
-                                    gbif_id = row["gbif_id"]
-
-                                    popup = f"""
-                                    <b>{'தாவரம்' if language == 'தமிழ்' else 'Plant'}:</b> {regional_name}<br>
-                                    <b>{'தேதி' if language == 'தமிழ்' else 'Date'}:</b> {row['event_date']}<br>
-                                    <b>{'ஆயத்தொலைவு துல்லியம்' if language == 'தமிழ்' else 'Coordinate accuracy'}:</b>
-                                    {row['coordinate_accuracy_m']} m<br>
-                                    <a href="https://www.gbif.org/occurrence/{gbif_id}"
-                                    target="_blank">{'அசல் GBIF பதிவைக் காண்க' if language == 'தமிழ்' else 'View original GBIF record'}</a>
-                                    """
-
-                                    folium.Marker(
-                                        location=[
-                                            row["latitude"],
-                                            row["longitude"]
-                                        ],
-                                        popup=folium.Popup(
-                                            popup,
-                                            max_width=300
-                                        )
-                                    ).add_to(cluster)
-
-                                import streamlit.components.v1 as components
-
-                                components.html(
-                                    regional_map._repr_html_(),
-                                    height=280,
-                                    scrolling=False
-                                )
-
+    
                             else:
-
+    
+                                st.warning(
+                                    (
+                                        "அறிவியல் பெயர் சரிபார்ப்புக்குக் கிடைக்கவில்லை."
+                                        if language == "தமிழ்"
+                                        else "A scientific name was not available for verification."
+                                    )
+                                )
+    
+                            # SCIENTIFIC PUBLICATION SEARCH
+    
+                            publication_data = {
+                                "publications": [],
+                                "sources_checked": [],
+                                "errors": []
+                            }
+    
+                            if (
+                                isinstance(scientific_name, str)
+                                and scientific_name.strip()
+                                and scientific_name.strip().lower()
+                                not in invalid_scientific_names
+                            ):
+    
+                                try:
+    
+                                    with st.spinner(
+                                        "அறிவியல் வெளியீடுகள் தேடப்படுகின்றன..."
+                                        if language == "தமிழ்"
+                                        else "Searching scientific publications..."
+                                    ):
+    
+                                        publication_data = search_scientific_publications(
+                                            scientific_name
+                                        )
+    
+    
+                                except Exception:
+    
+                                    st.warning(
+                                        (
+                                            "அறிவியல் வெளியீடுகள் தேடல் தற்காலிகமாகக் கிடைக்கவில்லை."
+                                            if language == "தமிழ்"
+                                            else "Scientific publication search is temporarily unavailable."
+                                        )
+                                    )
+    
+                            else:
+    
                                 st.info(
                                     (
-                                        "அடையாளம் காணப்பட்ட இந்தத் தாவரத்திற்கான பிராந்தியக் கண்காணிப்புத் "
-                                        "தரவுகள் தற்போது கிடைக்கவில்லை."
+                                        "சரியான அறிவியல் பெயர் கிடைக்காததால் வெளியீடுகள் தேடல் தவிர்க்கப்பட்டது."
                                         if language == "தமிழ்"
                                         else
-                                        "Regional observation data is not currently "
-                                        "available for this identified species."
+                                        "Publication search skipped because a valid scientific "
+                                        "name was not available."
                                     )
                                 )
-
-                        except Exception as map_error:
-
-                            st.warning(
-                                (
-                                    "பிராந்தியப் பரவல் தகவல்கள் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                    if language == "தமிழ்"
-                                    else
-                                    "Regional distribution information is "
-                                    "temporarily unavailable."
-                                )
+    
+    
+                            render_v55_group(
+                                "Uses and Safety",
+                                [
+                                    ("Medicinal Importance", result.get("medicinal_importance"), "💊"),
+                                    ("Food Uses", result.get("food_uses"), "🍎"),
+                                    ("Edibility Classification", result.get("edibility"), "🌿"),
+                                    ("Toxicity Information", result.get("toxicity"), "☠️"),
+                                    ("Toxic Plant Parts", result.get("toxic_parts"), "⚠️"),
+                                    ("Safety Information", result.get("safety"), "🛡️"),
+                                ],
+                                "🛡️",
+                                container_key="v5511_gemini_uses_safety_group"
                             )
-
-                    st.divider()
-
-                    st.caption(
-                        (
-                            "Plant Explorer AI ஒரு கல்வி நோக்கத்திற்கான கருவியாகும். "
-                            "AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
-                            "GBIF வகைப்பாட்டுப் பதிவுகளைச் சரிபார்க்கிறது; புகைப்படத்தை அல்ல. "
-                            "AI அடையாளத்தை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-                            if language == "தமிழ்"
-                            else
-                            "Plant Explorer AI is an educational tool. "
-                            "AI identification may be incorrect. "
-                            "GBIF verifies taxonomic records, not the photograph. "
-                            "Never consume or use a plant based only on AI identification."
+    
+                            render_v55_group(
+                                "Scientific Evidence",
+                                [
+                                    ("Evidence Quality", result.get("evidence_quality"), "🔬"),
+                                    ("Scientific References", result.get("scientific_references"), "📚"),
+                                    ("Identification Limitations", result.get("limitations"), "🔍"),
+                                ],
+                                "🔬",
+                                container_key="v5511_gemini_scientific_evidence_group"
+                            )
+    
+                            # Publication lookup/display is optional. Keep the
+                            # Gemini analysis visible even if publication metadata is malformed.
+                            try:
+                                show_publication_results(publication_data)
+                            except Exception:
+                                logging.exception("Scientific publication rendering failed")
+                                st.info(
+                                    "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
+                                    if language == "தமிழ்"
+                                    else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
+                                )
+    
+                            # REGIONAL DISTRIBUTION MAP
+    
+                            st.subheader(
+                                "📍 தமிழ்நாட்டுத் தாவரப் பரவல்"
+                                if language == "தமிழ்"
+                                else "📍 Tamil Nadu Plant Distribution"
+                            )
+    
+                            import pandas as pd
+                            import folium
+                            from folium.plugins import MarkerCluster
+                            from streamlit_folium import st_folium
+    
+                            regional_file = os.path.join(
+                                os.path.dirname(os.path.abspath(__file__)),
+                                "Regional_Dataset",
+                                "Tamil_Nadu_Plant_Occurrences.csv"
+                            )
+    
+                            try:
+    
+                                regional_df = pd.read_csv(regional_file)
+    
+                                regional_name = " ".join(
+                                    scientific_name.split()[:2]
+                                ).strip()
+    
+                                plant_records = regional_df[
+                                    regional_df["searched_plant"].str.lower()
+                                    == regional_name.lower()
+                                ].copy()
+    
+                                plant_records = plant_records[
+                                    plant_records["latitude"].notna() &
+                                    plant_records["longitude"].notna() &
+                                    plant_records["coordinate_accuracy_m"].notna() &
+                                    (plant_records["coordinate_accuracy_m"] <= 1000)
+                                ]
+    
+                                if not plant_records.empty:
+    
+                                    unique_locations = plant_records[
+                                        ["latitude", "longitude"]
+                                    ].round(3).drop_duplicates()
+    
+                                    col1, col2 = st.columns(2)
+    
+                                    col1.metric(
+                                        "பதிவுசெய்யப்பட்ட தாவரக் கண்காணிப்புகள்"
+                                        if language == "தமிழ்"
+                                        else "Documented observations",
+                                        len(plant_records)
+                                    )
+    
+                                    col2.metric(
+                                        "தோராயமான தனித்துவமான இடங்கள்"
+                                        if language == "தமிழ்"
+                                        else "Approx. unique locations",
+                                        len(unique_locations)
+                                    )
+    
+                                    st.caption(
+                                        (
+                                            "தமிழ்நாட்டிலிருந்து பெறப்பட்ட GBIF பதிவுகளை அடிப்படையாகக் கொண்டது. "
+                                            "1 கி.மீ. அல்லது அதற்குக் குறைவான இடஞ்சார் துல்லியமின்மை கொண்ட "
+                                            "பதிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படுகின்றன."
+                                            if language == "தமிழ்"
+                                            else
+                                            "Based on GBIF records from Tamil Nadu. "
+                                            "Only observations with reported coordinate "
+                                            "uncertainty of 1 km or less are mapped."
+                                        )
+                                    )
+    
+                                    regional_map = folium.Map(
+                                        location=[10.9, 78.5],
+                                        zoom_start=7
+                                    )
+    
+                                    cluster = MarkerCluster().add_to(regional_map)
+    
+                                    for _, row in plant_records.iterrows():
+    
+                                        gbif_id = row["gbif_id"]
+    
+                                        popup = f"""
+                                        <b>{'தாவரம்' if language == 'தமிழ்' else 'Plant'}:</b> {regional_name}<br>
+                                        <b>{'தேதி' if language == 'தமிழ்' else 'Date'}:</b> {row['event_date']}<br>
+                                        <b>{'ஆயத்தொலைவு துல்லியம்' if language == 'தமிழ்' else 'Coordinate accuracy'}:</b>
+                                        {row['coordinate_accuracy_m']} m<br>
+                                        <a href="https://www.gbif.org/occurrence/{gbif_id}"
+                                        target="_blank">{'அசல் GBIF பதிவைக் காண்க' if language == 'தமிழ்' else 'View original GBIF record'}</a>
+                                        """
+    
+                                        folium.Marker(
+                                            location=[
+                                                row["latitude"],
+                                                row["longitude"]
+                                            ],
+                                            popup=folium.Popup(
+                                                popup,
+                                                max_width=300
+                                            )
+                                        ).add_to(cluster)
+    
+                                    import streamlit.components.v1 as components
+    
+                                    components.html(
+                                        regional_map._repr_html_(),
+                                        height=280,
+                                        scrolling=False
+                                    )
+    
+                                else:
+    
+                                    st.info(
+                                        (
+                                            "அடையாளம் காணப்பட்ட இந்தத் தாவரத்திற்கான பிராந்தியக் கண்காணிப்புத் "
+                                            "தரவுகள் தற்போது கிடைக்கவில்லை."
+                                            if language == "தமிழ்"
+                                            else
+                                            "Regional observation data is not currently "
+                                            "available for this identified species."
+                                        )
+                                    )
+    
+                            except Exception as map_error:
+    
+                                st.warning(
+                                    (
+                                        "பிராந்தியப் பரவல் தகவல்கள் தற்காலிகமாகக் கிடைக்கவில்லை."
+                                        if language == "தமிழ்"
+                                        else
+                                        "Regional distribution information is "
+                                        "temporarily unavailable."
+                                    )
+                                )
+    
+                        st.divider()
+    
+                        st.caption(
+                            (
+                                "Plant Explorer AI ஒரு கல்வி நோக்கத்திற்கான கருவியாகும். "
+                                "AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
+                                "GBIF வகைப்பாட்டுப் பதிவுகளைச் சரிபார்க்கிறது; புகைப்படத்தை அல்ல. "
+                                "AI அடையாளத்தை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
+                                if language == "தமிழ்"
+                                else
+                                "Plant Explorer AI is an educational tool. "
+                                "AI identification may be incorrect. "
+                                "GBIF verifies taxonomic records, not the photograph. "
+                                "Never consume or use a plant based only on AI identification."
+                            )
                         )
-                    )
-
-        # V5.5 shared downloads: use the saved result and photo; no new API calls.
+    
+            # V5.5 shared downloads: use the saved result and photo; no new API calls.
             try:
                 _v55_common = ""
                 _v55_scientific = ""
