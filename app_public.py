@@ -2856,21 +2856,38 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
                 (margin - 12, card_top, width - margin + 12, card_top + card_height),
                 radius=20, fill="#f3f8f0", outline="#cbdcc6", width=3
             )
+            # Vertically centre the number badge against the visible text block.
+            body_line_height = max(
+                latin_body.getmetrics()[0] + latin_body.getmetrics()[1],
+                tamil_body.getmetrics()[0] + tamil_body.getmetrics()[1]
+                if tamil_body else 0
+            ) + 13
+            visible_fact_lines = min(len(fact_lines), 3)
+            fact_block_height = max(body_line_height, visible_fact_lines * body_line_height)
+            badge_height = 54
+            badge_top = card_top + 16 + max(0, (fact_block_height - badge_height) / 2)
+            badge_top = min(badge_top, card_top + card_height - badge_height - 8)
             draw.rounded_rectangle(
-                (margin + 8, card_top + 15, margin + 66, card_top + 69),
+                (margin + 8, badge_top, margin + 66, badge_top + badge_height),
                 radius=12, fill="#e2eedb"
             )
+            number_line_height = max(
+                latin_small.getmetrics()[0] + latin_small.getmetrics()[1],
+                tamil_small.getmetrics()[0] + tamil_small.getmetrics()[1]
+                if tamil_small else 0
+            )
+            number_top = badge_top + max(0, (badge_height - number_line_height) / 2)
             draw_wrapped(
-                f"{index:02d}", margin + 20, card_top + 23,
+                f"{index:02d}", margin + 20, number_top,
                 latin_small, tamil_small, "#315b36", 42, 8
             )
             detail_y = card_top + 16
-            for line in fact_lines:
+            for line in fact_lines[:3]:
                 actual_height = draw_mixed(
                     line, margin + 88, detail_y,
                     latin_body, tamil_body, "#34463a"
                 )
-                detail_y += max(body_size + 13, actual_height + 13)
+                detail_y += max(body_line_height, actual_height + 13)
             y = card_top + card_height + 16
 
     if not safety:
@@ -3142,12 +3159,21 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
                 radius=18, fill="#f3f8f0", outline="#cbdcc6", width=3
             )
             number_label = f"{index:02d}"
+            # Vertically centre the number badge against the rendered fact text.
+            body_line_height = line_height("body", 9)
+            visible_fact_lines = min(len(fact_lines), 3)
+            fact_block_height = max(body_line_height, visible_fact_lines * body_line_height)
+            badge_height = 54
+            badge_top = card_top + 16 + max(0, (fact_block_height - badge_height) / 2)
+            badge_top = min(badge_top, card_top + card_height - badge_height - 8)
             draw.rounded_rectangle(
-                (margin + 8, card_top + 15, margin + 66, card_top + 69),
+                (margin + 8, badge_top, margin + 66, badge_top + badge_height),
                 radius=12, fill="#e2eedb"
             )
+            number_line_height = line_height("small", 8)
+            number_top = badge_top + max(0, (badge_height - number_line_height) / 2)
             wrapped(
-                number_label, "small", margin + 20, card_top + 23,
+                number_label, "small", margin + 20, number_top,
                 42, "#315b36", max_lines=1
             )
             wrapped(
@@ -3729,17 +3755,6 @@ def render_botanical_welcome_card():
 
         /* Simple View is a plain heading. Quick Identification is its own
            always-visible bordered parent section (not an expander). */
-        .stApp div.st-key-v5518_quick_identification[data-testid="stVerticalBlockBorderWrapper"],
-        .stApp div.st-key-v5518_quick_identification > div[data-testid="stVerticalBlockBorderWrapper"] {{
-            box-sizing: border-box !important;
-            width: 100% !important;
-            padding: 0.85rem !important;
-            border: 1px solid #B8CFAC !important;
-            border-radius: 14px !important;
-            background: #FFFFFF !important;
-            margin: 0.35rem 0 0.65rem !important;
-        }}
-
         /* PlantNet candidates stack at full card width on phones. This fixes
            the narrow three-column layout that constrained 150px images. */
         .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {{
@@ -3830,6 +3845,69 @@ def render_botanical_welcome_card():
             -webkit-line-clamp: 3 !important;
             line-clamp: 3 !important;
             overflow: hidden !important;
+        }}
+    }}
+
+
+
+    /* V5.5.20: enforce visible mobile gaps between the stacked upload result panels. */
+    @media (max-width: 640px) {{
+        .stApp div.st-key-v5512_three_panel_layout {{
+            width: 100% !important;
+            margin-top: 0.85rem !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0 !important;
+            row-gap: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] {{
+            display: block !important;
+            box-sizing: border-box !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            margin: 0 0 0.9rem 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"]:last-child {{
+            margin-bottom: 0 !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {{
+            display: block !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0.9rem !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {{
+            gap: 0.55rem !important;
+            row-gap: 0.55rem !important;
+        }}
+
+        /* The Simple View content has one parent card; no nested Quick ID box. */
+        .stApp div.st-key-v5519_simple_view_content[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5519_simple_view_content > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding: 0.85rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            margin: 0.35rem 0 0.75rem !important;
         }}
     }}
 
@@ -4387,46 +4465,47 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         )
                     )
 
-                # SIMPLE VIEW
-    
+                # SIMPLE VIEW — standalone heading, one always-visible parent card.
+                st.subheader(
+                    "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
+                )
+
+                with st.container(border=True, key="v5519_simple_view_content"):
                     st.subheader(
-                        "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
+                        "🔎 விரைவான தாவர அடையாளம்"
+                        if language == "தமிழ்"
+                        else "🔎 Quick Identification"
                     )
+                    identification_text = result.get("identification")
 
-                    with st.container(border=True, key="v5518_quick_identification"):
-                        st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
-
-                        identification_text = result.get("identification")
-
-                        if isinstance(identification_text, str) and identification_text.strip():
-                            st.write(
-                                translate_fixed_display_value(
-                                    "Quick Identification",
-                                    identification_text
-                                )
+                    if isinstance(identification_text, str) and identification_text.strip():
+                        st.write(
+                            translate_fixed_display_value(
+                                "Quick Identification",
+                                identification_text
                             )
-                        else:
-                            st.info(
-                                "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
-                                if language == "தமிழ்"
-                                else "Identification information unavailable."
-                            )
-    
-                    # V5.5 public summary
+                        )
+                    else:
+                        st.info(
+                            "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                            if language == "தமிழ்"
+                            else "Identification information unavailable."
+                        )
+
+                    # Public, always-visible plant summary.
                     render_v55_card(
                         "Botanical Characteristics",
                         result.get("characteristics"),
                         "🌼"
                     )
-    
+
                     render_v55_card(
                         "Habitat and Distribution",
                         result.get("habitat"),
                         "🌍"
                     )
-    
+
                     facts = result.get("quick_facts", [])
-    
                     if isinstance(facts, list):
                         facts = [
                             fact for fact in facts
@@ -4434,26 +4513,26 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         ][:3]
                     else:
                         facts = []
-    
+
                     if facts:
                         render_v55_card(
                             "Interesting Facts",
                             facts,
                             "🌱"
                         )
-    
+
                     render_v55_card(
                         "Ecological Importance",
                         result.get("ecological_importance"),
                         "🐝"
                     )
-    
+
                     render_v55_card(
                         "Documented Uses",
                         result.get("documented_uses"),
                         "📖"
                     )
-    
+
                     st.warning(
                         "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
                         "இந்த முடிவை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
@@ -4462,7 +4541,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         "⚠️ Plant identification by AI may be incorrect. "
                         "Never eat or use a plant based only on this result."
                     )
-    
+
             if provider != "PlantNet":
                 st.subheader("📚 மேலும் அறிய" if language == "தமிழ்" else "📚 Explore More")
 
