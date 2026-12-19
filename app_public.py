@@ -909,11 +909,6 @@ st.markdown(
             gap: 0.3rem !important;
             row-gap: 0.3rem !important;
         }
-        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_gemini_panel p,
-        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_plantnet_panel p {
-            font-size: 0.88rem !important;
-            line-height: 1.38 !important;
-        }
     }
 
     /* V5.5.21: explicit mobile-only spacers; desktop panel layout stays unchanged. */
@@ -981,10 +976,6 @@ st.markdown(
     }
 
     /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-        font-size: 0.90rem !important;
-        line-height: 1.3 !important;
-    }
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
     body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
         text-align: center !important;
@@ -1021,50 +1012,10 @@ st.markdown(
         }
     }
 
-    /* V5.5.28: Slightly reduce Tamil-only small text; English typography stays unchanged. */
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp li,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp label,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp small,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp figcaption,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"],
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"],
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] li,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"] span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button {
-        font-size: 1rem !important;
-        line-height: 1.5 !important;
-    }
-
-
-    /* V5.5.31: Precise responsive heading sizes requested for the three top panels. */
+    /* V5.5.33: Slightly enlarge the English Plant Photography heading on desktop. */
     @media (min-width: 901px) {
-        /* English Plant Photography matches the Gemini AI panel heading. */
         body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-            font-size: 1.25rem !important;
-            line-height: 1.3 !important;
-        }
-        /* Give the Tamil photo-panel heading a little more prominence on desktop. */
-        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-            font-size: 1.08rem !important;
-            line-height: 1.3 !important;
-        }
-    }
-    @media (max-width: 640px) {
-        /* Reduce only the Tamil photo heading on phones; other headings stay unchanged. */
-        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
-            font-size: 0.82rem !important;
+            font-size: 1.30rem !important;
             line-height: 1.3 !important;
         }
     }
@@ -1106,29 +1057,6 @@ st.markdown(
         margin-right: auto !important;
     }
 
-
-    /* V5.5.32: Match every small Tamil text element to the 1rem welcome message. */
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp li,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp small,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp label,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp figcaption,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"],
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"],
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stMarkdownContainer"] li,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] p,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stAlert"] span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp [data-testid="stExpander"] summary span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.stButton > button span:not([class*="material"]),
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button,
-    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]) {
-        font-size: 1rem !important;
-        line-height: 1.5 !important;
-    }
 
     /* V5.5.32: Center the uploaded plant image and use the full photo-card width. */
     .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
@@ -1189,6 +1117,53 @@ language = st.radio(
     label_visibility="collapsed"
 )
 st.caption("🌐 Discover in English. தமிழில் ஆராயுங்கள்.")
+
+if language == "தமிழ்":
+    st.markdown(
+        """
+        <div class="v5533-tamil-mode"></div>
+        <style>
+        body:has(.v5533-tamil-mode) .stApp p,
+        body:has(.v5533-tamil-mode) .stApp li,
+        body:has(.v5533-tamil-mode) .stApp small,
+        body:has(.v5533-tamil-mode) .stApp label,
+        body:has(.v5533-tamil-mode) .stApp figcaption,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stCaptionContainer"],
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stCaptionContainer"] *,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stWidgetLabel"],
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stMarkdownContainer"] p,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stMarkdownContainer"] li,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stAlert"] p,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stAlert"] span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stExpander"] summary,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stExpander"] summary span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div.stButton > button,
+        body:has(.v5533-tamil-mode) .stApp div.stButton > button span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div[data-testid="stDownloadButton"] button,
+        body:has(.v5533-tamil-mode) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_gemini_panel p,
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_plantnet_panel p,
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+        }
+
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
+
+        @media (max-width: 640px) {
+            body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
+                font-size: 0.78rem !important;
+                line-height: 1.3 !important;
+            }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 if language == "English":
     st.markdown(
