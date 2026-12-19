@@ -2798,18 +2798,17 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             y += max(line_height, actual_height + gap)
         return y
 
-    # Draw the card border after measuring the final content height.
-    # Premium botanical header band; content below remains measured dynamically.
-    draw.rounded_rectangle(
-        (55, 55, width - 55, 205), radius=28,
-        fill="#245B38", outline="#1B472B", width=2
-    )
+    # Minimal botanical identity: no oversized banner, just a quiet brand line.
     export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
     draw_wrapped(
-        export_brand, margin + 22, 100, latin_small, tamil_small,
-        "#FFFFFF", text_width - 44
+        export_brand, margin, 62, latin_small, tamil_small,
+        "#315B3A", text_width
     )
-    y = 235
+    draw.line(
+        (margin, 105, width - margin, 105),
+        fill="#D6E3D1", width=3
+    )
+    y = 135
 
     if image_bytes:
         from io import BytesIO
@@ -2847,9 +2846,38 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
                     score_top += small_size + 12
             y = card_top + card_height + 18
     else:
-        for fact in (facts or []):
-            y = draw_wrapped("- " + str(fact), margin + 8, y, latin_body, tamil_body, "#34463a", text_width - 16, 13)
-            y += 5
+        # Match the PDF's numbered botanical information cards for Gemini.
+        for index, fact in enumerate(list(facts or [])[:4], start=1):
+            fact_text = str(fact or "").strip()
+            if not fact_text:
+                continue
+            fact_lines = wrap_mixed(
+                fact_text, latin_body, tamil_body, text_width - 106
+            )
+            card_height = (
+                34 + max(1, len(fact_lines)) * (body_size + 13) + 28
+            )
+            card_top = y
+            draw.rounded_rectangle(
+                (margin - 12, card_top, width - margin + 12, card_top + card_height),
+                radius=20, fill="#f3f8f0", outline="#cbdcc6", width=3
+            )
+            draw.rounded_rectangle(
+                (margin + 8, card_top + 15, margin + 66, card_top + 69),
+                radius=12, fill="#e2eedb"
+            )
+            draw_wrapped(
+                f"{index:02d}", margin + 20, card_top + 23,
+                latin_small, tamil_small, "#315b36", 42, 8
+            )
+            detail_y = card_top + 16
+            for line in fact_lines:
+                actual_height = draw_mixed(
+                    line, margin + 88, detail_y,
+                    latin_body, tamil_body, "#34463a"
+                )
+                detail_y += max(body_size + 13, actual_height + 13)
+            y = card_top + card_height + 16
 
     if not safety:
         safety = ("புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்." if is_tamil else "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification.")
@@ -3043,17 +3071,17 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         return y
 
     margin = 90
-    # Matching botanical header band for the PDF report.
-    draw.rounded_rectangle(
-        (55, 55, width - 55, 205), radius=28,
-        fill="#245B38", outline="#1B472B", width=2
-    )
+    # Minimal botanical identity: no oversized banner, just a quiet brand line.
     export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
     wrapped(
-        export_brand, "small", margin + 22, 105,
-        width - 2 * margin - 44, "#FFFFFF", max_lines=1
+        export_brand, "small", margin, 62,
+        width - 2 * margin, "#315B3A", max_lines=1
     )
-    y = 235
+    draw.line(
+        (margin, 105, width - margin, 105),
+        fill="#D6E3D1", width=3
+    )
+    y = 135
 
     if image_bytes:
         photo = Image.open(BytesIO(image_bytes)).convert("RGB")
