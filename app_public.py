@@ -3753,15 +3753,25 @@ def render_botanical_welcome_card():
             padding: 0.55rem !important;
             margin: 0.25rem 0 !important;
         }}
+        /* Center each PlantNet reference image within its own candidate card. */
         .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {{
             display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
             justify-content: center !important;
             width: 100% !important;
+            text-align: center !important;
         }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] > img,
         .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {{
             display: block !important;
             margin-left: auto !important;
             margin-right: auto !important;
+            align-self: center !important;
+            max-width: 100% !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] + div {{
+            text-align: center !important;
         }}
 
         /* One Scientific Publications frame contains all publication records;
@@ -4431,9 +4441,9 @@ if uploaded_file or _saved_image_bytes_before_upload:
                             "Never eat or use a plant based only on this result."
                         )
     
-                    st.subheader("📚 மேலும் அறிய" if language == "தமிழ்" else "📚 Explore More")
                     with st.container(key="v5516_gemini_explore_more", border=True):
-                    # EXPLORE MORE
+                        st.subheader("📚 மேலும் அறிய" if language == "தமிழ்" else "📚 Explore More")
+                        # EXPLORE MORE
 
                         with st.expander("விரிவான தகவல்கள்" if language == "தமிழ்" else "Detailed information"):
 
