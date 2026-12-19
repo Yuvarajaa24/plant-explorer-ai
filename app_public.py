@@ -966,10 +966,10 @@ st.markdown(
         margin: 0.55rem 0 0.2rem 0 !important;
     }
 
-    /* V5.5.32: Desktop English footer lines match the provider-card heading scale. */
+    /* V5.5.35: Desktop English footer headline and following line match the app-title scale. */
     @media (min-width: 901px) {
-        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-heading,
-        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp .v5522-footer-brand {
+        body:has(.v5534-english-mode) .stApp .v5522-footer-heading,
+        body:has(.v5534-english-mode) .stApp .v5522-footer-brand {
             font-size: 1.85rem !important;
             line-height: 1.3 !important;
         }
@@ -1012,9 +1012,9 @@ st.markdown(
         }
     }
 
-    /* V5.5.33: Slightly enlarge the English Plant Photography heading on desktop. */
+    /* V5.5.35: Desktop English Plant Photography heading size. */
     @media (min-width: 901px) {
-        body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel h3 {
+        body:has(.v5534-english-mode) .stApp div.st-key-v5512_photo_panel h3 {
             font-size: 1.40rem !important;
             line-height: 1.3 !important;
         }
@@ -1094,21 +1094,38 @@ st.markdown(
         }
     }
 
-    /* V5.5.34: Center the photo content within the available desktop card space.
-       Mobile card layout is deliberately left unchanged. */
+    /* V5.5.35: Center the image wrapper within Streamlit's nested photo-card layout.
+       Desktop only; preserve the established mobile card dimensions and flow. */
     @media (min-width: 901px) {
-        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"] {
+        .stApp div.st-key-v5512_photo_panel [data-testid="stVerticalBlock"] {
             display: flex !important;
             flex-direction: column !important;
+            flex: 1 1 auto !important;
             height: 100% !important;
             min-height: 0 !important;
         }
         .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
+            display: flex !important;
             flex: 1 1 auto !important;
-            min-height: 0 !important;
-            margin-top: auto !important;
-            margin-bottom: auto !important;
+            flex-direction: column !important;
+            align-items: center !important;
             justify-content: center !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            margin: auto 0 !important;
+        }
+        .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            object-position: center center !important;
+            margin: auto !important;
+        }
+    }
+
+    /* V5.5.35: Keep the requested Tamil photo-panel heading size in global CSS,
+       rather than emitting a standalone media rule from the language-switch block. */
+    @media (max-width: 640px) {
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 0.90rem !important;
+            line-height: 1.3 !important;
         }
     }
 
@@ -1149,6 +1166,9 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+if language == "English":
+    st.markdown('<div class="v5534-english-mode"></div>', unsafe_allow_html=True)
+
 if language == "தமிழ்":
     st.markdown(
         """
@@ -1185,12 +1205,6 @@ if language == "தமிழ்":
             line-height: 1.3 !important;
         }
 
-        @media (max-width: 640px) {
-            body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
-                font-size: 0.90rem !important;
-                line-height: 1.3 !important;
-            }
-        }
         </style>
         """,
         unsafe_allow_html=True
