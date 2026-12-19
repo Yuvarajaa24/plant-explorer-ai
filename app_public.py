@@ -2466,7 +2466,7 @@ def show_publication_results(data):
                     if language == "தமிழ்"
                     else "**Research abstract:**"
                 )
-                with st.container(key="v5516_publication_abstract"):
+                with st.container(key=f"v5516_publication_abstract_{index}"):
                     st.write(abstract)
                 st.caption(
                     "காட்சிக்காக ஆய்வுச் சுருக்கம் மூன்று வரிகளாகக் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
