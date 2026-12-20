@@ -1196,8 +1196,9 @@ st.markdown(
             line-height: 1.25 !important;
             margin-top: 0.1rem !important;
             margin-bottom: 0.1rem !important;
-            white-space: nowrap !important;
-            overflow-x: auto !important;
+            white-space: normal !important;
+            overflow-x: visible !important;
+            overflow-wrap: anywhere !important;
             text-overflow: clip !important;
             scrollbar-width: none !important;
         }
