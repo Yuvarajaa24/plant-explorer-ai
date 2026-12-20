@@ -39,7 +39,7 @@ For Streamlit Community Cloud, configure secrets through the app's Secrets setti
 3. Configure the required provider secrets in your local environment/Streamlit secrets.
 4. Run `streamlit run app_public.py`.
 
-The Paar English-to-Tamil translation model is downloaded lazily from its pinned Hugging Face revision when a Tamil PlantNet result needs translation. If local translation is unavailable, the source text may be shown instead.
+The Paar English-to-Tamil translation model is downloaded lazily from its pinned Hugging Face revision when a Tamil PlantNet result needs translation. It is used for short display text and approximate Tamil renderings of names; machine translation may be inaccurate, especially for proper names. Canonical scientific names and source attribution remain available. If local translation is unavailable, the original source text is shown instead.
 
 ## Limitations
 
