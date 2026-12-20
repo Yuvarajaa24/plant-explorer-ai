@@ -3956,9 +3956,13 @@ if (
 
     _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
     uploaded_file = st.file_uploader(
-        "Upload a plant photograph",
+        "தாவரப் புகைப்படத்தைப் பதிவேற்றவும்" if language == "தமிழ்" else "Upload a plant photograph",
         type=["jpg", "jpeg", "png"],
         key=f"plant_photo_upload_{_upload_widget_version}",
+        help=(
+            "JPG அல்லது PNG; அதிகபட்சம் 15 MB." if language == "தமிழ்"
+            else "JPG or PNG only; maximum file size 15 MB."
+        ),
         label_visibility="collapsed",
         max_upload_size=15
     )
