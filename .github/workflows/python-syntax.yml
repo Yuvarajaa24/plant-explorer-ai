@@ -1,4 +1,4 @@
-name: Python syntax check
+name: Python syntax and dependency check
 
 on:
   push:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  compile:
+  compile-and-import:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -19,5 +19,23 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+      - name: Install application dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
       - name: Compile Streamlit entrypoints
-        run: python -m py_compile app_public.py app_plantnet.py app_gemini.py
+        run: python -m py_compile app_public.py app_plantnet.py app_gemini.py gbif_description_helper_v5_3.py paar_translation_helper_v5_3.py
+      - name: Import runtime dependencies
+        run: |
+          python - <<'PY'
+          import streamlit
+          import pandas
+          from PIL import Image
+          import requests
+          from google import genai
+          import ctranslate2
+          import sentencepiece
+          import huggingface_hub
+          import httpx
+          print("Runtime dependency imports: PASS")
+          PY
