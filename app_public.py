@@ -4653,10 +4653,17 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                     continue
                                                 parsed_image_url = urlparse(image_url)
                                                 image_host = (parsed_image_url.hostname or "").lower()
-                                                if (
-                                                    parsed_image_url.scheme != "https"
-                                                    or not (image_host == "plantnet.org" or image_host.endswith(".plantnet.org"))
-                                                ):
+                                                try:
+                                                    safe_image_endpoint = (
+                                                        parsed_image_url.scheme == "https"
+                                                        and not parsed_image_url.username
+                                                        and not parsed_image_url.password
+                                                        and parsed_image_url.port in (None, 443)
+                                                        and (image_host == "plantnet.org" or image_host.endswith(".plantnet.org"))
+                                                    )
+                                                except ValueError:
+                                                    safe_image_endpoint = False
+                                                if not safe_image_endpoint:
                                                     continue
                                                 author = str(ref_image.get("author") or "").strip()
                                                 license_name = str(ref_image.get("license") or "").strip()
