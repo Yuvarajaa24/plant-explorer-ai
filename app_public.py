@@ -3880,11 +3880,35 @@ with st.expander(
             "- JPG/PNG only; maximum file size 15 MB. The image is validated and may be resized to a maximum side of 2048 px before processing."
         )
 
+def _v55_clear_photo_and_results():
+    """Clear the active photo, provider result and related session state."""
+    for state_key in (
+        "identification_image_bytes", "identification_image_name",
+        "identification_image_type", "identification_result",
+        "identification_original_common_name", "identification_provider",
+        "identification_language", "identification_error",
+        "identification_error_provider", "identification_retry_provider",
+    ):
+        st.session_state.pop(state_key, None)
+    st.session_state["v55_upload_widget_version"] = (
+        int(st.session_state.get("v55_upload_widget_version", 0)) + 1
+    )
+
+
+_upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
 uploaded_file = st.file_uploader(
     "Upload a plant photograph",
     type=["jpg", "jpeg", "png"],
-    key="plant_photo_upload",
+    key=f"plant_photo_upload_{_upload_widget_version}",
     label_visibility="collapsed"
+)
+st.button(
+    "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
+    if language == "தமிழ்"
+    else "🗑️ Clear photo and results",
+    key="v55_clear_photo_results",
+    on_click=_v55_clear_photo_and_results,
+    width="stretch"
 )
 
 
