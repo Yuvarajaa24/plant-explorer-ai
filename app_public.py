@@ -1584,6 +1584,16 @@ st.markdown("""
     line-height:1.25 !important; margin:0 0 .35rem !important;
 }
 .stApp div.st-key-pe_provider_hero p { color:#354A39 !important; margin-bottom:.3rem !important; }
+.stApp div.st-key-pe_upload_card {
+    border:1px solid #C7D9BE !important; border-radius:17px !important;
+    background:rgba(255,255,255,.96) !important; padding:.8rem !important;
+    margin:.65rem 0 .4rem !important;
+    box-shadow:0 3px 12px rgba(36,91,56,.045) !important;
+}
+.stApp div.st-key-pe_upload_card [data-testid="stFileUploader"] {
+    background:#F6FAF2 !important; border:1.5px dashed #79A66A !important;
+    border-radius:14px !important; padding:.75rem !important;
+}
 .stApp [data-testid="stSidebar"] { border-right:1px solid #D4E0CD !important; }
 .stApp [data-testid="stSidebar"] h2, .stApp [data-testid="stSidebar"] h3 { color:#245B38 !important; }
 .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
@@ -4386,18 +4396,23 @@ if (
                 "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
             )
 
-    _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
-    uploaded_file = st.file_uploader(
-        "தாவரப் புகைப்படத்தைப் பதிவேற்றவும்" if language == "தமிழ்" else "Upload a plant photograph",
-        type=["jpg", "jpeg", "png"],
-        key=f"plant_photo_upload_{_upload_widget_version}",
-        help=(
-            "JPG அல்லது PNG; அதிகபட்சம் 15 MB." if language == "தமிழ்"
-            else "JPG or PNG only; maximum file size 15 MB."
-        ),
-        label_visibility="collapsed",
-        max_upload_size=15
-    )
+    with st.container(border=True, key="pe_upload_card"):
+        st.caption(
+            "உங்கள் தாவரப் புகைப்படத்தை இங்கே தேர்ந்தெடுக்கவும்." if language == "தமிழ்"
+            else "Choose or drop your plant photograph here."
+        )
+        _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
+        uploaded_file = st.file_uploader(
+            "தாவரப் புகைப்படத்தைப் பதிவேற்றவும்" if language == "தமிழ்" else "Upload a plant photograph",
+            type=["jpg", "jpeg", "png"],
+            key=f"plant_photo_upload_{_upload_widget_version}",
+            help=(
+                "JPG அல்லது PNG; அதிகபட்சம் 15 MB." if language == "தமிழ்"
+                else "JPG or PNG only; maximum file size 15 MB."
+            ),
+            label_visibility="collapsed",
+            max_upload_size=15
+        )
     st.button(
         "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
         if language == "தமிழ்"
