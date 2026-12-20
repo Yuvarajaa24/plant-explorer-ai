@@ -1269,6 +1269,27 @@ st.markdown(
         .stApp div.st-key-v5511_gemini_results h2,.stApp div.st-key-v5511_plantnet_results h2 {font-size:1.55rem !important;}
         .stApp div.st-key-v5511_gemini_results h3,.stApp div.st-key-v5511_plantnet_results h3 {font-size:1.2rem !important;}
     }
+    /* V5.5.21: center mobile alert content vertically and horizontally. */
+    @media (max-width: 640px) {
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            display:flex !important; align-items:center !important; justify-content:center !important;
+            min-height:3.25rem !important; padding:0.7rem 0.85rem !important; box-sizing:border-box !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentInfo"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentSuccess"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentWarning"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentError"] {
+            display:flex !important; align-items:center !important; justify-content:center !important;
+            width:100% !important; min-width:0 !important; text-align:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentInfo"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentSuccess"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentWarning"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentError"] p {
+            width:100% !important; margin:0 !important; text-align:center !important;
+            line-height:1.45 !important; overflow-wrap:anywhere !important;
+        }
+    }
 </style>
     """,
     unsafe_allow_html=True
@@ -4513,16 +4534,30 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 width=360,
                 alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
             )
-    else:
-        with st.container(key="v55_result_photo_layout"):
-            result_photo_column, _result_spacer_column = st.columns([1, 2], gap="large")
-            with result_photo_column:
-                st.image(
-                    image,
-                    caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
-                    width="stretch",
-                    alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
-                )
+
+    if st.session_state.get("identification_result") is not None or st.session_state.get("identification_error"):
+        st.components.v1.html(
+            """
+            <script>
+            (() => {
+                const scrollToTop = () => {
+                    try {
+                        window.parent.scrollTo({top: 0, left: 0, behavior: "instant"});
+                        const main = window.parent.document.querySelector(
+                            '[data-testid="stAppViewContainer"] .main'
+                        );
+                        if (main) main.scrollTo({top: 0, left: 0, behavior: "instant"});
+                    } catch (e) {}
+                };
+                scrollToTop();
+                setTimeout(scrollToTop, 120);
+                setTimeout(scrollToTop, 450);
+            })();
+            </script>
+            """,
+            height=0,
+            width=0
+        )
 
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
