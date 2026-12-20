@@ -4828,77 +4828,96 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                             # Only the top unknown PlantNet candidate is queried.
                                             # Known plants continue using the curated bilingual profiles.
                                             if not profile and index == 1:
-                        
-                                                try:
-                                                    with st.spinner(
-                                                        "தாவர விளக்கத்தைப் பெறுகிறது..."
-                                                        if language == "தமிழ்"
-                                                        else "Retrieving botanical description..."
-                                                    ):
-                                                        verification = verify_plant_name(
-                                                            candidate.get("profile_match_name")
-                                                            or scientific
-                                                        )
-                        
-                                                        description_data = None
-                        
-                                                        if (
-                                                            verification.get("verified")
-                                                            and verification.get("taxon_key")
+                                                _gbif_load_key = (
+                                                    "v55_gbif_details_loaded_"
+                                                    + re.sub(r"[^A-Za-z0-9_]+", "_", scientific)[:60]
+                                                )
+                                                if st.button(
+                                                    "GBIF தாவர விளக்கத்தைப் பெறுக" if language == "தமிழ்"
+                                                    else "Load GBIF botanical description",
+                                                    key=_gbif_load_key + "_button"
+                                                ):
+                                                    st.session_state[_gbif_load_key] = True
+
+                                                if st.session_state.get(_gbif_load_key):
+                                                    try:
+                                                        with st.spinner(
+                                                            "தாவர விளக்கத்தைப் பெறுகிறது..."
+                                                            if language == "தமிழ்"
+                                                            else "Retrieving botanical description..."
                                                         ):
-                                                            description_data = _v55_cached_gbif_description(
-                                                                verification["taxon_key"]
+                                                            verification = verify_plant_name(
+                                                                candidate.get("profile_match_name")
+                                                                or scientific
                                                             )
-                        
-                                                    if (
-                                                        isinstance(description_data, dict)
-                                                        and description_data.get("status")
-                                                        == "description_found"
-                                                    ):
-                                                        description_en = description_data.get(
-                                                            "description_en", ""
-                                                        )
-                        
-                                                        if description_en:
-                        
-                                                            if language == "தமிழ்":
-                                                                with st.spinner("தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."):
-                                                                    description_tamil = _v55_paar_tamil_display(description_en)
+                            
+                                                            description_data = None
+                            
+                                                            if (
+                                                                verification.get("verified")
+                                                                and verification.get("taxon_key")
+                                                            ):
+                                                                description_data = _v55_cached_gbif_description(
+                                                                    verification["taxon_key"]
+                                                                )
+                            
+                                                        if (
+                                                            isinstance(description_data, dict)
+                                                            and description_data.get("status")
+                                                            == "description_found"
+                                                        ):
+                                                            description_en = description_data.get(
+                                                                "description_en", ""
+                                                            )
+                            
+                                                            if description_en:
+                            
+                                                                if language == "தமிழ்":
+                                                                    with st.spinner("தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."):
+                                                                        description_tamil = _v55_paar_tamil_display(description_en)
 
-                                                                if description_tamil != description_en:
-                                                                    st.markdown("**தாவர விளக்கம்:** " + description_tamil)
-                                                                    st.caption("Paar மூலம் மொழிபெயர்க்கப்பட்டது. இது தானியங்கி மொழிபெயர்ப்பு.")
+                                                                    if description_tamil != description_en:
+                                                                        st.markdown("**தாவர விளக்கம்:** " + description_tamil)
+                                                                        st.caption("Paar மூலம் மொழிபெயர்க்கப்பட்டது. இது தானியங்கி மொழிபெயர்ப்பு.")
+                                                                    else:
+                                                                        st.markdown("**ஆங்கில மூல விளக்கம்:** " + description_en)
+                                                                        st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; ஆங்கில விளக்கம் காட்டப்படுகிறது.")
                                                                 else:
-                                                                    st.markdown("**ஆங்கில மூல விளக்கம்:** " + description_en)
-                                                                    st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; ஆங்கில விளக்கம் காட்டப்படுகிறது.")
-                                                            else:
-                                                                st.markdown("**Botanical description:** " + description_en)
+                                                                    st.markdown("**Botanical description:** " + description_en)
 
-                                                            source_name = description_data.get(
-                                                                "source", ""
-                                                            )
-                                                            if source_name:
-                                                                st.caption(
-                                                                    "Description source: " + source_name
-                                                                    if language != "தமிழ்"
-                                                                    else "விளக்கத்தின் மூலம்: " + source_name
+                                                                source_name = description_data.get(
+                                                                    "source", ""
                                                                 )
-                        
-                                                            gbif_url = description_data.get(
-                                                                "gbif_url", ""
-                                                            )
-                                                            if gbif_url:
-                                                                st.caption(
-                                                                    "GBIF வகைப்பாட்டுப் பதிவு: " + gbif_url
-                                                                    if language == "தமிழ்" else "GBIF record: " + gbif_url
+                                                                if source_name:
+                                                                    st.caption(
+                                                                        "Description source: " + source_name
+                                                                        if language != "தமிழ்"
+                                                                        else "விளக்கத்தின் மூலம்: " + source_name
+                                                                    )
+                            
+                                                                gbif_url = description_data.get(
+                                                                    "gbif_url", ""
                                                                 )
-                        
-                                                    else:
+                                                                if gbif_url:
+                                                                    st.caption(
+                                                                        "GBIF வகைப்பாட்டுப் பதிவு: " + gbif_url
+                                                                        if language == "தமிழ்" else "GBIF record: " + gbif_url
+                                                                    )
+                            
+                                                        else:
+                                                            pass
+                            
+                                                    except Exception:
                                                         pass
-                        
-                                                except Exception:
-                                                    pass
-                        
+                            
+
+                                                else:
+                                                    st.caption(
+                                                        "மேலும் தாவர விளக்கத்தைப் பெற GBIF தேடலைத் தொடங்குங்கள்."
+                                                        if language == "தமிழ்"
+                                                        else "Select the button above to load the additional GBIF description."
+                                                    )
+
                                         # Internal PlantNet score is retained for candidate data,
                                         # but is intentionally not displayed as public confidence.
                     
