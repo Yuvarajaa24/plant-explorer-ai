@@ -4375,10 +4375,16 @@ if uploaded_file or _saved_image_bytes_before_upload:
             current_image_bytes = raw_image_bytes
             active_image_type = st.session_state.get("identification_image_type", "image/jpeg")
         image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
-    except ValueError as upload_error:
+    except Exception as upload_error:
+        safe_upload_message = (
+            str(upload_error) if isinstance(upload_error, ValueError)
+            else "The image could not be processed. Please choose another JPG or PNG photo."
+        )
+        if language == "தமிழ்" and not isinstance(upload_error, ValueError):
+            safe_upload_message = "படத்தைச் செயலாக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்."
         st.error(
             ("புகைப்படத்தைப் பயன்படுத்த முடியவில்லை: " if language == "தமிழ்" else "Photo upload error: ")
-            + str(upload_error)
+            + safe_upload_message
         )
         st.stop()
     if (
