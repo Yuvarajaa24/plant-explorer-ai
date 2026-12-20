@@ -51,3 +51,14 @@ Tamil display translation uses [Paar English-to-Tamil by Udgam Labs](https://hug
 - Scientific names, taxonomic records, and publication search results should be independently checked.
 - Automated translation may be imperfect; canonical scientific names and source attribution are retained for traceability.
 - This project is educational and is not a substitute for expert botanical, medical, or toxicological advice.
+
+## Separate provider app entrypoints (preview)
+
+The repository keeps `app_public.py` as the combined PlantNet + Gemini reference application. Two additional Streamlit entrypoints reuse the same reviewed application code while exposing only one provider each:
+
+- PlantNet app: configure Streamlit Community Cloud to run `app_plantnet.py`.
+- Gemini Research app: configure Streamlit Community Cloud to run `app_gemini.py`.
+
+Both entrypoints share the same helper modules, upload validation, session handling, language support, and export implementation. They set a provider mode before executing the shared source; the default `app_public.py` mode remains combined. Keep provider API keys in each Streamlit app's Secrets settings, never in GitHub.
+
+**Release note:** the Gemini Research entrypoint is a development/preview target only. Do not make it publicly available until the intended audience and use have been clarified against Google's current Gemini API Additional Terms. A separate entrypoint does not itself establish compliance.
