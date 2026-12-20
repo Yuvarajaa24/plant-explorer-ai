@@ -4577,7 +4577,20 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                     alternate_urls = ref_image.get("urls", [])
                                                     if isinstance(alternate_urls, list) and alternate_urls:
                                                         image_url = alternate_urls[0]
-                                                if not isinstance(image_url, str) or not image_url.startswith("https://"):
+                                                if not isinstance(image_url, str):
+                                                    continue
+                                                parsed_image_url = urlparse(image_url)
+                                                image_host = (parsed_image_url.hostname or "").lower()
+                                                if (
+                                                    parsed_image_url.scheme != "https"
+                                                    or not (image_host == "plantnet.org" or image_host.endswith(".plantnet.org"))
+                                                ):
+                                                    continue
+                                                author = str(ref_image.get("author") or "").strip()
+                                                license_name = str(ref_image.get("license") or "").strip()
+                                                # Do not display third-party reference imagery unless both
+                                                # contributor and licence metadata are available.
+                                                if not author or not license_name:
                                                     continue
                                                 try:
                                                     st.image(
@@ -4590,12 +4603,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                         )
                                                     )
                                                     citation = ref_image.get("citation", "")
-                                                    author = str(ref_image.get("author") or "").strip()
-                                                    license_name = str(ref_image.get("license") or "License not specified").strip()
                                                     if isinstance(citation, str) and citation.strip():
                                                         credit_line = citation.strip()
                                                     else:
-                                                        credit_line = f"Photo: {author or 'Contributor not named'} / Pl@ntNet · {license_name}"
+                                                        credit_line = f"Photo: {author} / Pl@ntNet · {license_name}"
                                                     st.caption(credit_line)
                                                 except Exception:
                                                     # A missing/unavailable reference image must not
