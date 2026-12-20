@@ -11,7 +11,7 @@ from google.genai.errors import APIError
 from urllib.parse import urlparse
 import streamlit as st
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 # Public upload safeguards: bound memory use and normalize provider input.
@@ -37,7 +37,7 @@ def _v55_validate_and_prepare_upload(raw_bytes):
 
         with Image.open(BytesIO(raw_bytes)) as source:
             source.load()
-            prepared = source.convert("RGB")
+            prepared = ImageOps.exif_transpose(source).convert("RGB")
             prepared.thumbnail((_V55_MAX_IMAGE_SIDE, _V55_MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
             output = BytesIO()
             prepared.save(output, format="JPEG", quality=88, optimize=True)
