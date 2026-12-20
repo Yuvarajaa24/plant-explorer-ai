@@ -1735,22 +1735,14 @@ if language == "English":
     )
 
 if language == "தமிழ்":
-    if _APP_PROVIDER_MODE == "plantnet":
-        st.caption("புகைப்படத்தின் அடிப்படையில் தாவரப் பெயர்களை வரிசைப்படி கண்டறியுங்கள்.")
-    elif _APP_PROVIDER_MODE == "gemini":
-        st.caption("தாவரத்தின் அறிவியல் மற்றும் கல்வித் தகவல்களை Gemini AI மூலம் ஆராயுங்கள்.")
-    else:
+    if _APP_PROVIDER_MODE == "combined":
         st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
     st.caption(
         "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
     )
 else:
     with st.container(key="v5513_english_intro"):
-        if _APP_PROVIDER_MODE == "plantnet":
-            st.caption("Identify possible plant names from a photo, with ranked suggestions.")
-        elif _APP_PROVIDER_MODE == "gemini":
-            st.caption("Explore detailed scientific and educational plant information with Gemini AI.")
-        else:
+        if _APP_PROVIDER_MODE == "combined":
             st.caption("Discover plants around you. Upload a photograph to explore the plant.")
         st.caption(
             "📱 On mobile, choose Camera from the photo picker if your device offers that option."
