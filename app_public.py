@@ -4446,7 +4446,12 @@ if uploaded_file or _saved_image_bytes_before_upload:
             with photo_column:
                 with st.container(key="v5512_photo_panel"):
                     st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
-                    st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
+                    st.image(
+                        image,
+                        caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+                        width="stretch",
+                        alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
+                    )
                 st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
             with gemini_column:
                 with st.container(key="v5512_gemini_panel"):
@@ -4492,7 +4497,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 st.image(
                     image,
                     caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
-                    width="stretch"
+                    width="stretch",
+                    alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
                 )
 
     saved_image_bytes = st.session_state.get("identification_image_bytes")
@@ -4800,6 +4806,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                         st.image(
                                                             image_url,
                                                             width=150,
+                                                            alt="Pl@ntNet வழங்கிய ஒப்பீட்டுத் தாவரப் படம்" if language == "தமிழ்" else "Plant reference image supplied by PlantNet",
                                                             caption=(
                                                                 "Pl@ntNet reference photo — compare visible plant features"
                                                                 if language != "தமிழ்"
