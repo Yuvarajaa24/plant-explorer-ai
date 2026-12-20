@@ -4373,7 +4373,7 @@ if (
     ):
         if language == "தமிழ்":
             st.markdown(
-                "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்: Gemini AI என்றால் Google-க்கும், Pl@ntNet என்றால் Pl@ntNet-க்கும்.\n"
+                "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு " + _privacy_destination_ta + " அனுப்பப்படும்.\n"
                 "- GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
                 "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க “புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்” என்பதை அழுத்தவும்.\n"
                 "- " + _privacy_service_ta + "\n"
@@ -4381,7 +4381,7 @@ if (
             )
         else:
             st.markdown(
-                "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to the selected provider: Google for Gemini AI or Pl@ntNet for PlantNet.\n"
+                "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to " + _privacy_destination_en + ".\n"
                 "- GBIF, PubMed and Crossref searches receive plant names/search text only; your photo is not sent to these services.\n"
                 "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
                 "- " + _privacy_service_en + "\n"
