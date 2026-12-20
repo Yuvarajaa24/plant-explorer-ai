@@ -1365,6 +1365,7 @@ def _v53_load_paar_runtime():
 
     model_snapshot = snapshot_download(
         repo_id="udgamlabs/Paar-en-ta",
+        revision="c04e161",  # Verified Hugging Face model revision; avoid floating main.
         allow_patterns=["config.json", "ct2-int8/*"]
     )
 
