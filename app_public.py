@@ -4355,20 +4355,20 @@ if (
         _privacy_destination_ta, _privacy_destination_en = "Pl@ntNet-க்கு", "Pl@ntNet"
         _privacy_search_ta = "GBIF தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
         _privacy_search_en = "GBIF receives plant names/search text only; your photo is not sent to GBIF."
-        _privacy_service_ta = "Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
-        _privacy_service_en = "Pl@ntNet may process data under its own privacy terms."
+        _privacy_service_ta = "Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம். [API விதிகள்](https://my.plantnet.org/terms_of_use)."
+        _privacy_service_en = "Pl@ntNet may process data under its own privacy terms. [API terms](https://my.plantnet.org/terms_of_use)."
     elif _APP_PROVIDER_MODE == "gemini":
         _privacy_destination_ta, _privacy_destination_en = "Google Gemini-க்கு", "Google Gemini"
         _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
         _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
-        _privacy_service_ta = "Google தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
-        _privacy_service_en = "Google may process data under its own privacy terms."
+        _privacy_service_ta = "Google தங்களது விதிகளின்படி தரவைச் செயலாக்கலாம். [Gemini API விதிகள்](https://ai.google.dev/gemini-api/terms) · [தனியுரிமைக் கொள்கை](https://policies.google.com/privacy)."
+        _privacy_service_en = "Google processes data under its applicable terms. [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [Privacy Policy](https://policies.google.com/privacy)."
     else:
         _privacy_destination_ta, _privacy_destination_en = "நீங்கள் தேர்ந்தெடுத்த சேவைக்கு", "your selected provider"
         _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
         _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
-        _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
-        _privacy_service_en = "Google and Pl@ntNet may process data under their own privacy terms."
+        _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது விதிகளின்படி தரவைச் செயலாக்கலாம். [Gemini API விதிகள்](https://ai.google.dev/gemini-api/terms) · [Pl@ntNet API விதிகள்](https://my.plantnet.org/terms_of_use)."
+        _privacy_service_en = "Google and Pl@ntNet process data under their applicable terms. [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [Pl@ntNet API terms](https://my.plantnet.org/terms_of_use)."
 
     st.caption(
         "புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு " + _privacy_destination_ta + " அனுப்பப்படும்."
@@ -4385,6 +4385,7 @@ if (
                 "- " + _privacy_search_ta + "\n"
                 "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க “புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்” என்பதை அழுத்தவும்.\n"
                 "- " + _privacy_service_ta + "\n"
+                "- தனியுரிமை தொடர்பான கேள்விகளுக்கு: plantexplorerai.team@gmail.com.\n"
                 "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம். JPG/PNG மட்டும்; அதிகபட்சம் 15 MB; செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
             )
         else:
@@ -4393,6 +4394,7 @@ if (
                 "- " + _privacy_search_en + "\n"
                 "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
                 "- " + _privacy_service_en + "\n"
+                "- Privacy questions: plantexplorerai.team@gmail.com.\n"
                 "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
             )
 
