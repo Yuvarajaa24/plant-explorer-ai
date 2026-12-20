@@ -1314,6 +1314,58 @@ st.markdown(
         max-width:100% !important;
         height:auto !important;
     }
+    /* V5.5.36: two-panel upload layout — photo beside both provider actions. */
+    div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+        align-items:stretch !important; gap:1.1rem !important;
+    }
+    div.st-key-v5512_photo_panel,
+    div.st-key-v5524_provider_panel {
+        box-sizing:border-box !important; width:100% !important;
+        min-height:360px !important; height:auto !important;
+        display:flex !important; flex-direction:column !important;
+        padding:1rem !important; border:1px solid #B8CFAC !important;
+        border-radius:18px !important; background:rgba(255,255,255,0.92) !important;
+    }
+    div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        max-height:300px !important; width:auto !important; max-width:100% !important;
+        object-fit:contain !important; object-position:center center !important;
+        margin-left:auto !important; margin-right:auto !important;
+    }
+    div.st-key-v5524_provider_panel [data-testid="stButton"] {
+        margin-top:0.35rem !important; padding-top:0.1rem !important;
+    }
+    @media (max-width:640px) {
+        div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+            gap:0.85rem !important; row-gap:0.85rem !important;
+        }
+        div.st-key-v5512_photo_panel,
+        div.st-key-v5524_provider_panel {
+            min-height:0 !important; height:auto !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            max-height:340px !important; width:100% !important; object-fit:contain !important;
+        }
+    }
+
+    /* V5.5.36: let mobile warning/disclaimer boxes grow with their text. */
+    @media (max-width:640px) {
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"],
+        .stApp div[data-testid="stAlertContainer"] {
+            height:auto !important; min-height:0 !important; max-height:none !important;
+            overflow:visible !important; box-sizing:border-box !important;
+            padding:0.85rem 1rem !important; align-items:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] {
+            min-height:0 !important; height:auto !important; max-height:none !important;
+            overflow:visible !important; align-items:center !important;
+            justify-content:center !important; text-align:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] p {
+            margin:0 !important; padding:0.15rem 0 !important;
+            line-height:1.5 !important; white-space:normal !important;
+            overflow-wrap:anywhere !important; text-align:center !important;
+        }
+    }
 </style>
     """,
     unsafe_allow_html=True
@@ -4507,8 +4559,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
         and not st.session_state.get("identification_error")
         and not st.session_state.get("identification_retry_provider")
     ):
-        with st.container(key="v5512_three_panel_layout"):
-            photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
+        with st.container(key="v5524_upload_layout"):
+            photo_column, provider_column = st.columns([1, 1.18], gap="large")
             with photo_column:
                 with st.container(key="v5512_photo_panel"):
                     st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
@@ -4518,27 +4570,23 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         width="stretch",
                         alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
                     )
-            with gemini_column:
-                with st.container(key="v5512_gemini_panel"):
+            with provider_column:
+                with st.container(key="v5524_provider_panel"):
                     st.subheader("🌿 Gemini AI")
-                    st.write(
+                    st.caption(
                         "விரிவான தாவர ஆய்வு மற்றும் அறிவியல் தகவல்கள்."
-                        if language == "தமிழ்"
-                        else "Detailed plant analysis and scientific facts."
+                        if language == "தமிழ்" else "Detailed plant analysis and scientific facts."
                     )
                     identify_button = st.button(
-                        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify with Gemini AI",
                         type="primary", width="stretch", key="v5511_gemini_identify"
                     )
-            with plantnet_column:
-                with st.container(key="v5512_plantnet_panel"):
+                    st.divider()
                     st.subheader("📷 Pl@ntNet")
-                    st.write(
-                        "புகைப்படத்தின் மூலம் தாவரப் பொருத்தப் பரிந்துரைகள்."
-                        if language == "தமிழ்"
-                        else "Photo-based plant matches and suggestions."
+                    st.caption(
+                        "புகைப்பட அடிப்படையிலான தாவரப் பொருத்தங்கள்."
+                        if language == "தமிழ்" else "Photo-based plant matches and suggestions."
                     )
-                    st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Match score is not a confirmed identification.")
                     plantnet_button = st.button(
                         "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
                         type="secondary", width="stretch", key="v5511_plantnet_identify"
@@ -4557,30 +4605,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 width=360,
                 alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
             )
-
-    if st.session_state.get("identification_result") is not None or st.session_state.get("identification_error"):
-        st.components.v1.html(
-            """
-            <script>
-            (() => {
-                const scrollToTop = () => {
-                    try {
-                        window.parent.scrollTo({top: 0, left: 0, behavior: "instant"});
-                        const main = window.parent.document.querySelector(
-                            '[data-testid="stAppViewContainer"] .main'
-                        );
-                        if (main) main.scrollTo({top: 0, left: 0, behavior: "instant"});
-                    } catch (e) {}
-                };
-                scrollToTop();
-                setTimeout(scrollToTop, 120);
-                setTimeout(scrollToTop, 450);
-            })();
-            </script>
-            """,
-            height=0,
-            width=0
-        )
 
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
@@ -5689,4 +5713,39 @@ else:
     render_botanical_welcome_card()
 
 
+# V5.5.36: scroll completed provider result/error views to their top after render.
+if (
+    st.session_state.get("identification_result") is not None
+    or st.session_state.get("identification_error")
+):
+    st.components.v1.html(
+        """
+        <script>
+        (() => {
+            const resetScroll = () => {
+                try {
+                    const doc = window.parent.document;
+                    const candidates = [
+                        doc.querySelector('[data-testid="stAppViewContainer"] .main'),
+                        doc.querySelector('[data-testid="stMain"]'),
+                        doc.scrollingElement, doc.documentElement, doc.body
+                    ].filter(Boolean);
+                    candidates.forEach((el) => {
+                        try { el.scrollTo({top:0,left:0,behavior:"instant"}); }
+                        catch (_) { el.scrollTop = 0; }
+                    });
+                    try { window.parent.scrollTo(0,0); } catch (_) {}
+                } catch (_) {}
+            };
+            requestAnimationFrame(() => {
+                resetScroll();
+                setTimeout(resetScroll,180);
+                setTimeout(resetScroll,650);
+            });
+        })();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
 
