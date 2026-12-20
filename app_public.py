@@ -4755,10 +4755,11 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                         )
                     
                                         if profile:
-                                            if language == "தமிழ்":
-                                                st.caption(
-                                                    "கல்வி நோக்கத்திற்கான தொகுக்கப்பட்ட தாவரக் குறிப்பு; நிபுணர் மதிப்பாய்வு இன்னும் நிறைவுபெறவில்லை."
-                                                )
+                                            st.caption(
+                                                "கல்வி நோக்கத்திற்கான தொகுக்கப்பட்ட தாவரக் குறிப்பு; நிபுணர் மதிப்பாய்வு இன்னும் நிறைவுபெறவில்லை."
+                                                if language == "தமிழ்"
+                                                else "Curated educational plant profile; expert review is not yet complete."
+                                            )
                                             lang_key = "ta" if language == "தமிழ்" else "en"
                                             profile_fields = [
                                                 ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
