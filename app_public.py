@@ -12,6 +12,40 @@ from urllib.parse import urlparse
 import streamlit as st
 
 from PIL import Image
+
+
+# Public upload safeguards: bound memory use and normalize provider input.
+_V55_MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+_V55_MAX_IMAGE_PIXELS = 40_000_000
+_V55_MAX_IMAGE_SIDE = 2048
+
+
+def _v55_validate_and_prepare_upload(raw_bytes):
+    if not isinstance(raw_bytes, (bytes, bytearray)) or not raw_bytes:
+        raise ValueError("The uploaded file is empty or invalid.")
+    if len(raw_bytes) > _V55_MAX_UPLOAD_BYTES:
+        raise ValueError("The photo is too large. Please upload an image under 15 MB.")
+
+    try:
+        with Image.open(BytesIO(raw_bytes)) as probe:
+            if probe.format not in ("JPEG", "PNG"):
+                raise ValueError("Please upload a valid JPG or PNG image.")
+            width, height = probe.size
+            if width < 1 or height < 1 or width * height > _V55_MAX_IMAGE_PIXELS:
+                raise ValueError("The image dimensions are too large. Please choose a smaller photo.")
+            probe.verify()
+
+        with Image.open(BytesIO(raw_bytes)) as source:
+            source.load()
+            prepared = source.convert("RGB")
+            prepared.thumbnail((_V55_MAX_IMAGE_SIDE, _V55_MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
+            output = BytesIO()
+            prepared.save(output, format="JPEG", quality=88, optimize=True)
+            return output.getvalue()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("The image file is damaged or cannot be opened. Please choose another JPG or PNG photo.") from exc
 from google import genai
 from google.genai import types
 
@@ -4209,10 +4243,19 @@ identify_button = False
 
 _saved_image_bytes_before_upload = st.session_state.get("identification_image_bytes", b"")
 if uploaded_file or _saved_image_bytes_before_upload:
-    current_image_bytes = uploaded_file.getvalue() if uploaded_file else _saved_image_bytes_before_upload
+    raw_image_bytes = uploaded_file.getvalue() if uploaded_file else _saved_image_bytes_before_upload
     active_image_name = uploaded_file.name if uploaded_file else st.session_state.get("identification_image_name", "plant_photo.jpg")
-    active_image_type = uploaded_file.type if uploaded_file else st.session_state.get("identification_image_type", "image/jpeg")
-    image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
+    try:
+        current_image_bytes = _v55_validate_and_prepare_upload(raw_image_bytes)
+        active_image_name = os.path.splitext(os.path.basename(active_image_name or "plant_photo"))[0] + ".jpg"
+        active_image_type = "image/jpeg"
+        image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
+    except ValueError as upload_error:
+        st.error(
+            ("புகைப்படத்தைப் பயன்படுத்த முடியவில்லை: " if language == "தமிழ்" else "Photo upload error: ")
+            + str(upload_error)
+        )
+        st.stop()
     with st.container(key="v5512_three_panel_layout"):
         photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
         with photo_column:
