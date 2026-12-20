@@ -4419,7 +4419,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         if language == "தமிழ்"
                         else "Photo-based plant matches and suggestions."
                     )
-                    st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Photo-match scores are suggestions, not proof of identity.")
+                    st.caption("பொருத்த மதிப்பெண் என்பது ஒப்பீட்டுக் குறியீடு; நிகழ்தகவு அல்லது உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Match scores are similarity indicators, not probabilities or confirmed identities.")
                     plantnet_button = st.button(
                         "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
                         type="secondary", width="stretch", key="v5511_plantnet_identify"
@@ -4552,11 +4552,11 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         st.markdown(
                             (
                                 "**⭐ முதன்மைப் பரிந்துரை — மற்ற பரிந்துரைகளுடன் ஒப்பிடுங்கள்**  \n"
-                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது உறுதியான அடையாளம் அல்ல."
+                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது நிகழ்தகவோ உறுதியான அடையாளமோ அல்ல."
                                 if language == "தமிழ்"
                                 else
                                 "**⭐ Top-ranked suggestion — compare it with the other suggestions**  \n"
-                                "The first suggestion has the highest match score; it is not a confirmed identification."
+                                "The first suggestion has the highest match score; the score is not a probability or confirmed identification."
                             )
                         )
                     with st.container(border=False):
