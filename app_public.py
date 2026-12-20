@@ -1356,9 +1356,19 @@ st.divider()
 
 @st.cache_resource
 def get_client():
+    """Create Gemini client from environment or Streamlit-managed secrets."""
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        try:
+            api_key = st.secrets.get("GEMINI_API_KEY")
+        except Exception:
+            api_key = None
+
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("Gemini API key is not configured.")
 
     return genai.Client(
-        api_key=os.environ["GEMINI_API_KEY"],
+        api_key=api_key.strip(),
         http_options=types.HttpOptions(
             retry_options=types.HttpRetryOptions(
                 attempts=2,
