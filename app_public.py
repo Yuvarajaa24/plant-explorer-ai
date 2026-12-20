@@ -1544,6 +1544,78 @@ st.markdown(
 if "language" not in st.session_state:
     st.session_state.language = "English"
 
+
+# Provider-specific visual system. Keep this shared by the combined reference
+# app and the two dedicated deployments without changing provider logic.
+st.markdown("""
+<style>
+:root { --pe-forest:#245B38; --pe-soft:#EAF3E3; --pe-ink:#1F3025; --pe-border:#C9D9C0; }
+.stApp { color:var(--pe-ink) !important; }
+.stApp [data-testid="stFileUploader"] {
+    border:1.5px dashed #79A66A !important; border-radius:16px !important;
+    background:#F6FAF2 !important; padding:.85rem !important;
+}
+.stApp [data-testid="stFileUploader"] section { border:0 !important; background:transparent !important; }
+.stApp div.stButton > button, .stApp div[data-testid="stDownloadButton"] button {
+    min-height:2.9rem !important; border-radius:12px !important; font-weight:650 !important;
+}
+.stApp div.stButton > button:focus-visible, .stApp div[data-testid="stDownloadButton"] button:focus-visible {
+    outline:3px solid #A66B18 !important; outline-offset:3px !important;
+}
+.stApp div.stButton > button[kind="primary"] {
+    background:#28643B !important; border:1px solid #28643B !important; color:#FFFFFF !important;
+}
+.stApp div.stButton > button[kind="primary"]:hover { background:#1F512F !important; border-color:#1F512F !important; }
+.stApp div[data-testid="stExpander"] {
+    border:1px solid var(--pe-border) !important; border-radius:13px !important;
+    background:rgba(255,255,255,.94) !important; overflow:hidden !important;
+}
+.stApp div[data-testid="stExpander"] summary { color:#294C32 !important; font-weight:650 !important; }
+.stApp div[data-testid="stExpander"] summary:hover,
+.stApp div[data-testid="stExpander"] summary:focus-visible { color:#754B18 !important; }
+.stApp div.st-key-pe_provider_hero {
+    border:1px solid #BFD4B4 !important; border-radius:20px !important;
+    background:linear-gradient(125deg,#EDF6E8 0%,#FFFCF5 72%) !important;
+    padding:1.15rem 1.25rem !important; margin:.55rem 0 1rem !important;
+    box-shadow:0 5px 18px rgba(36,91,56,.07) !important;
+}
+.stApp div.st-key-pe_provider_hero h2 {
+    color:#214E31 !important; font-size:clamp(1.35rem,2.4vw,1.85rem) !important;
+    line-height:1.25 !important; margin:0 0 .35rem !important;
+}
+.stApp div.st-key-pe_provider_hero p { color:#354A39 !important; margin-bottom:.3rem !important; }
+.stApp [data-testid="stSidebar"] { border-right:1px solid #D4E0CD !important; }
+.stApp [data-testid="stSidebar"] h2, .stApp [data-testid="stSidebar"] h3 { color:#245B38 !important; }
+.stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
+    border:1px solid #C7D9BE !important; border-radius:16px !important;
+    box-shadow:0 3px 12px rgba(36,91,56,.055) !important;
+}
+.stApp div.st-key-v5519_simple_view_content { border-color:#C7D9BE !important; border-radius:16px !important; }
+@media (min-width:900px) {
+    .stApp div.st-key-v5524_upload_layout [data-testid="stImage"] img {
+        max-width:min(100%,300px) !important; max-height:300px !important; object-fit:contain !important;
+    }
+}
+@media (max-width:640px) {
+    .stApp div.st-key-pe_provider_hero { padding:.9rem !important; border-radius:15px !important; }
+    .stApp div.st-key-pe_provider_hero h2 { font-size:1.28rem !important; }
+}
+</style>
+""", unsafe_allow_html=True)
+
+if _APP_PROVIDER_MODE in {"plantnet", "gemini"}:
+    with st.container(border=True, key="pe_provider_hero"):
+        if _APP_PROVIDER_MODE == "plantnet":
+            st.markdown("## 📷 Pl@ntNet Plant Identification" if st.session_state.language == "English" else "## 📷 Pl@ntNet தாவர அடையாளம்")
+            st.write("Photo-based identification with up to three ranked plant suggestions." if st.session_state.language == "English" else "புகைப்படத்தின் அடிப்படையில் அதிகபட்சம் மூன்று வரிசைப்படுத்தப்பட்ட தாவரப் பரிந்துரைகள்.")
+            st.caption("Ranked suggestions · Scientific names · Reference photos with attribution" if st.session_state.language == "English" else "வரிசைப்படுத்தப்பட்ட பரிந்துரைகள் · அறிவியல் பெயர்கள் · உரிய ஆதாரத்துடன் குறிப்பு படங்கள்")
+        else:
+            st.markdown("## 🌿 Gemini Research Edition" if st.session_state.language == "English" else "## 🌿 Gemini அறிவியல் ஆராய்ச்சி பதிப்பு")
+            st.write("Explore botanical characteristics, habitat, taxonomy and scientific literature from a plant photo." if st.session_state.language == "English" else "தாவரப் புகைப்படத்தின் மூலம் தாவரவியல் பண்புகள், வாழிடம், வகைப்பாடு மற்றும் அறிவியல் ஆய்வுகளை ஆராயுங்கள்.")
+            st.caption("AI-assisted research · Botanical context · Taxonomy checks · Research references" if st.session_state.language == "English" else "AI உதவியுடன் ஆராய்ச்சி · தாவரவியல் தகவல்கள் · வகைப்பாடு சரிபார்ப்பு · ஆய்வுக் குறிப்புகள்")
+
+
+
 st.markdown(
     '<div class="v5522-app-title">'
     + (
@@ -4267,10 +4339,13 @@ if (
     and not st.session_state.get("identification_error")
     and not st.session_state.get("identification_retry_provider")
 ):
-    st.write(
-        "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
-        if language == "தமிழ்"
-        else "📷 Choose a Plant Photo"
+    st.subheader(
+        "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்" if language == "தமிழ்"
+        else "📷 Choose a plant photo"
+    )
+    st.caption(
+        "JPG அல்லது PNG · அதிகபட்சம் 15 MB" if language == "தமிழ்"
+        else "JPG or PNG · Up to 15 MB"
     )
 
     st.caption(
