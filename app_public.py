@@ -5388,27 +5388,27 @@ if uploaded_file or _saved_image_bytes_before_upload:
         failed_provider = st.session_state.get("identification_error_provider", "Gemini")
         if failed_provider == "PlantNet":
             st.warning(
-                "Pl@ntNet மூலம் இப்போது தாவரத்தை அடையாளம் காண முடியவில்லை. விரிவான தகவல்களுக்கு Gemini AI-யை முயற்சிக்கலாம்."
+                "Pl@ntNet மூலம் இப்போது தாவரத்தை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கலாம்."
                 if language == "தமிழ்"
-                else "PlantNet identification is temporarily unavailable. You can try Gemini AI for a detailed plant analysis."
+                else "PlantNet identification is temporarily unavailable. You can retry this provider."
             )
             st.button(
-                "🌿 Gemini AI-யில் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Try Gemini AI",
-                key="v5512_retry_gemini",
-                on_click=_v5515_queue_identification_retry,
-                args=("Gemini",)
-            )
-        else:
-            st.warning(
-                "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. புகைப்பட அடையாளத்திற்காக Pl@ntNet-ஐ முயற்சிக்கலாம்."
-                if language == "தமிழ்"
-                else "Gemini AI analysis is temporarily unavailable. You can try PlantNet for photo-based identification."
-            )
-            st.button(
-                "📷 Pl@ntNet-இல் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Try PlantNet",
+                "📷 Pl@ntNet-ஐ மீண்டும் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Retry PlantNet",
                 key="v5512_retry_plantnet",
                 on_click=_v5515_queue_identification_retry,
                 args=("PlantNet",)
+            )
+        else:
+            st.warning(
+                "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. மீண்டும் முயற்சிக்கலாம்."
+                if language == "தமிழ்"
+                else "Gemini AI analysis is temporarily unavailable. You can retry this provider."
+            )
+            st.button(
+                "🌿 Gemini AI-யை மீண்டும் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Retry Gemini AI",
+                key="v5512_retry_gemini",
+                on_click=_v5515_queue_identification_retry,
+                args=("Gemini",)
             )
 
 else:
