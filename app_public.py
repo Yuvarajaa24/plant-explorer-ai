@@ -3908,6 +3908,7 @@ uploaded_file = None
 if (
     st.session_state.get("identification_result") is None
     and not st.session_state.get("identification_error")
+    and not st.session_state.get("identification_retry_provider")
 ):
     st.write(
         "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
@@ -4373,6 +4374,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
     if (
         st.session_state.get("identification_result") is None
         and not st.session_state.get("identification_error")
+        and not st.session_state.get("identification_retry_provider")
     ):
         with st.container(key="v5512_three_panel_layout"):
             photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
@@ -4415,6 +4417,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
     if (
         st.session_state.get("identification_result") is None
         and not st.session_state.get("identification_error")
+        and not st.session_state.get("identification_retry_provider")
     ):
         render_botanical_welcome_card()
     else:
