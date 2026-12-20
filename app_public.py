@@ -1603,17 +1603,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-if _APP_PROVIDER_MODE in {"plantnet", "gemini"}:
-    with st.container(border=True, key="pe_provider_hero"):
-        if _APP_PROVIDER_MODE == "plantnet":
-            st.markdown("## 📷 Pl@ntNet Plant Identification" if st.session_state.language == "English" else "## 📷 Pl@ntNet தாவர அடையாளம்")
-            st.write("Photo-based identification with up to three ranked plant suggestions." if st.session_state.language == "English" else "புகைப்படத்தின் அடிப்படையில் அதிகபட்சம் மூன்று வரிசைப்படுத்தப்பட்ட தாவரப் பரிந்துரைகள்.")
-            st.caption("Ranked suggestions · Scientific names · Reference photos with attribution" if st.session_state.language == "English" else "வரிசைப்படுத்தப்பட்ட பரிந்துரைகள் · அறிவியல் பெயர்கள் · உரிய ஆதாரத்துடன் குறிப்பு படங்கள்")
-        else:
-            st.markdown("## 🌿 Gemini Research Edition" if st.session_state.language == "English" else "## 🌿 Gemini அறிவியல் ஆராய்ச்சி பதிப்பு")
-            st.write("Explore botanical characteristics, habitat, taxonomy and scientific literature from a plant photo." if st.session_state.language == "English" else "தாவரப் புகைப்படத்தின் மூலம் தாவரவியல் பண்புகள், வாழிடம், வகைப்பாடு மற்றும் அறிவியல் ஆய்வுகளை ஆராயுங்கள்.")
-            st.caption("AI-assisted research · Botanical context · Taxonomy checks · Research references" if st.session_state.language == "English" else "AI உதவியுடன் ஆராய்ச்சி · தாவரவியல் தகவல்கள் · வகைப்பாடு சரிபார்ப்பு · ஆய்வுக் குறிப்புகள்")
-
 
 
 st.markdown(
@@ -1641,6 +1630,18 @@ language = st.radio(
     key="language",
     label_visibility="collapsed"
 )
+
+if _APP_PROVIDER_MODE in {"plantnet", "gemini"}:
+    with st.container(border=True, key="pe_provider_hero"):
+        if _APP_PROVIDER_MODE == "plantnet":
+            st.markdown("## 📷 Pl@ntNet Plant Identification" if st.session_state.language == "English" else "## 📷 Pl@ntNet தாவர அடையாளம்")
+            st.write("Photo-based identification with up to three ranked plant suggestions." if st.session_state.language == "English" else "புகைப்படத்தின் அடிப்படையில் அதிகபட்சம் மூன்று வரிசைப்படுத்தப்பட்ட தாவரப் பரிந்துரைகள்.")
+            st.caption("Ranked suggestions · Scientific names · Reference photos with attribution" if st.session_state.language == "English" else "வரிசைப்படுத்தப்பட்ட பரிந்துரைகள் · அறிவியல் பெயர்கள் · உரிய ஆதாரத்துடன் குறிப்பு படங்கள்")
+        else:
+            st.markdown("## 🌿 Gemini Research Edition" if st.session_state.language == "English" else "## 🌿 Gemini அறிவியல் ஆராய்ச்சி பதிப்பு")
+            st.write("Explore botanical characteristics, habitat, taxonomy and scientific literature from a plant photo." if st.session_state.language == "English" else "தாவரப் புகைப்படத்தின் மூலம் தாவரவியல் பண்புகள், வாழிடம், வகைப்பாடு மற்றும் அறிவியல் ஆய்வுகளை ஆராயுங்கள்.")
+            st.caption("AI-assisted research · Botanical context · Taxonomy checks · Research references" if st.session_state.language == "English" else "AI உதவியுடன் ஆராய்ச்சி · தாவரவியல் தகவல்கள் · வகைப்பாடு சரிபார்ப்பு · ஆய்வுக் குறிப்புகள்")
+
 
 if _APP_PROVIDER_MODE == "gemini":
     with st.sidebar:
