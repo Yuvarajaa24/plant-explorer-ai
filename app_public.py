@@ -3890,6 +3890,22 @@ def render_v55_group(title, entries, icon="🌿", container_key="v5511_gemini_in
 
 # IMAGE UPLOAD AND PROVIDER-SPECIFIC RESULT VIEW
 
+def _v55_clear_photo_and_results():
+    """Clear the active photo, provider result and related session state."""
+    for state_key in (
+        "identification_image_bytes", "identification_image_name",
+        "identification_image_type", "identification_result",
+        "identification_original_common_name", "identification_provider",
+        "identification_language", "identification_error",
+        "identification_error_provider", "identification_retry_provider",
+        "_v55_png_diagnostic", "_v55_paar_tamil_display_cache",
+    ):
+        st.session_state.pop(state_key, None)
+    st.session_state["v55_upload_widget_version"] = (
+        int(st.session_state.get("v55_upload_widget_version", 0)) + 1
+    )
+
+
 def _v55_back_to_upload():
     """Return to provider choice while keeping the selected photo."""
     for state_key in (
@@ -3937,22 +3953,6 @@ if (
                 "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
             )
 
-    def _v55_clear_photo_and_results():
-        """Clear the active photo, provider result and related session state."""
-        for state_key in (
-            "identification_image_bytes", "identification_image_name",
-            "identification_image_type", "identification_result",
-            "identification_original_common_name", "identification_provider",
-            "identification_language", "identification_error",
-            "identification_error_provider", "identification_retry_provider",
-            "_v55_png_diagnostic",
-        ):
-            st.session_state.pop(state_key, None)
-        st.session_state["v55_upload_widget_version"] = (
-            int(st.session_state.get("v55_upload_widget_version", 0)) + 1
-        )
-
-
     _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
     uploaded_file = st.file_uploader(
         "Upload a plant photograph",
@@ -3977,6 +3977,13 @@ else:
         "← பதிவேற்றத்திற்குத் திரும்பு" if language == "தமிழ்" else "← Back to Upload",
         key="v55_back_to_upload",
         on_click=_v55_back_to_upload,
+        width="stretch"
+    )
+    st.button(
+        "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
+        if language == "தமிழ்" else "🗑️ Clear photo and results",
+        key="v55_clear_photo_results_result",
+        on_click=_v55_clear_photo_and_results,
         width="stretch"
     )
 
