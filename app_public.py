@@ -6,8 +6,6 @@ import json
 import logging
 import re
 import requests
-import httpx
-from google.genai.errors import APIError
 from urllib.parse import urlparse
 import streamlit as st
 
@@ -1600,22 +1598,6 @@ def render_gemini_identification_status(result, output_language):
     else:
         st.warning(f"**{title}**\n\n{message}")
 
-
-# GEMINI-TO-PLANTNET FALLBACK ELIGIBILITY
-
-
-def is_gemini_fallback_eligible(error):
-
-    if isinstance(error, APIError):
-        code = getattr(error, "code", None)
-        return code == 429 or (
-            isinstance(code, int) and 500 <= code < 600
-        )
-
-    if isinstance(error, httpx.TransportError):
-        return True
-
-    return False
 
 
 # GEMINI IDENTIFICATION
