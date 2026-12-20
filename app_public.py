@@ -16,7 +16,7 @@ from PIL import Image, ImageOps
 
 # Public upload safeguards: bound memory use and normalize provider input.
 _V55_MAX_UPLOAD_BYTES = 15 * 1024 * 1024
-_V55_MAX_IMAGE_PIXELS = 40_000_000
+_V55_MAX_IMAGE_PIXELS = 24_000_000
 _V55_MAX_IMAGE_SIDE = 2048
 
 
@@ -37,8 +37,9 @@ def _v55_validate_and_prepare_upload(raw_bytes):
 
         with Image.open(BytesIO(raw_bytes)) as source:
             source.load()
-            prepared = ImageOps.exif_transpose(source).convert("RGB")
+            prepared = ImageOps.exif_transpose(source)
             prepared.thumbnail((_V55_MAX_IMAGE_SIDE, _V55_MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
+            prepared = prepared.convert("RGB")
             output = BytesIO()
             prepared.save(output, format="JPEG", quality=88, optimize=True)
             return output.getvalue()
