@@ -1414,7 +1414,7 @@ def _v55_paar_tamil_display(text_value):
             max_characters=600, max_sentences=8
         )
         translated_text = translated.get("text", "").strip()
-        has_tamil_script = bool(re.search(r"[\\u0B80-\\u0BFF]", translated_text))
+        has_tamil_script = bool(re.search(r"[\u0B80-\u0BFF]", translated_text))
         has_unknown_tokens = "⁇" in translated_text or "<unk>" in translated_text.lower()
         if (
             translated.get("status") == "translated"
