@@ -3954,6 +3954,11 @@ if (
         else "📷 Choose a Plant Photo"
     )
 
+    st.caption(
+        "புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, Identify அழுத்திய பிறகு நீங்கள் தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்."
+        if language == "தமிழ்"
+        else "Your photo uploads to this app's hosting service and is sent to your selected provider when you press Identify."
+    )
     with st.expander(
         "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
         else "🔒 Photo privacy and data handling"
