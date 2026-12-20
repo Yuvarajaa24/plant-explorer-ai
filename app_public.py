@@ -4343,14 +4343,20 @@ if (
 
     if _APP_PROVIDER_MODE == "plantnet":
         _privacy_destination_ta, _privacy_destination_en = "Pl@ntNet-க்கு", "Pl@ntNet"
+        _privacy_search_ta = "GBIF தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
+        _privacy_search_en = "GBIF receives plant names/search text only; your photo is not sent to GBIF."
         _privacy_service_ta = "Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Pl@ntNet may process data under its own privacy terms."
     elif _APP_PROVIDER_MODE == "gemini":
         _privacy_destination_ta, _privacy_destination_en = "Google Gemini-க்கு", "Google Gemini"
+                "- " + _privacy_search_ta + "\n"
+        _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
         _privacy_service_ta = "Google தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Google may process data under its own privacy terms."
     else:
         _privacy_destination_ta, _privacy_destination_en = "நீங்கள் தேர்ந்தெடுத்த சேவைக்கு", "your selected provider"
+        _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
+        _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
         _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Google and Pl@ntNet may process data under their own privacy terms."
 
@@ -4374,7 +4380,7 @@ if (
         else:
             st.markdown(
                 "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to " + _privacy_destination_en + ".\n"
-                "- GBIF, PubMed and Crossref searches receive plant names/search text only; your photo is not sent to these services.\n"
+                "- " + _privacy_search_en + "\n"
                 "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
                 "- " + _privacy_service_en + "\n"
                 "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
