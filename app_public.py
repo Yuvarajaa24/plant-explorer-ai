@@ -1948,6 +1948,14 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
 # GBIF VERIFICATION WITH SYNONYM RESOLUTION
 
 @st.cache_data(ttl=86400, show_spinner=False)
+def _v55_cached_gbif_description(taxon_key):
+    """Cache GBIF descriptions by taxon key to avoid repeated rerun lookups."""
+    if not taxon_key:
+        return None
+    return fetch_gbif_description(taxon_key)
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
 def verify_plant_name(name):
 
     url = "https://api.gbif.org/v1/species/match"
@@ -4790,7 +4798,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                         verification.get("verified")
                                                         and verification.get("taxon_key")
                                                     ):
-                                                        description_data = fetch_gbif_description(
+                                                        description_data = _v55_cached_gbif_description(
                                                             verification["taxon_key"]
                                                         )
                     
