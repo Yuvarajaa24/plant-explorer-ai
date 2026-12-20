@@ -4401,11 +4401,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
                         type="secondary", width="stretch", key="v5511_plantnet_identify"
                     )
-                    st.caption(
-                        "புகைப்படப் பொருத்தம் ஆங்கில மூலத் தரவைப் பயன்படுத்துகிறது; தமிழ் இடைமுகமும் கிடைக்கிறது."
-                        if language == "தமிழ்"
-                        else "Photo matching uses English source data; the Tamil interface is also available."
-                    )
     if (
         st.session_state.get("identification_result") is None
         and not st.session_state.get("identification_error")
