@@ -3894,7 +3894,10 @@ def _v55_back_to_upload():
 
 
 uploaded_file = None
-if st.session_state.get("identification_result") is None:
+if (
+    st.session_state.get("identification_result") is None
+    and not st.session_state.get("identification_error")
+):
     st.write(
         "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
         if language == "தமிழ்"
@@ -4356,7 +4359,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
             + str(upload_error)
         )
         st.stop()
-    if st.session_state.get("identification_result") is None:
+    if (
+        st.session_state.get("identification_result") is None
+        and not st.session_state.get("identification_error")
+    ):
         with st.container(key="v5512_three_panel_layout"):
             photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
             with photo_column:
@@ -4400,7 +4406,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         if language == "தமிழ்"
                         else "Photo matching uses English source data; the Tamil interface is also available."
                     )
-    if st.session_state.get("identification_result") is None:
+    if (
+        st.session_state.get("identification_result") is None
+        and not st.session_state.get("identification_error")
+    ):
         render_botanical_welcome_card()
     else:
         st.image(
@@ -4418,6 +4427,11 @@ if uploaded_file or _saved_image_bytes_before_upload:
         st.session_state.pop("identification_provider", None)
         st.session_state.pop("identification_error", None)
         st.session_state.pop("identification_error_provider", None)
+
+    # Keep the validated photo available for a provider-specific retry/error view.
+    st.session_state["identification_image_bytes"] = current_image_bytes
+    st.session_state["identification_image_name"] = active_image_name
+    st.session_state["identification_image_type"] = active_image_type or "image/jpeg"
 
     _retry_provider = st.session_state.pop("identification_retry_provider", None)
     identify_button = identify_button or _retry_provider == "Gemini"
@@ -5470,6 +5484,12 @@ if uploaded_file or _saved_image_bytes_before_upload:
     # Friendly provider-specific recovery; technical status details stay private.
     if st.session_state.get("identification_error"):
         failed_provider = st.session_state.get("identification_error_provider", "Gemini")
+        st.subheader(
+            "📷 Pl@ntNet முடிவு கிடைக்கவில்லை" if language == "தமிழ்" and failed_provider == "PlantNet"
+            else "🌿 Gemini AI முடிவு கிடைக்கவில்லை" if language == "தமிழ்"
+            else "📷 PlantNet result unavailable" if failed_provider == "PlantNet"
+            else "🌿 Gemini AI result unavailable"
+        )
         if failed_provider == "PlantNet":
             st.warning(
                 "Pl@ntNet மூலம் இப்போது தாவரத்தை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கலாம்."
