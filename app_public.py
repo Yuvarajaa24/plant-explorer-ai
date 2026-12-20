@@ -3861,6 +3861,25 @@ st.write(
     else "📷 Choose a Plant Photo"
 )
 
+with st.expander(
+    "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
+    else "🔒 Photo privacy and data handling"
+):
+    if language == "தமிழ்":
+        st.markdown(
+            "- நீங்கள் தேர்ந்தெடுக்கும் புகைப்படம், அடையாளம் காண நீங்கள் அழுத்தும் சேவைக்கு மட்டும் அனுப்பப்படும்: Gemini AI பயன்படுத்தினால் Google-க்கும், Pl@ntNet பயன்படுத்தினால் Pl@ntNet-க்கும்.\n"
+            "- GBIF, PubMed மற்றும் Crossref தேடல்களுக்கு தாவரப் பெயர்/அறிவியல் பெயர் போன்ற தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
+            "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம்.\n"
+            "- JPG/PNG மட்டும்; அதிகபட்ச கோப்பு அளவு 15 MB. செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
+        )
+    else:
+        st.markdown(
+            "- Your photo is sent only to the provider you choose: Google when you select Gemini AI, or Pl@ntNet when you select PlantNet.\n"
+            "- GBIF, PubMed and Crossref searches receive plant/search terms only; your photo is not sent to these services.\n"
+            "- Do not upload faces, personal information or confidential images.\n"
+            "- JPG/PNG only; maximum file size 15 MB. The image is validated and may be resized to a maximum side of 2048 px before processing."
+        )
+
 uploaded_file = st.file_uploader(
     "Upload a plant photograph",
     type=["jpg", "jpeg", "png"],
