@@ -1931,6 +1931,7 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output
 
 # GBIF VERIFICATION WITH SYNONYM RESOLUTION
 
+@st.cache_data(ttl=86400, show_spinner=False)
 def verify_plant_name(name):
 
     url = "https://api.gbif.org/v1/species/match"
@@ -2316,6 +2317,7 @@ def is_quality_publication(publication, abstract_match):
     return True
 
 
+@st.cache_data(ttl=21600, show_spinner=False)
 def search_scientific_publications(scientific_name, max_results=3):
 
     import xml.etree.ElementTree as ET
