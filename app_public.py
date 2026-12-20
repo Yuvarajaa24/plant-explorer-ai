@@ -1182,29 +1182,63 @@ st.markdown(
             height: 0.65rem !important;
             min-height: 0.65rem !important;
         }
-        /* Compact mobile alerts without hiding or truncating safety information. */
-        .stApp [data-testid="stAlert"] {
-            padding: 0.35rem 0.55rem !important;
-            margin: 0.35rem 0 !important;
-            border-radius: 10px !important;
+        /* V5.5.38: Mobile alert text stays fully inside the visible bordered box.
+           Apply padding/alignment to Streamlit's actual inner alert container,
+           not the outer wrapper. Keep natural Tamil word wrapping and auto height. */
+        .stApp div[data-testid="stAlert"] {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            margin: 0.45rem 0 !important;
+            overflow: visible !important;
         }
-        .stApp [data-testid="stAlert"] p,
-        .stApp [data-testid="stAlert"] li,
-        .stApp [data-testid="stAlert"] span:not([class*="material"]) {
-            display: block !important;
-            font-size: 0.78rem !important;
-            line-height: 1.25 !important;
-            margin-top: 0.1rem !important;
-            margin-bottom: 0.1rem !important;
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.75rem 0.9rem !important;
+            margin: 0 !important;
+            overflow: visible !important;
+        }
+        .stApp div[data-testid="stAlertContainer"] [data-testid^="stAlertContent"] {
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            text-align: center !important;
+        }
+        .stApp div[data-testid="stAlertContainer"] p,
+        .stApp div[data-testid="stAlertContainer"] li {
+            box-sizing: border-box !important;
+            max-width: 100% !important;
+            font-size: 0.9rem !important;
+            line-height: 1.45 !important;
+            margin: 0.1rem 0 !important;
+            padding: 0 !important;
             white-space: normal !important;
-            overflow-x: visible !important;
-            overflow-wrap: anywhere !important;
+            overflow: visible !important;
+            overflow-wrap: break-word !important;
+            word-break: normal !important;
+            text-align: center !important;
             text-overflow: clip !important;
-            scrollbar-width: none !important;
         }
-        .stApp [data-testid="stAlert"] p::-webkit-scrollbar,
-        .stApp [data-testid="stAlert"] li::-webkit-scrollbar {
-            display: none !important;
+        .stApp div[data-testid="stAlertContainer"] ul,
+        .stApp div[data-testid="stAlertContainer"] ol {
+            box-sizing: border-box !important;
+            max-width: 100% !important;
+            margin: 0.2rem 0 !important;
+            padding-left: 1.25rem !important;
         }
     }
 
