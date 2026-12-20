@@ -3922,17 +3922,19 @@ if (
     ):
         if language == "தமிழ்":
             st.markdown(
-                "- நீங்கள் தேர்ந்தெடுக்கும் புகைப்படம், அடையாளம் காண நீங்கள் அழுத்தும் சேவைக்கு மட்டும் அனுப்பப்படும்: Gemini AI பயன்படுத்தினால் Google-க்கும், Pl@ntNet பயன்படுத்தினால் Pl@ntNet-க்கும்.\n"
-                "- GBIF, PubMed மற்றும் Crossref தேடல்களுக்கு தாவரப் பெயர்/அறிவியல் பெயர் போன்ற தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
-                "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம்.\n"
-                "- JPG/PNG மட்டும்; அதிகபட்ச கோப்பு அளவு 15 MB. செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
+                "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் Identify அழுத்திய பிறகு தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்: Gemini AI என்றால் Google-க்கும், Pl@ntNet என்றால் Pl@ntNet-க்கும்.\n"
+                "- GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
+                "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க Clear photo and results-ஐ அழுத்தவும்.\n"
+                "- Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்.\n"
+                "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம். JPG/PNG மட்டும்; அதிகபட்சம் 15 MB; செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
             )
         else:
             st.markdown(
-                "- Your photo is sent only to the provider you choose: Google when you select Gemini AI, or Pl@ntNet when you select PlantNet.\n"
-                "- GBIF, PubMed and Crossref searches receive plant/search terms only; your photo is not sent to these services.\n"
-                "- Do not upload faces, personal information or confidential images.\n"
-                "- JPG/PNG only; maximum file size 15 MB. The image is validated and may be resized to a maximum side of 2048 px before processing."
+                "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to the selected provider: Google for Gemini AI or Pl@ntNet for PlantNet.\n"
+                "- GBIF, PubMed and Crossref searches receive plant names/search text only; your photo is not sent to these services.\n"
+                "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
+                "- Google and Pl@ntNet may process data under their own privacy terms.\n"
+                "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
             )
 
     def _v55_clear_photo_and_results():
