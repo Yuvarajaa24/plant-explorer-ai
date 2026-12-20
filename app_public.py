@@ -1374,6 +1374,27 @@ def _v53_load_paar_runtime():
     )
 
 
+@st.cache_data(ttl=2592000, show_spinner=False)
+def _v55_paar_tamil_display(text_value):
+    """Translate short English display text locally; preserve source on failure."""
+    if not isinstance(text_value, str) or not text_value.strip():
+        return text_value if isinstance(text_value, str) else ""
+    original = text_value.strip()
+    if len(original) > 600:
+        return original
+    try:
+        tokenizer, translator = _v53_load_paar_runtime()
+        translated = translate_short_text(
+            original, tokenizer, translator,
+            max_characters=600, max_sentences=8
+        )
+        if translated.get("status") == "translated" and translated.get("text", "").strip():
+            return translated["text"].strip()
+    except Exception:
+        pass
+    return original
+
+
 # GEMINI RESPONSE VALIDATION
 
 EXPECTED_FIELDS = [
@@ -4434,11 +4455,9 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 key=("v5511_plantnet_results" if provider == "PlantNet" else "v5511_gemini_results")
             ):
                 if provider == "PlantNet":
-                    # Explain the current API language limitation only to Tamil-UI users.
-                    # Keep this separate from the admin-only language diagnostic.
                     if language == "தமிழ்":
-                        st.info(
-                            "🌐 **Pl@ntNet மொழி குறிப்பு:** தற்போது Pl@ntNet API தமிழில் தாவர அடையாளப் பரிந்துரைகளை வழங்குவதற்கான மொழி ஆதரவைப் பட்டியலிடவில்லை. எனவே அதன் பொதுப் பெயர்கள் மற்றும் பரிந்துரைகள் ஆங்கிலத்தில் காட்டப்படலாம். தமிழில் விரிவான தாவர விளக்கம் மற்றும் தகவல்களைப் பெற **Gemini AI அடையாளத்தை முயற்சிக்கவும்**. நம்பகமான தமிழ்ப் பெயர் கிடைத்தால் அது தனியாகக் காட்டப்படும்."
+                        st.caption(
+                            "Pl@ntNet வழங்கும் மூலப் பெயர்கள் மற்றும் தாவர அறிவியல் பெயர்களுக்கு, கிடைக்கும் இடங்களில் Paar மூலம் தமிழ் மொழிபெயர்ப்பு/ஒலிபெயர்ப்பு காட்டப்படுகிறது. துல்லியத்திற்காக அசல் அறிவியல் பெயரும் பாதுகாக்கப்படுகிறது."
                         )
 
                     _V53_PROFILE_DATA = _v53_load_profiles()
@@ -4510,9 +4529,13 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                             )
                                         )
                                         st.markdown(
-                                            ("**அறிவியல் பெயர்:** *" if language == "தமிழ்" else "**Scientific name:** *")
+                                            ("**அறிவியல் பெயர் (அசல்):** *" if language == "தமிழ்" else "**Scientific name:** *")
                                             + scientific + "*"
                                         )
+                                        if language == "தமிழ்":
+                                            _scientific_tamil = _v55_paar_tamil_display(scientific)
+                                            if _scientific_tamil and _scientific_tamil != scientific:
+                                                st.caption("தமிழ் ஒலிபெயர்ப்பு (தோராயம்): " + _scientific_tamil)
 
                                         common_names = candidate.get("common_names", [])
                     
@@ -4538,8 +4561,12 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                 if common_names:
                                                     st.caption("PlantNet பெயர்: " + ", ".join(common_names[:3]))
                                             elif common_names:
-                                                st.write("பொதுப் பெயர் (ஆங்கிலம்): " + ", ".join(common_names[:3]))
-                                                st.caption("இந்தத் தாவரத்திற்கான உறுதிப்படுத்தப்பட்ட தமிழ்ப் பெயர் தற்போது கிடைக்கவில்லை.")
+                                                translated_common = [
+                                                    _v55_paar_tamil_display(name) for name in common_names[:3]
+                                                ]
+                                                st.write("பொதுப் பெயர் (தமிழ் மொழிபெயர்ப்பு): " + ", ".join(translated_common))
+                                                st.caption("இவை Paar தானியங்கி மொழிபெயர்ப்புகள்; உறுதிப்படுத்தப்பட்ட உள்ளூர் பெயர்கள் அல்ல.")
+                                                st.caption("PlantNet அசல் பெயர்: " + ", ".join(common_names[:3]))
                                             else:
                                                 st.write("தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை.")
                                         elif common_names:
@@ -4560,10 +4587,16 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 
                                         family = candidate.get("family")
                                         if isinstance(family, str) and family.strip():
-                                            st.caption(
-                                                ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
-                                                + family.strip()
+                                            family_display = (
+                                                _v55_paar_tamil_display(family.strip())
+                                                if language == "தமிழ்" else family.strip()
                                             )
+                                            st.caption(
+                                                ("தாவரக் குடும்பம்: " if language == "தமிழ்" else "Family: ")
+                                                + family_display
+                                            )
+                                            if language == "தமிழ்" and family_display != family.strip():
+                                                st.caption("அசல் குடும்பப் பெயர்: " + family.strip())
 
                                         # Show the closest PlantNet reference photo with attribution.
                                         reference_images = candidate.get("reference_images", [])
