@@ -3903,7 +3903,8 @@ uploaded_file = st.file_uploader(
     "Upload a plant photograph",
     type=["jpg", "jpeg", "png"],
     key=f"plant_photo_upload_{_upload_widget_version}",
-    label_visibility="collapsed"
+    label_visibility="collapsed",
+    max_upload_size=15
 )
 st.button(
     "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
