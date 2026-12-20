@@ -5215,22 +5215,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                     # Gemini analysis visible even if publication metadata is malformed.
                     st.divider()
 
-                    st.caption(
-                    (
-                        "Plant Explorer AI ஒரு கல்வி நோக்கத்திற்கான கருவியாகும். "
-                        "AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
-                        "GBIF வகைப்பாட்டுப் பதிவுகளைச் சரிபார்க்கிறது; புகைப்படத்தை அல்ல. "
-                        "AI அடையாளத்தை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-                        if language == "தமிழ்"
-                        else
-                        "Plant Explorer AI is an educational tool. "
-                        "AI identification may be incorrect. "
-                        "GBIF verifies taxonomic records, not the photograph. "
-                        "Never consume or use a plant based only on AI identification."
-                    )
-                    )
-
-
 
                 with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications", key="v5518_publications_expander"):
                     # SCIENTIFIC PUBLICATION SEARCH
