@@ -5094,7 +5094,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                             if tamil_name and not tamil_name.startswith("தமிழ்ப் பெயர் பதிவில்"):
                                                 st.write("பொதுப் பெயர்: " + tamil_name)
                                                 if common_names:
-                                                    st.caption("Pl@ntNet வழங்கிய அசல் பொதுப் பெயர்கள்: " + ", ".join(common_names[:3]))
+                                                    st.caption("Pl@ntNet அசல் பெயர்: " + ", ".join(common_names[:3]))
                                             elif common_names:
                                                 translated_common = [
                                                     _v55_paar_tamil_display(name) for name in common_names[:3]
@@ -5104,22 +5104,17 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                     translated for translated, original in translated_pairs
                                                     if translated != original
                                                 ]
-                                                untranslated_common_names = [
-                                                    original for translated, original in translated_pairs
-                                                    if translated == original
-                                                ]
                                                 if successful_common_translations:
                                                     st.write(
-                                                        "பொதுப் பெயர் (Paar தமிழ் மொழிபெயர்ப்பு): "
+                                                        "பொதுப் பெயர் (தானியங்கி மொழிபெயர்ப்பு): "
                                                         + ", ".join(successful_common_translations)
                                                     )
-                                                    st.caption("இவை தானியங்கி மொழிபெயர்ப்புகள்; உறுதிப்படுத்தப்பட்ட உள்ளூர் பெயர்கள் அல்ல.")
-                                                    if untranslated_common_names:
-                                                        st.caption("தமிழில் மொழிபெயர்க்கப்படாத அசல் பெயர்கள்: " + ", ".join(untranslated_common_names))
+                                                    st.caption(
+                                                        "தானியங்கி மொழிபெயர்ப்பு; உள்ளூர் பெயர் உறுதிப்படுத்தப்படவில்லை. அசல்: "
+                                                        + ", ".join(common_names[:3])
+                                                    )
                                                 else:
-                                                    st.write("ஆங்கிலப் பொதுப் பெயர்: " + ", ".join(common_names[:3]))
-                                                    st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; அசல் பெயர் காட்டப்படுகிறது.")
-                                                st.caption("PlantNet அசல் பெயர்: " + ", ".join(common_names[:3]))
+                                                    st.write("அசல் பொதுப் பெயர்: " + ", ".join(common_names[:3]))
                                             else:
                                                 st.write("தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை.")
                                         elif common_names:
@@ -5151,13 +5146,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                     ("தாவரக் குடும்பம்: " if language == "தமிழ்" else "Family: ")
                                                     + family_display
                                                 )
-                                                if language == "தமிழ்":
-                                                    st.caption(
-                                                        ("அசல் குடும்பப் பெயர்: " if family_display != family.strip() else "குடும்பத்தின் அசல் பெயர்: ")
-                                                        + family.strip()
-                                                    )
-                                                    if family_display == family.strip():
-                                                        st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; அசல் பெயர் பாதுகாக்கப்பட்டுள்ளது.")
+                                                if language == "தமிழ்" and family_display != family.strip():
+                                                    st.caption("அசல் குடும்பப் பெயர்: " + family.strip())
 
                                             # Show the closest PlantNet reference photo with attribution.
                                             reference_images = candidate.get("reference_images", [])
