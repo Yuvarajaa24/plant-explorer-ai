@@ -4355,7 +4355,7 @@ if (
         _privacy_service_en = "Google may process data under its own privacy terms."
     else:
         _privacy_destination_ta, _privacy_destination_en = "நீங்கள் தேர்ந்தெடுத்த சேவைக்கு", "your selected provider"
-                "- " + _privacy_search_ta + "\\n"
+        _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
         _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
         _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Google and Pl@ntNet may process data under their own privacy terms."
@@ -4372,7 +4372,7 @@ if (
         if language == "தமிழ்":
             st.markdown(
                 "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு " + _privacy_destination_ta + " அனுப்பப்படும்.\n"
-                "- GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
+                "- " + _privacy_search_ta + "\\n"
                 "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க “புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்” என்பதை அழுத்தவும்.\n"
                 "- " + _privacy_service_ta + "\n"
                 "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம். JPG/PNG மட்டும்; அதிகபட்சம் 15 MB; செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
