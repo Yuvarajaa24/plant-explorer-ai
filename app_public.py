@@ -4632,7 +4632,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                             )
                                         )
                                         if language == "தமிழ்":
-                                            _scientific_tamil = _v55_paar_tamil_display(scientific)
+                                            with st.spinner("தமிழ் அறிவியல் பெயர் வடிவம் தயாராகிறது..."):
+                                                _scientific_tamil = _v55_paar_tamil_display(scientific)
                                             if _scientific_tamil and _scientific_tamil != scientific:
                                                 st.markdown(
                                                     "**அறிவியல் பெயர் (தமிழ் ஒலிபெயர்ப்பு):** *"
