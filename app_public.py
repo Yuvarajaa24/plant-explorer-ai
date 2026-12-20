@@ -4431,11 +4431,14 @@ if uploaded_file or _saved_image_bytes_before_upload:
     ):
         render_botanical_welcome_card()
     else:
-        st.image(
-            image,
-            caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
-            width="stretch"
-        )
+        with st.container(key="v55_result_photo_layout"):
+            result_photo_column, _result_spacer_column = st.columns([1, 2], gap="large")
+            with result_photo_column:
+                st.image(
+                    image,
+                    caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
+                    width="stretch"
+                )
 
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
