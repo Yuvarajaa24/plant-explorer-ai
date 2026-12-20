@@ -1222,7 +1222,7 @@ st.markdown(
         .stApp div[data-testid="stAlertContainer"] li {
             box-sizing: border-box !important;
             max-width: 100% !important;
-            font-size: 0.9rem !important;
+            font-size: 0.78rem !important;
             line-height: 1.45 !important;
             margin: 0.1rem 0 !important;
             padding: 0 !important;
