@@ -4628,16 +4628,19 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                 else f"Suggestion {index}"
                                             )
                                         )
-                                        st.markdown(
-                                            ("**அறிவியல் பெயர் (அசல்):** *" if language == "தமிழ்" else "**Scientific name:** *")
-                                            + scientific + "*"
-                                        )
                                         if language == "தமிழ்":
                                             _scientific_tamil = _v55_paar_tamil_display(scientific)
                                             if _scientific_tamil and _scientific_tamil != scientific:
-                                                st.caption("தமிழ் ஒலிபெயர்ப்பு (தோராயம்): " + _scientific_tamil)
+                                                st.markdown(
+                                                    "**அறிவியல் பெயர் (தமிழ் ஒலிபெயர்ப்பு):** *"
+                                                    + _scientific_tamil + "*"
+                                                )
+                                                st.caption("அசல் அறிவியல் பெயர்: *" + scientific + "*")
                                             else:
+                                                st.markdown("**அறிவியல் பெயர் (அசல்):** *" + scientific + "*")
                                                 st.caption("தமிழ் ஒலிபெயர்ப்பு கிடைக்கவில்லை; அசல் அறிவியல் பெயர் பாதுகாக்கப்பட்டுள்ளது.")
+                                        else:
+                                            st.markdown("**Scientific name:** *" + scientific + "*")
 
                                         common_names = candidate.get("common_names", [])
                     
