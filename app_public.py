@@ -1207,6 +1207,26 @@ st.markdown(
         }
     }
 
+    /* Provider result photo: compact on desktop, full-width on mobile. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v55_result_photo_layout [data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+        }
+        .stApp div.st-key-v55_result_photo_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .stApp div.st-key-v55_result_photo_layout [data-testid="column"]:nth-child(2) {
+            display: none !important;
+        }
+    }
+
     /* V5.5.35: Keep the requested Tamil photo-panel heading size in global CSS,
        rather than emitting a standalone media rule from the language-switch block. */
     @media (max-width: 640px) {
