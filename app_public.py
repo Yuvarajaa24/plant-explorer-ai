@@ -1356,7 +1356,7 @@ def get_client():
 
 # V5.3: Lazy, cached Paar English-to-Tamil translator.
 # The model is downloaded from its official Hugging Face repository
-# only when an unknown PlantNet description needs Tamil translation.
+# only when a Tamil PlantNet result needs English-to-Tamil display translation.
 
 @st.cache_resource
 def _v53_load_paar_runtime():
