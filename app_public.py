@@ -4560,7 +4560,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                             if tamil_name and not tamil_name.startswith("தமிழ்ப் பெயர் பதிவில்"):
                                                 st.write("பொதுப் பெயர்: " + tamil_name)
                                                 if common_names:
-                                                    st.caption("PlantNet பெயர்: " + ", ".join(common_names[:3]))
+                                                    st.caption("Pl@ntNet வழங்கிய அசல் பொதுப் பெயர்கள்: " + ", ".join(common_names[:3]))
                                             elif common_names:
                                                 translated_common = [
                                                     _v55_paar_tamil_display(name) for name in common_names[:3]
@@ -4645,7 +4645,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                         credit_line = citation.strip()
                                                     else:
                                                         credit_line = f"Photo: {author} / Pl@ntNet · {license_name}"
-                                                    st.caption(credit_line)
+                                                    st.caption(
+                                                        "படத்தின் மூலக் குறிப்பு: " + credit_line
+                                                        if language == "தமிழ்" else credit_line
+                                                    )
                                                 except Exception:
                                                     # A missing/unavailable reference image must not
                                                     # affect the identification result itself.
@@ -4782,7 +4785,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                             "gbif_url", ""
                                                         )
                                                         if gbif_url:
-                                                            st.caption("GBIF record: " + gbif_url)
+                                                            st.caption(
+                                                                "GBIF வகைப்பாட்டுப் பதிவு: " + gbif_url
+                                                                if language == "தமிழ்" else "GBIF record: " + gbif_url
+                                                            )
                     
                                                 else:
                                                     pass
