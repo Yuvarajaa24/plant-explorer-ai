@@ -3919,6 +3919,9 @@ def _v55_clear_photo_and_results():
         "_v55_png_diagnostic", "_v55_paar_tamil_display_cache",
     ):
         st.session_state.pop(state_key, None)
+    for state_key in list(st.session_state.keys()):
+        if str(state_key).startswith("v55_gbif_details_loaded_"):
+            st.session_state.pop(state_key, None)
     st.session_state["v55_upload_widget_version"] = (
         int(st.session_state.get("v55_upload_widget_version", 0)) + 1
     )
@@ -4905,10 +4908,18 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                                     )
                             
                                                         else:
-                                                            pass
+                                                            st.caption(
+                                                                "GBIF-இல் பொருத்தமான தாவர விளக்கம் கிடைக்கவில்லை."
+                                                                if language == "தமிழ்"
+                                                                else "No suitable botanical description was available from GBIF."
+                                                            )
                             
                                                     except Exception:
-                                                        pass
+                                                        st.caption(
+                                                            "GBIF விளக்கத்தைப் பெற முடியவில்லை; Pl@ntNet பரிந்துரைகள் பாதிக்கப்படவில்லை."
+                                                            if language == "தமிழ்"
+                                                            else "The GBIF description could not be loaded; PlantNet suggestions are unaffected."
+                                                        )
                             
 
                                                 else:
