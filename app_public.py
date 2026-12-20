@@ -3877,42 +3877,15 @@ def render_v55_group(title, entries, icon="🌿", container_key="v5511_gemini_in
                 )
 
 
-# IMAGE UPLOAD
+# IMAGE UPLOAD AND PROVIDER-SPECIFIC RESULT VIEW
 
-st.write(
-    "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
-    if language == "தமிழ்"
-    else "📷 Choose a Plant Photo"
-)
-
-with st.expander(
-    "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
-    else "🔒 Photo privacy and data handling"
-):
-    if language == "தமிழ்":
-        st.markdown(
-            "- நீங்கள் தேர்ந்தெடுக்கும் புகைப்படம், அடையாளம் காண நீங்கள் அழுத்தும் சேவைக்கு மட்டும் அனுப்பப்படும்: Gemini AI பயன்படுத்தினால் Google-க்கும், Pl@ntNet பயன்படுத்தினால் Pl@ntNet-க்கும்.\n"
-            "- GBIF, PubMed மற்றும் Crossref தேடல்களுக்கு தாவரப் பெயர்/அறிவியல் பெயர் போன்ற தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
-            "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம்.\n"
-            "- JPG/PNG மட்டும்; அதிகபட்ச கோப்பு அளவு 15 MB. செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
-        )
-    else:
-        st.markdown(
-            "- Your photo is sent only to the provider you choose: Google when you select Gemini AI, or Pl@ntNet when you select PlantNet.\n"
-            "- GBIF, PubMed and Crossref searches receive plant/search terms only; your photo is not sent to these services.\n"
-            "- Do not upload faces, personal information or confidential images.\n"
-            "- JPG/PNG only; maximum file size 15 MB. The image is validated and may be resized to a maximum side of 2048 px before processing."
-        )
-
-def _v55_clear_photo_and_results():
-    """Clear the active photo, provider result and related session state."""
+def _v55_back_to_upload():
+    """Return to provider choice while keeping the selected photo."""
     for state_key in (
-        "identification_image_bytes", "identification_image_name",
-        "identification_image_type", "identification_result",
-        "identification_original_common_name", "identification_provider",
-        "identification_language", "identification_error",
-        "identification_error_provider", "identification_retry_provider",
-        "_v55_png_diagnostic",
+        "identification_result", "identification_original_common_name",
+        "identification_provider", "identification_language",
+        "identification_error", "identification_error_provider",
+        "identification_retry_provider", "_v55_png_diagnostic",
     ):
         st.session_state.pop(state_key, None)
     st.session_state["v55_upload_widget_version"] = (
@@ -3920,22 +3893,75 @@ def _v55_clear_photo_and_results():
     )
 
 
-_upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
-uploaded_file = st.file_uploader(
-    "Upload a plant photograph",
-    type=["jpg", "jpeg", "png"],
-    key=f"plant_photo_upload_{_upload_widget_version}",
-    label_visibility="collapsed",
-    max_upload_size=15
-)
-st.button(
-    "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
-    if language == "தமிழ்"
-    else "🗑️ Clear photo and results",
-    key="v55_clear_photo_results",
-    on_click=_v55_clear_photo_and_results,
-    width="stretch"
-)
+uploaded_file = None
+if st.session_state.get("identification_result") is None:
+    st.write(
+        "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
+        if language == "தமிழ்"
+        else "📷 Choose a Plant Photo"
+    )
+
+    with st.expander(
+        "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
+        else "🔒 Photo privacy and data handling"
+    ):
+        if language == "தமிழ்":
+            st.markdown(
+                "- நீங்கள் தேர்ந்தெடுக்கும் புகைப்படம், அடையாளம் காண நீங்கள் அழுத்தும் சேவைக்கு மட்டும் அனுப்பப்படும்: Gemini AI பயன்படுத்தினால் Google-க்கும், Pl@ntNet பயன்படுத்தினால் Pl@ntNet-க்கும்.\n"
+                "- GBIF, PubMed மற்றும் Crossref தேடல்களுக்கு தாவரப் பெயர்/அறிவியல் பெயர் போன்ற தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
+                "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம்.\n"
+                "- JPG/PNG மட்டும்; அதிகபட்ச கோப்பு அளவு 15 MB. செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
+            )
+        else:
+            st.markdown(
+                "- Your photo is sent only to the provider you choose: Google when you select Gemini AI, or Pl@ntNet when you select PlantNet.\n"
+                "- GBIF, PubMed and Crossref searches receive plant/search terms only; your photo is not sent to these services.\n"
+                "- Do not upload faces, personal information or confidential images.\n"
+                "- JPG/PNG only; maximum file size 15 MB. The image is validated and may be resized to a maximum side of 2048 px before processing."
+            )
+
+    def _v55_clear_photo_and_results():
+        """Clear the active photo, provider result and related session state."""
+        for state_key in (
+            "identification_image_bytes", "identification_image_name",
+            "identification_image_type", "identification_result",
+            "identification_original_common_name", "identification_provider",
+            "identification_language", "identification_error",
+            "identification_error_provider", "identification_retry_provider",
+            "_v55_png_diagnostic",
+        ):
+            st.session_state.pop(state_key, None)
+        st.session_state["v55_upload_widget_version"] = (
+            int(st.session_state.get("v55_upload_widget_version", 0)) + 1
+        )
+
+
+    _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
+    uploaded_file = st.file_uploader(
+        "Upload a plant photograph",
+        type=["jpg", "jpeg", "png"],
+        key=f"plant_photo_upload_{_upload_widget_version}",
+        label_visibility="collapsed",
+        max_upload_size=15
+    )
+    st.button(
+        "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
+        if language == "தமிழ்"
+        else "🗑️ Clear photo and results",
+        key="v55_clear_photo_results",
+        on_click=_v55_clear_photo_and_results,
+        width="stretch"
+    )
+
+
+
+else:
+    st.button(
+        "← பதிவேற்றத்திற்குத் திரும்பு" if language == "தமிழ்" else "← Back to Upload",
+        key="v55_back_to_upload",
+        on_click=_v55_back_to_upload,
+        width="stretch"
+    )
 
 
 def render_botanical_welcome_card():
@@ -4330,50 +4356,58 @@ if uploaded_file or _saved_image_bytes_before_upload:
             + str(upload_error)
         )
         st.stop()
-    with st.container(key="v5512_three_panel_layout"):
-        photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
-        with photo_column:
-            with st.container(key="v5512_photo_panel"):
-                st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
-                st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
-            st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
-        with gemini_column:
-            with st.container(key="v5512_gemini_panel"):
-                st.subheader("🌿 Gemini AI")
-                st.write(
-                    "விரிவான தாவர ஆய்வு மற்றும் அறிவியல் தகவல்கள்."
-                    if language == "தமிழ்"
-                    else "Detailed plant analysis and scientific facts."
-                )
-                identify_button = st.button(
-                    "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-                    type="primary", width="stretch", key="v5511_gemini_identify"
-                )
-                st.caption(
-                    "ஆங்கிலம் மற்றும் தமிழில் ஆராயலாம்."
-                    if language == "தமிழ்"
-                    else "Explore in English and Tamil."
-                )
-            st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
-        with plantnet_column:
-            with st.container(key="v5512_plantnet_panel"):
-                st.subheader("📷 Pl@ntNet")
-                st.write(
-                    "புகைப்படத்தின் மூலம் தாவரப் பொருத்தப் பரிந்துரைகள்."
-                    if language == "தமிழ்"
-                    else "Photo-based plant matches and suggestions."
-                )
-                st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Photo-match scores are suggestions, not proof of identity.")
-                plantnet_button = st.button(
-                    "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
-                    type="secondary", width="stretch", key="v5511_plantnet_identify"
-                )
-                st.caption(
-                    "புகைப்படப் பொருத்தம் ஆங்கில மூலத் தரவைப் பயன்படுத்துகிறது; தமிழ் இடைமுகமும் கிடைக்கிறது."
-                    if language == "தமிழ்"
-                    else "Photo matching uses English source data; the Tamil interface is also available."
-                )
-    render_botanical_welcome_card()
+    if st.session_state.get("identification_result") is None:
+            with st.container(key="v5512_three_panel_layout"):
+                photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
+            with photo_column:
+                with st.container(key="v5512_photo_panel"):
+                    st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
+                    st.image(image, caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph", width="stretch")
+                st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
+            with gemini_column:
+                with st.container(key="v5512_gemini_panel"):
+                    st.subheader("🌿 Gemini AI")
+                    st.write(
+                        "விரிவான தாவர ஆய்வு மற்றும் அறிவியல் தகவல்கள்."
+                        if language == "தமிழ்"
+                        else "Detailed plant analysis and scientific facts."
+                    )
+                    identify_button = st.button(
+                        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
+                        type="primary", width="stretch", key="v5511_gemini_identify"
+                    )
+                    st.caption(
+                        "ஆங்கிலம் மற்றும் தமிழில் ஆராயலாம்."
+                        if language == "தமிழ்"
+                        else "Explore in English and Tamil."
+                    )
+                st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
+            with plantnet_column:
+                with st.container(key="v5512_plantnet_panel"):
+                    st.subheader("📷 Pl@ntNet")
+                    st.write(
+                        "புகைப்படத்தின் மூலம் தாவரப் பொருத்தப் பரிந்துரைகள்."
+                        if language == "தமிழ்"
+                        else "Photo-based plant matches and suggestions."
+                    )
+                    st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Photo-match scores are suggestions, not proof of identity.")
+                    plantnet_button = st.button(
+                        "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
+                        type="secondary", width="stretch", key="v5511_plantnet_identify"
+                    )
+                    st.caption(
+                        "புகைப்படப் பொருத்தம் ஆங்கில மூலத் தரவைப் பயன்படுத்துகிறது; தமிழ் இடைமுகமும் கிடைக்கிறது."
+                        if language == "தமிழ்"
+                        else "Photo matching uses English source data; the Tamil interface is also available."
+                    )
+    if st.session_state.get("identification_result") is None:
+        render_botanical_welcome_card()
+    else:
+        st.image(
+            image,
+            caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
+            width="stretch"
+        )
 
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
