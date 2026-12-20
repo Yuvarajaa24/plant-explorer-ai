@@ -5228,8 +5228,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
 
 
 
-                    # REGIONAL DISTRIBUTION MAP
-
                 with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications", key="v5518_publications_expander"):
                     # SCIENTIFIC PUBLICATION SEARCH
 
