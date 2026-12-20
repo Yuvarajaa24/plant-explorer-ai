@@ -4246,9 +4246,14 @@ if uploaded_file or _saved_image_bytes_before_upload:
     raw_image_bytes = uploaded_file.getvalue() if uploaded_file else _saved_image_bytes_before_upload
     active_image_name = uploaded_file.name if uploaded_file else st.session_state.get("identification_image_name", "plant_photo.jpg")
     try:
-        current_image_bytes = _v55_validate_and_prepare_upload(raw_image_bytes)
-        active_image_name = os.path.splitext(os.path.basename(active_image_name or "plant_photo"))[0] + ".jpg"
-        active_image_type = "image/jpeg"
+        if uploaded_file:
+            current_image_bytes = _v55_validate_and_prepare_upload(raw_image_bytes)
+            active_image_name = os.path.splitext(os.path.basename(active_image_name or "plant_photo"))[0] + ".jpg"
+            active_image_type = "image/jpeg"
+        else:
+            # Session bytes were already validated and normalized on initial upload.
+            current_image_bytes = raw_image_bytes
+            active_image_type = st.session_state.get("identification_image_type", "image/jpeg")
         image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
     except ValueError as upload_error:
         st.error(
