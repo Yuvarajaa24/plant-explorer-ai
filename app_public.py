@@ -4357,8 +4357,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
         )
         st.stop()
     if st.session_state.get("identification_result") is None:
-            with st.container(key="v5512_three_panel_layout"):
-                photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
+        with st.container(key="v5512_three_panel_layout"):
+            photo_column, gemini_column, plantnet_column = st.columns(3, gap="large")
             with photo_column:
                 with st.container(key="v5512_photo_panel"):
                     st.subheader("📸 தாவரப் புகைப்படம்" if language == "தமிழ்" else "📸 Plant Photography")
