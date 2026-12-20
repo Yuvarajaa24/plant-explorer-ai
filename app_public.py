@@ -3912,6 +3912,7 @@ def _v55_clear_photo_and_results():
         "identification_original_common_name", "identification_provider",
         "identification_language", "identification_error",
         "identification_error_provider", "identification_retry_provider",
+        "_v55_png_diagnostic",
     ):
         st.session_state.pop(state_key, None)
     st.session_state["v55_upload_widget_version"] = (
