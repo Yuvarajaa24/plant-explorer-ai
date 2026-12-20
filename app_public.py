@@ -5405,7 +5405,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 )
 
         except Exception as e:
-            logging.exception("Plant identification provider failed")
+            logging.error("Plant identification provider failed (%s)", type(e).__name__)
             st.session_state["identification_error"] = True
             st.session_state["identification_error_provider"] = (
                 st.session_state.get("identification_provider")
