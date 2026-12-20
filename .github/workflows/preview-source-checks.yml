@@ -1,0 +1,25 @@
+name: Preview source checks
+
+on:
+  push:
+    branches:
+      - "preview/v5-5-14-mobile-design-20261218"
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile application and helper modules
+        run: |
+          python -m py_compile app_public.py
+          python -m py_compile gbif_description_helper_v5_3.py
+          python -m py_compile paar_translation_helper_v5_3.py
