@@ -6,12 +6,45 @@ import json
 import logging
 import re
 import requests
-import httpx
-from google.genai.errors import APIError
 from urllib.parse import urlparse
 import streamlit as st
 
-from PIL import Image
+from PIL import Image, ImageOps
+
+
+# Public upload safeguards: bound memory use and normalize provider input.
+_V55_MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+_V55_MAX_IMAGE_PIXELS = 24_000_000
+_V55_MAX_IMAGE_SIDE = 2048
+
+
+def _v55_validate_and_prepare_upload(raw_bytes):
+    if not isinstance(raw_bytes, (bytes, bytearray)) or not raw_bytes:
+        raise ValueError("The uploaded file is empty or invalid.")
+    if len(raw_bytes) > _V55_MAX_UPLOAD_BYTES:
+        raise ValueError("The photo is too large. Please upload an image under 15 MB.")
+
+    try:
+        with Image.open(BytesIO(raw_bytes)) as probe:
+            if probe.format not in ("JPEG", "PNG"):
+                raise ValueError("Please upload a valid JPG or PNG image.")
+            width, height = probe.size
+            if width < 1 or height < 1 or width * height > _V55_MAX_IMAGE_PIXELS:
+                raise ValueError("The image dimensions are too large. Please choose a smaller photo.")
+            probe.verify()
+
+        with Image.open(BytesIO(raw_bytes)) as source:
+            source.load()
+            prepared = ImageOps.exif_transpose(source)
+            prepared.thumbnail((_V55_MAX_IMAGE_SIDE, _V55_MAX_IMAGE_SIDE), Image.Resampling.LANCZOS)
+            prepared = prepared.convert("RGB")
+            output = BytesIO()
+            prepared.save(output, format="JPEG", quality=88, optimize=True)
+            return output.getvalue()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("The image file is damaged or cannot be opened. Please choose another JPG or PNG photo.") from exc
 from google import genai
 from google.genai import types
 
@@ -25,7 +58,7 @@ from paar_translation_helper_v5_3 import (
 st.set_page_config(
     page_title="Plant Explorer AI",
     page_icon="🌿",
-    layout="centered"
+    layout="wide"
 )
 
 # V5.5.2 BOTANICAL THEME — HIGH READABILITY
@@ -53,9 +86,134 @@ st.markdown(
     }
 
     .stAppViewContainer .main .block-container {
-        padding-top: 1.4rem;
-        padding-bottom: 1.5rem;
-        max-width: 1100px;
+        padding: 1.25rem clamp(1rem, 2.2vw, 2.5rem) 1.8rem;
+        max-width: 1720px;
+        width: 100%;
+    }
+    div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+        align-items: stretch !important;
+        gap: 1.1rem !important;
+    }
+    div.st-key-v5512_three_panel_layout [data-testid="column"] {
+        min-width: 0 !important;
+        display: flex !important;
+    }
+    div.st-key-v5512_photo_panel,
+    div.st-key-v5512_gemini_panel,
+    div.st-key-v5512_plantnet_panel {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-height: 440px !important;
+        height: 440px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 1rem !important;
+        border: 1px solid #B8CFAC !important;
+        border-radius: 18px !important;
+        background: rgba(255,255,255,0.92) !important;
+    }
+    /* Keep the three desktop panels equal; photo dimensions never set card height. */
+    div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        max-height: 265px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+    }
+    div.st-key-v5512_gemini_panel [data-testid="stButton"],
+    div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+        margin-top: auto !important;
+        padding-top: 0.8rem !important;
+    }
+    /* Distinct provider button treatments. */
+    div.st-key-v5511_gemini_identify button {
+        background: #347A45 !important;
+        border-color: #245B38 !important;
+        color: #FFFFFF !important;
+    }
+    div.st-key-v5511_plantnet_identify button {
+        background: #E5F0DE !important;
+        border: 2px solid #6D9D54 !important;
+        color: #244B2C !important;
+    }
+    div.st-key-v5511_plantnet_identify button:hover {
+        background: #D2E5C8 !important;
+        color: #183B24 !important;
+    }
+    /* Candidate cards stretch to a common row height on desktop. */
+    div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {
+        align-items: stretch !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {
+        display: flex !important;
+        min-width: 0 !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] > div {
+        display: flex !important;
+        width: 100% !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
+        width: 100% !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+    }
+    div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    @media (max-width: 900px) and (min-width: 641px) {
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        div.st-key-v5512_three_panel_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
+        }
+        div.st-key-v5512_photo_panel,
+        div.st-key-v5512_gemini_panel,
+        div.st-key-v5512_plantnet_panel { min-height: 0 !important; height: auto !important; }
+    }
+    @media (min-width: 901px) {
+        div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
+        div.st-key-v5512_three_panel_layout [data-testid="stImage"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            display: block !important;
+            box-sizing: border-box !important;
+            width: auto !important;
+            height: auto !important;
+            max-width: 100% !important;
+            max-height: 265px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
+            margin: auto !important;
+        }
+        /* Keep Streamlit's image expand control visible against the photo card. */
+        div.st-key-v5512_photo_panel [data-testid="stImage"] button {
+            background: #245B38 !important;
+            color: #FFFFFF !important;
+            border: 2px solid #FFFFFF !important;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.35) !important;
+            opacity: 1 !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] button svg {
+            fill: #FFFFFF !important;
+            color: #FFFFFF !important;
+        }
     }
 
     /* Strong, consistent text contrast across the whole app. */
@@ -136,29 +294,42 @@ st.markdown(
         border: 1px solid #829A7B !important;
     }
 
-    /* Curious about this plant: st.info card, not a button.
-       Pale green surface + dark text for clear contrast. */
-    div[data-testid="stAlert"] {
-        background: #E5F0DE !important;
-        border: 1px solid #72A85A !important;
-        border-left: 5px solid #347A45 !important;
-        border-radius: 14px;
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
-    div[data-testid="stAlert"] *,
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span {
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
+    /* Preserve the original expander container appearance. */
     div[data-testid="stExpander"] {
-        border: 1px solid #B8CFAC;
-        border-radius: 15px;
-        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #B8CFAC !important;
+        border-radius: 15px !important;
+        background: rgba(255, 255, 255, 0.94) !important;
         overflow: hidden;
+    }
+
+    /* Expander headings: neutral touch states and accessible green keyboard focus. */
+    div[data-testid="stExpander"] summary,
+    div[data-testid="stExpander"] summary *,
+    div[data-testid="stExpander"] summary:hover,
+    div[data-testid="stExpander"] summary:hover *,
+    div[data-testid="stExpander"] summary:active,
+    div[data-testid="stExpander"] summary:active * {
+        color: #245B38 !important;
+        background: transparent !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Remove Streamlit's built-in interaction shadow. */
+    div[data-testid="stExpander"] summary:focus,
+    div[data-testid="stExpander"] summary:focus *,
+    div[data-testid="stExpander"] summary:active,
+    div[data-testid="stExpander"] summary:active * {
+        box-shadow: none !important;
+        outline: none !important;
+        background: transparent !important;
+    }
+
+    /* Keep a clear keyboard focus indicator. */
+    div[data-testid="stExpander"] summary:focus-visible {
+        outline: 2px solid #347A45 !important;
+        outline-offset: 3px !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
     }
 
     div[data-testid="stMetric"] {
@@ -250,76 +421,136 @@ st.markdown(
         background: rgba(255, 255, 255, 0.88);
     }
 
-    /* Keep all Streamlit alert types readable and botanical.
-       Status-specific colours are not assumed without live DOM verification. */
+    /* Alerts: style Streamlit's visible inner container. */
     div[data-testid="stAlert"] {
-        background: #E5F0DE !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
         border: 1px solid #72A85A !important;
         border-left: 5px solid #347A45 !important;
-        color: #1F3025 !important;
+        border-radius: 14px !important;
         opacity: 1 !important;
+        background: #E5F0DE !important;
     }
 
-    div[data-testid="stAlert"] *,
-    div[data-testid="stAlert"] p,
-    div[data-testid="stAlert"] span {
-        color: #1F3025 !important;
-        opacity: 1 !important;
-    }
-
-
-    /* V5.5.6: distinguish alert types using their Streamlit icon markers. */
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {
         background: #E7F1FA !important;
         border-color: #8AB4D6 !important;
         border-left-color: #28628F !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {
         background: #E5F0DE !important;
         border-color: #72A85A !important;
         border-left-color: #347A45 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) {
-        background: #FFF2D6 !important;
-        border-color: #D6A64B !important;
-        border-left-color: #94620C !important;
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {
+        background: #FFF9EC !important;
+        border-color: #D6B96C !important;
+        border-left-color: #B78A2F !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {
         background: #FBE8E7 !important;
         border-color: #D99A96 !important;
         border-left-color: #A83232 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconInfo"]) span {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) p {
         color: #183B56 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconSuccess"]) span {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) p {
         color: #1F3025 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconWarning"]) span {
-        color: #593B08 !important;
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) p {
+        color: #1F3025 !important;
         opacity: 1 !important;
     }
 
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) *,
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) p,
-    div[data-testid="stAlert"]:has([data-testid="stIconError"]) span {
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) *,
+    div[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) p {
         color: #702525 !important;
         opacity: 1 !important;
     }
+
+    /* Desktop image sizing only; mobile layout remains unchanged. */
+    @media (min-width: 641px) {
+        div[data-testid="stImage"] img {
+            max-width: 400px !important;
+            width: 100% !important;
+            height: auto !important;
+            display: block;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
+
+    /* V5.5.16: Clamp publication abstract visually to three lines; keep source data intact. */
+    div.st-key-v5516_publication_abstract [data-testid="stMarkdownContainer"] p {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical !important;
+        -webkit-line-clamp: 3 !important;
+        overflow: hidden !important;
+        line-clamp: 3 !important;
+    }
+
+    /* V5.5.13: Slightly larger English-only introductory text. */
+    div.st-key-v5513_english_intro
+    [data-testid="stCaptionContainer"] p {
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
+    }
+
+    /* Enlarge only the English language option. */
+    div.st-key-language [role="radiogroup"] label:first-of-type p {
+        font-size: 1.05rem !important;
+    }
+
+    /* Visible, high-contrast image expand control. */
+    div[data-testid="stImage"] button[aria-label="View fullscreen"],
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"] {
+        background: #245B38 !important;
+        border: 2px solid #FFFFFF !important;
+        color: #FFFFFF !important;
+        opacity: 1 !important;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    div[data-testid="stImage"] button[aria-label="View fullscreen"] *,
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"] * {
+        color: #FFFFFF !important;
+        fill: #FFFFFF !important;
+        opacity: 1 !important;
+    }
+
+    div[data-testid="stImage"] button[aria-label="View fullscreen"]:focus-visible,
+    div[data-testid="stImage"] button[data-testid="stImageExpandButton"]:focus-visible {
+        outline: 3px solid #72A85A !important;
+        outline-offset: 2px;
+    }
+
+    /* Keep the welcome sentence on a compact two-line-friendly card
+       without changing its established Tamil font size. */
+    div[role="note"] {
+        letter-spacing: 0;
+        line-height: 1.4 !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+    }
+
+
 
     /* Accessible checkbox and radio accent. */
     .stApp input[type="checkbox"],
@@ -327,29 +558,957 @@ st.markdown(
         accent-color: #347A45;
     }
 
+    /* Match ordinary English body copy to the introductory 1.05rem size.
+       The rule activates only while English is selected; headings stay unchanged. */
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp p,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp li,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stCaptionContainer"] *,
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp [data-testid="stWidgetLabel"] {
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
+    }
+
+    /* V5.5.12 mobile layout: stack the three panels; keep each full-width. */
     @media (max-width: 640px) {
-        .stAppViewContainer .main .block-container {
-            padding: 0.8rem 0.8rem 1rem;
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.85rem !important;
         }
-
-        h1 {
-            font-size: 1.55rem !important;
-            line-height: 1.2 !important;
+        div.st-key-v5512_three_panel_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
         }
-
-        h2 {
-            font-size: 1.25rem !important;
+        div.st-key-v5512_photo_panel,
+        div.st-key-v5512_gemini_panel,
+        div.st-key-v5512_plantnet_panel {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.85rem !important;
         }
-
-        h3 {
-            font-size: 1.05rem !important;
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.55rem !important;
         }
-
-        div[data-testid="stExpander"] {
-            border-radius: 12px;
+        div.st-key-v5512_gemini_panel [data-testid="stButton"],
+        div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+            margin-top: 0.35rem !important;
+            padding-top: 0 !important;
+        }
+        /* Compact the nested result wrappers without removing the outer result card. */
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+            gap: 0.45rem !important;
+        }
+        div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"]:not(:first-child) {
+            border-color: transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5511_gemini_results div[data-testid="stVerticalBlockBorderWrapper"]:not(:first-child) > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+        }
+        /* Reduce nested PlantNet wrappers while keeping content width comfortable. */
+        div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(div.st-key-v5511_plantnet_candidate_grid) {
+            border-color: transparent !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        div.st-key-v5511_plantnet_results p,
+        div.st-key-v5511_plantnet_results li {
+            overflow-wrap: break-word !important;
+            word-break: normal !important;
         }
     }
-    </style>
+
+    /* V5.5.14 — desktop-inspired visual hierarchy adapted to a real phone viewport. */
+    @media (max-width: 640px) {
+        .stAppViewContainer .main .block-container {
+            padding: 0.9rem 0.85rem 1.2rem !important;
+        }
+
+        /* Present the uploaded-photo and action area as one clear, rounded feature card. */
+        div.st-key-v5514_upload_layout {
+            box-sizing: border-box;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0.65rem 0.45rem 0.8rem;
+            border: 1px solid #B8CFAC;
+            overflow-x: clip;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #FFFFFF 0%, #F0F7EA 100%);
+            box-shadow: 0 3px 12px rgba(36, 91, 56, 0.08);
+        }
+
+        /* Restore the original mobile flow: photo first, Ready to explore below. */
+        div.st-key-v5514_upload_layout [data-testid="stHorizontalBlock"],
+        div.st-key-v5514_upload_layout .stHorizontalBlock {
+            display: flex !important;
+            flex-direction: column !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            flex-wrap: nowrap !important;
+            align-items: stretch !important;
+            gap: 0.9rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        div.st-key-v5514_upload_layout [data-testid="column"],
+        div.st-key-v5514_upload_layout .stColumn {
+            box-sizing: border-box !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            overflow-wrap: anywhere !important;
+        }
+
+        div.st-key-v5514_upload_layout [data-testid="column"] > div {
+            min-width: 0 !important;
+            max-width: 100% !important;
+        }
+
+        /* Center the photo and action sections as two distinct mobile blocks. */
+        div.st-key-v5514_photo_content,
+        div.st-key-v5514_action_content {
+            width: 100% !important;
+            max-width: 480px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+
+        div.st-key-v5514_photo_content [data-testid="stImage"] {
+            width: 100%;
+            text-align: center;
+        }
+
+        div.st-key-v5514_action_content h3,
+        div.st-key-v5514_action_content p,
+        div.st-key-v5514_action_content [role="note"] {
+            text-align: center !important;
+        }
+
+        div.st-key-v5514_action_content div.stButton > button {
+            display: flex !important; align-items: center !important;
+            justify-content: center !important; text-align: center !important;
+            padding: 0.7rem 1rem !important; line-height: 1.35 !important;
+        }
+
+        div.st-key-v5514_action_content div.stButton > button {
+            width: 100% !important;
+            max-width: 360px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+
+        div.st-key-v5514_upload_layout [data-testid="stImage"] img {
+            display: block;
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            height: auto !important;
+            object-fit: contain;
+            margin: 0 auto !important;
+            border-radius: 13px;
+        }
+
+        div.st-key-v5514_upload_layout [data-testid="stImage"] figcaption {
+            text-align: center;
+            margin-top: 0.45rem;
+        }
+
+        div.st-key-v5514_upload_layout h3 {
+            margin-top: 0.15rem;
+            margin-bottom: 0.35rem;
+            text-align: center;
+        }
+
+        div.st-key-v5514_upload_layout [data-testid="stMarkdownContainer"] p {
+            margin-bottom: 0.7rem;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        div.st-key-v5514_upload_layout [role="note"] {
+            text-align: center !important;
+        }
+
+        div.st-key-v5514_upload_layout div.stButton > button {
+            min-height: 3.15rem;
+            border-radius: 14px !important;
+            white-space: normal;
+            line-height: 1.35;
+        }
+
+        /* English-only intro remains slightly larger; Tamil text is not overridden. */
+        div.st-key-v5513_english_intro [data-testid="stCaptionContainer"] p {
+            font-size: 1.05rem !important;
+            line-height: 1.55 !important;
+        }
+
+        /* Prevent long labels or scientific names from forcing horizontal scrolling. */
+        .stApp .main .block-container,
+        .stApp [data-testid="stMarkdownContainer"],
+        .stApp [data-testid="stCaptionContainer"] {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    /* V5.5.14 action alignment: center the Ready title and button label evenly. */
+    div.st-key-v5514_action_content h3 { text-align: center !important; width: 100%; }
+    div.st-key-v5514_action_content div.stButton > button {
+        display: flex !important; align-items: center !important;
+        justify-content: center !important; text-align: center !important;
+        padding: 0.7rem 1rem !important; line-height: 1.35 !important;
+    }
+
+    /* Mobile-only Ready to explore text alignment. Desktop retains centered button text. */
+    @media (max-width: 640px) {
+        div.st-key-v5514_action_content h3,
+        div.st-key-v5514_action_content p,
+        div.st-key-v5514_action_content [role="note"] {
+            text-align: left !important;
+        }
+        div.st-key-v5514_action_content div.stButton > button {
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }
+        div.st-key-v5514_action_content div.stButton > button p,
+        div.st-key-v5514_action_content div.stButton > button span {
+            text-align: left !important;
+        }
+    }
+
+    /* V5.5.16 mobile-only Gemini section hierarchy. */
+    @media (max-width: 640px) {
+        div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        /* PlantNet: retain the single outer result frame; remove each nested
+           candidate frame so text and reference details get the full width. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 100% !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+            gap: 0.55rem !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid p,
+        .stApp div.st-key-v5511_plantnet_candidate_grid li,
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stMarkdownContainer"] p,
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stCaptionContainer"] * {
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stAlert"] p {
+            font-size: 0.95rem !important;
+            line-height: 1.45 !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid h3 {
+            font-size: 1.05rem !important;
+            line-height: 1.4 !important;
+        }
+
+        /* Gemini: keep the same headings, sections and order; remove only the
+           nested frame around the detailed information group on phone screens. */
+        .stApp div.st-key-v5511_gemini_uses_safety_group [data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_scientific_evidence_group [data-testid="stVerticalBlockBorderWrapper"] {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .stApp div.st-key-v5511_gemini_uses_safety_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5511_gemini_scientific_evidence_group [data-testid="stVerticalBlockBorderWrapper"] > div[data-testid="stVerticalBlock"] {
+            padding: 0 !important;
+        }
+    }
+
+    /* V5.5.18 mobile-only spacing and readable inner padding for the three top panels. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.9rem !important;
+            row-gap: 0.9rem !important;
+        }
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            margin: 0 0 0.15rem 0 !important;
+            padding: 0.9rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 16px !important;
+            background: rgba(255,255,255,0.96) !important;
+        }
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {
+            padding: 0.15rem !important;
+            gap: 0.65rem !important;
+        }
+
+        /* Fit the reference photo to the available candidate-card width. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            text-align: center !important;
+        }
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: 190px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
+            margin: 0 auto !important;
+        }
+
+        /* Publication warnings are notices, not publication records. */
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] {
+            border: 2px solid #D6A84F !important;
+            border-left: 6px solid #A66B18 !important;
+            border-radius: 12px !important;
+            background: #FFF4D8 !important;
+            padding: 0.75rem 0.85rem !important;
+            margin: 0.65rem 0 !important;
+            box-shadow: 0 1px 4px rgba(120, 82, 20, 0.12) !important;
+        }
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] *,
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] p {
+            color: #593B12 !important;
+            opacity: 1 !important;
+        }
+    }
+
+    /* Tighten vertical spacing between the three mobile provider panels.
+       Scope is limited to the phone layout; desktop spacing stays unchanged. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.3rem !important;
+            row-gap: 0.3rem !important;
+        }
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] > div[data-testid="stVerticalBlock"] {
+            gap: 0.3rem !important;
+            row-gap: 0.3rem !important;
+        }
+    }
+
+    /* V5.5.21: explicit mobile-only spacers; desktop panel layout stays unchanged. */
+    .stApp .v5521-mobile-panel-spacer {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    @media (max-width: 640px) {
+        .stApp .v5521-mobile-panel-spacer {
+            display: block !important;
+            width: 100% !important;
+            height: 1.1rem !important;
+            min-height: 1.1rem !important;
+        }
+        .stApp div[data-testid="stMarkdown"]:has(.v5521-mobile-panel-spacer) {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+    }
+
+    /* V5.5.22: matched English/Tamil title and footer text sizing. */
+    .stApp .v5522-app-title {
+        font-size: 1.55rem !important;
+        line-height: 1.35 !important;
+        font-weight: 700 !important;
+        margin: 0.25rem 0 0.45rem 0 !important;
+    }
+
+    /* V5.5.31 desktop-only hierarchy: enlarge the app title in either language. */
+    @media (min-width: 901px) {
+        .stApp .v5522-app-title {
+            font-size: 1.85rem !important;
+            line-height: 1.3 !important;
+        }
+    }
+    /* V5.5.23: Give each footer line its own clear, consistently aligned heading row. */
+    .stApp .v5522-footer-heading,
+    .stApp .v5522-footer-brand {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        text-align: left !important;
+        overflow-wrap: anywhere !important;
+        line-height: 1.5 !important;
+        font-size: 1.15rem !important;
+    }
+    .stApp .v5522-footer-heading {
+        font-weight: 650 !important;
+        margin: 0.2rem 0 0.85rem 0 !important;
+    }
+    .stApp .v5522-footer-brand {
+        font-weight: 600 !important;
+        margin: 0.55rem 0 0.2rem 0 !important;
+    }
+
+    /* V5.5.35: Desktop English footer headline and following line match the app-title scale. */
+    @media (min-width: 901px) {
+        body:has(.v5534-english-mode) .stApp .v5522-footer-heading,
+        body:has(.v5534-english-mode) .stApp .v5522-footer-brand {
+            font-size: 1.85rem !important;
+            line-height: 1.3 !important;
+        }
+    }
+
+    /* V5.5.24: Tamil-only refinements for the upload/provider cards. */
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        text-align: center !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    /* V5.5.25: Center the English photo caption beneath the uploaded image too. */
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    body:has(div.st-key-language [role="radio"]:first-of-type[aria-checked="true"]) .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        text-align: center !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_gemini_panel [data-testid="stButton"],
+    body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+        margin-top: auto !important;
+        margin-bottom: auto !important;
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
+        align-self: stretch !important;
+    }
+    @media (max-width: 640px) {
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            row-gap: 1.35rem !important;
+            gap: 1.35rem !important;
+        }
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp .v5521-mobile-panel-spacer {
+            height: 1.35rem !important;
+        }
+    }
+    @media (min-width: 641px) {
+        body:has(div.st-key-language [role="radio"]:last-of-type[aria-checked="true"]) .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            column-gap: 1.35rem !important;
+        }
+    }
+
+    /* V5.5.35: Desktop English Plant Photography heading size. */
+    @media (min-width: 901px) {
+        body:has(.v5534-english-mode) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.40rem !important;
+            line-height: 1.3 !important;
+        }
+    }
+
+    /* V5.5.26: Match the footer's 1.15rem size across small text lines in both languages. */
+    .stApp p,
+    .stApp li,
+    .stApp small,
+    .stApp label,
+    .stApp figcaption,
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stCaptionContainer"] *,
+    .stApp [data-testid="stWidgetLabel"],
+    .stApp [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stMarkdownContainer"] li,
+    .stApp [data-testid="stAlert"] p,
+    .stApp [data-testid="stExpander"] summary {
+        font-size: 1.15rem !important;
+        line-height: 1.5 !important;
+    }
+
+    /* Center both English and Tamil photo captions directly below the uploaded image. */
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"],
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stImageCaption"],
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        text-align: center !important;
+        margin: 0.45rem auto 0 !important;
+    }
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stCaptionContainer"] p,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] [data-testid="stImageCaption"] p,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] figcaption p {
+        width: 100% !important;
+        text-align: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+
+    /* V5.5.36: Match main-branch native image sizing while centering it in the photo card. */
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: auto !important;
+        text-align: center !important;
+    }
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] > img,
+    .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        display: block !important;
+        box-sizing: border-box !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: 100% !important;
+        max-height: 265px !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        margin: auto !important;
+    }
+
+    /* V5.5.36: Tamil language prompt uses the same plain typography as English. */
+    .stApp .v5534-tamil-prompt {
+        font-size: inherit !important;
+        line-height: inherit !important;
+        font-weight: inherit !important;
+        background: transparent !important;
+        color: inherit !important;
+        padding: 0 !important;
+        border: 0 !important;
+        text-decoration: none !important;
+    }
+
+    /* V5.5.36: Center the native-size image wrapper in the available desktop card space. */
+    @media (min-width: 901px) {
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"] {
+            justify-content: center !important;
+        }
+        .stApp div.st-key-v5512_photo_panel [data-testid="stImage"] {
+            align-self: center !important;
+            flex: 0 1 auto !important;
+            margin: auto !important;
+        }
+    }
+
+    /* V5.5.36: Compact provider cards on phones: title, one-line purpose and action only. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.75rem !important;
+            gap: 0.35rem !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {
+            display: none !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel h3,
+        .stApp div.st-key-v5512_plantnet_panel h3 {
+            margin: 0 0 0.15rem 0 !important;
+            font-size: 1rem !important;
+            line-height: 1.25 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel p,
+        .stApp div.st-key-v5512_plantnet_panel p {
+            margin: 0 !important;
+            font-size: 0.82rem !important;
+            line-height: 1.25 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stButton"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stButton"] {
+            margin-top: 0.2rem !important;
+            padding: 0 !important;
+        }
+        .stApp div.st-key-v5512_gemini_panel button,
+        .stApp div.st-key-v5512_plantnet_panel button {
+            min-height: 2.35rem !important;
+            padding: 0.35rem 0.55rem !important;
+            font-size: 0.78rem !important;
+            line-height: 1.15 !important;
+            white-space: normal !important;
+        }
+        .stApp .v5521-mobile-panel-spacer {
+            height: 0.65rem !important;
+            min-height: 0.65rem !important;
+        }
+        /* V5.5.38: Mobile alert text stays fully inside the visible bordered box.
+           Apply padding/alignment to Streamlit's actual inner alert container,
+           not the outer wrapper. Keep natural Tamil word wrapping and auto height. */
+        .stApp div[data-testid="stAlert"] {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            margin: 0.45rem 0 !important;
+            overflow: visible !important;
+        }
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 0.75rem 0.9rem !important;
+            margin: 0 !important;
+            overflow: visible !important;
+        }
+        .stApp div[data-testid="stAlertContainer"] [data-testid^="stAlertContent"] {
+            box-sizing: border-box !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            text-align: center !important;
+        }
+        .stApp div[data-testid="stAlertContainer"] p,
+        .stApp div[data-testid="stAlertContainer"] li {
+            box-sizing: border-box !important;
+            max-width: 100% !important;
+            font-size: 0.78rem !important;
+            line-height: 1.45 !important;
+            margin: 0.1rem 0 !important;
+            padding: 0 !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            overflow-wrap: break-word !important;
+            word-break: normal !important;
+            text-align: center !important;
+            text-overflow: clip !important;
+        }
+        .stApp div[data-testid="stAlertContainer"] ul,
+        .stApp div[data-testid="stAlertContainer"] ol {
+            box-sizing: border-box !important;
+            max-width: 100% !important;
+            margin: 0.2rem 0 !important;
+            padding-left: 1.25rem !important;
+        }
+    }
+
+    /* Provider result photo: compact on desktop, full-width on mobile. */
+    @media (max-width: 640px) {
+        .stApp div.st-key-v55_result_photo_layout [data-testid="stHorizontalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100% !important;
+        }
+        .stApp div.st-key-v55_result_photo_layout [data-testid="column"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .stApp div.st-key-v55_result_photo_layout [data-testid="column"]:nth-child(2) {
+            display: none !important;
+        }
+    }
+
+    /* V5.5.35: Keep the requested Tamil photo-panel heading size in global CSS,
+       rather than emitting a standalone media rule from the language-switch block. */
+    @media (max-width: 640px) {
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
+    }
+
+        /* V5.5.20 responsive cleanup: center photos, establish heading hierarchy,
+       and clamp publication abstracts on desktop and mobile. */
+    div.st-key-v5512_photo_panel [data-testid="stImage"] {
+        display:flex !important; flex-direction:column !important;
+        align-items:center !important; justify-content:center !important;
+        width:100% !important; text-align:center !important;
+    }
+    div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        display:block !important; margin-left:auto !important; margin-right:auto !important;
+        object-position:center center !important;
+    }
+    div[class*="st-key-v5516_publication_abstract_"] [data-testid="stMarkdownContainer"] p {
+        display:-webkit-box !important; -webkit-box-orient:vertical !important;
+        -webkit-line-clamp:3 !important; line-clamp:3 !important; overflow:hidden !important;
+    }
+    .stApp div.st-key-v5511_gemini_results h2,
+    .stApp div.st-key-v5511_plantnet_results h2 {font-size:1.65rem !important;line-height:1.25 !important;}
+    .stApp div.st-key-v5511_gemini_results h3,
+    .stApp div.st-key-v5511_plantnet_results h3 {font-size:1.25rem !important;line-height:1.35 !important;}
+    @media (max-width:640px) {
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap:1rem !important;row-gap:1rem !important;
+        }
+        div.st-key-v5512_photo_panel,div.st-key-v5512_gemini_panel,div.st-key-v5512_plantnet_panel {
+            min-height:0 !important;height:auto !important;padding:1rem !important;margin:0 0 .2rem 0 !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            width:auto !important;max-width:100% !important;max-height:340px !important;object-fit:contain !important;
+        }
+        .stApp div.st-key-v5511_gemini_results h2,.stApp div.st-key-v5511_plantnet_results h2 {font-size:1.55rem !important;}
+        .stApp div.st-key-v5511_gemini_results h3,.stApp div.st-key-v5511_plantnet_results h3 {font-size:1.2rem !important;}
+    }
+    /* V5.5.21: center mobile alert content vertically and horizontally. */
+    @media (max-width: 640px) {
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            display:flex !important; align-items:center !important; justify-content:center !important;
+            min-height:3.25rem !important; padding:0.7rem 0.85rem !important; box-sizing:border-box !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentInfo"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentSuccess"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentWarning"],
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentError"] {
+            display:flex !important; align-items:center !important; justify-content:center !important;
+            width:100% !important; min-width:0 !important; text-align:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentInfo"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentSuccess"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentWarning"] p,
+        .stApp div[data-testid="stAlert"] [data-testid="stAlertContentError"] p {
+            width:100% !important; margin:0 !important; text-align:center !important;
+            line-height:1.45 !important; overflow-wrap:anywhere !important;
+        }
+    }
+    /* Center the compact photo shown above provider-specific results. */
+    div.st-key-v5523_result_photo_compact {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        text-align:center !important;
+    }
+    div.st-key-v5523_result_photo_compact [data-testid="stImage"] {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        text-align:center !important;
+    }
+    div.st-key-v5523_result_photo_compact [data-testid="stImage"] img {
+        display:block !important;
+        margin-left:auto !important;
+        margin-right:auto !important;
+        max-width:100% !important;
+        height:auto !important;
+    }
+    /* V5.5.37: photo and provider actions are independent, borderless elements. */
+    div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+        align-items:center !important;
+        gap:1.5rem !important;
+    }
+    div.st-key-v5524_upload_layout [data-testid="column"] {
+        min-width:0 !important;
+        padding:0 !important;
+    }
+    div.st-key-v5524_upload_layout [data-testid="stImage"] {
+        display:flex !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        text-align:center !important;
+    }
+    div.st-key-v5524_upload_layout [data-testid="stImage"] img {
+        display:block !important;
+        width:auto !important;
+        max-width:100% !important;
+        max-height:340px !important;
+        object-fit:contain !important;
+        object-position:center center !important;
+        margin:0 auto !important;
+    }
+    div.st-key-v5524_upload_layout [data-testid="stButton"] {
+        width:100% !important;
+        margin:0.45rem 0 !important;
+        padding:0 !important;
+    }
+    div.st-key-v5524_upload_layout [data-testid="stButton"] button {
+        min-height:3rem !important;
+    }
+    @media (max-width:640px) {
+        div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+            flex-direction:column !important;
+            align-items:stretch !important;
+            gap:0.8rem !important;
+            row-gap:0.8rem !important;
+        }
+        div.st-key-v5524_upload_layout [data-testid="column"] {
+            box-sizing:border-box !important;
+            flex:0 0 100% !important;
+            width:100% !important;
+            max-width:100% !important;
+        }
+        div.st-key-v5524_upload_layout [data-testid="stImage"] img {
+            max-height:340px !important;
+            width:auto !important;
+        }
+    }
+
+    /* V5.5.36: let mobile warning/disclaimer boxes grow with their text. */
+    @media (max-width:640px) {
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"],
+        .stApp div[data-testid="stAlertContainer"] {
+            height:auto !important; min-height:0 !important; max-height:none !important;
+            overflow:visible !important; box-sizing:border-box !important;
+            padding:0.85rem 1rem !important; align-items:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] {
+            min-height:0 !important; height:auto !important; max-height:none !important;
+            overflow:visible !important; align-items:center !important;
+            justify-content:center !important; text-align:center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] p {
+            margin:0 !important; padding:0.15rem 0 !important;
+            line-height:1.5 !important; white-space:normal !important;
+            overflow-wrap:anywhere !important; text-align:center !important;
+        }
+    }
+
+    /* V5.5.38: compact upload-photo/action spacing and match main-branch alert sizing. */
+    @media (max-width: 640px) {
+        div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.55rem !important;
+            row-gap: 0.55rem !important;
+        }
+        div.st-key-v5524_upload_layout [data-testid="stImage"] figcaption {
+            text-align: center !important;
+            margin-top: 0.35rem !important;
+            font-size: 0.95rem !important;
+            line-height: 1.35 !important;
+        }
+
+        /* Match the compact, readable alert treatment used by the main branch. */
+        .stApp div[data-testid="stAlert"] {
+            background: #E5F0DE !important;
+            border: 1px solid #72A85A !important;
+            border-left: 5px solid #347A45 !important;
+            border-radius: 14px !important;
+            color: #1F3025 !important;
+            padding: 0.5rem 0.7rem !important;
+            box-sizing: border-box !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            text-align: center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] p {
+            color: #1F3025 !important;
+            font-size: 1rem !important;
+            line-height: 1.4 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            text-align: center !important;
+        }
+
+        /* Keep only the result's uploaded-photo preview smaller on phones. */
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] img {
+            display: block !important;
+            width: 100% !important;
+            max-width: 260px !important;
+            height: auto !important;
+            max-height: 260px !important;
+            object-fit: contain !important;
+            margin: 0 auto !important;
+        }
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] figcaption {
+            width: 100% !important;
+            max-width: 260px !important;
+            text-align: center !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
+
+</style>
     """,
     unsafe_allow_html=True
 )
@@ -359,42 +1518,129 @@ st.markdown(
 if "language" not in st.session_state:
     st.session_state.language = "English"
 
-st.title(
-    "🌿 தாவர ஆராய்ச்சி AI"
-    if st.session_state.language == "தமிழ்"
-    else "🌿 Plant Explorer AI"
+st.markdown(
+    '<div class="v5522-app-title">'
+    + ("🌿 தாவர ஆராய்ச்சி AI" if st.session_state.language == "தமிழ்" else "🌿 Plant Explorer AI")
+    + '</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div style="margin-bottom:0.25rem;">'
+    '🌐 <span style="font-size:1.05rem;font-weight:600;">Language</span>'
+    ' / <span>மொழி</span></div>',
+    unsafe_allow_html=True
 )
 
 language = st.radio(
-    "🌐 Language / மொழி",
+    "Language / மொழி",
     ["English", "தமிழ்"],
     horizontal=True,
-    key="language"
+    key="language",
+    label_visibility="collapsed"
 )
+st.markdown(
+    '<div class="v5534-language-prompt">🌐 Discover in English. '
+    '<span class="v5534-tamil-prompt">தமிழில் ஆராயுங்கள்.</span></div>',
+    unsafe_allow_html=True
+)
+
+if language == "English":
+    st.markdown('<div class="v5534-english-mode"></div>', unsafe_allow_html=True)
+
+if language == "தமிழ்":
+    st.markdown(
+        """
+        <div class="v5533-tamil-mode"></div>
+        <style>
+        body:has(.v5533-tamil-mode) .stApp p,
+        body:has(.v5533-tamil-mode) .stApp li,
+        body:has(.v5533-tamil-mode) .stApp small,
+        body:has(.v5533-tamil-mode) .stApp label,
+        body:has(.v5533-tamil-mode) .stApp figcaption,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stCaptionContainer"],
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stCaptionContainer"] *,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stWidgetLabel"],
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stMarkdownContainer"] p,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stMarkdownContainer"] li,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stAlert"] p,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stAlert"] span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stExpander"] summary,
+        body:has(.v5533-tamil-mode) .stApp [data-testid="stExpander"] summary span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div.stButton > button,
+        body:has(.v5533-tamil-mode) .stApp div.stButton > button span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div[data-testid="stDownloadButton"] button,
+        body:has(.v5533-tamil-mode) .stApp div[data-testid="stDownloadButton"] button span:not([class*="material"]),
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_gemini_panel p,
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_plantnet_panel p,
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {
+            font-size: 1rem !important;
+            line-height: 1.5 !important;
+        }
+
+        body:has(.v5533-tamil-mode) .stApp div.st-key-v5512_photo_panel h3 {
+            font-size: 1.08rem !important;
+            line-height: 1.3 !important;
+        }
+
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+if language == "English":
+    st.markdown(
+        """
+        <style>
+        .stApp p,
+        .stApp li,
+        .stApp small,
+        .stApp [data-testid="stCaptionContainer"] *,
+        .stApp [data-testid="stWidgetLabel"],
+        .stApp [data-testid="stMarkdownContainer"] p {
+            font-size: 1.05rem !important;
+            line-height: 1.55 !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 if language == "தமிழ்":
     st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
-else:
     st.caption(
-        "Discover plants around you. "
-        "Upload a photograph to explore the plant."
+        "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
     )
-
-st.caption(
-    "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
-    if language == "தமிழ்"
-    else
-    "📱 On mobile, choose Camera from the photo picker if your device offers that option."
-)
+else:
+    with st.container(key="v5513_english_intro"):
+        st.caption(
+            "Discover plants around you. "
+            "Upload a photograph to explore the plant."
+        )
+        st.caption(
+            "📱 On mobile, choose Camera from the photo picker if your device offers that option."
+        )
 
 st.divider()
 
 
 @st.cache_resource
 def get_client():
+    """Create Gemini client from environment or Streamlit-managed secrets."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        try:
+            api_key = st.secrets.get("GEMINI_API_KEY", "")
+            api_key = api_key.strip() if isinstance(api_key, str) else ""
+        except Exception:
+            api_key = ""
+
+    if not isinstance(api_key, str) or not api_key.strip():
+        raise RuntimeError("Gemini API key is not configured.")
 
     return genai.Client(
-        api_key=os.environ["GEMINI_API_KEY"],
+        api_key=api_key.strip(),
         http_options=types.HttpOptions(
             retry_options=types.HttpRetryOptions(
                 attempts=2,
@@ -412,7 +1658,7 @@ def get_client():
 
 # V5.3: Lazy, cached Paar English-to-Tamil translator.
 # The model is downloaded from its official Hugging Face repository
-# only when an unknown PlantNet description needs Tamil translation.
+# only when a Tamil PlantNet result needs English-to-Tamil display translation.
 
 @st.cache_resource
 def _v53_load_paar_runtime():
@@ -421,12 +1667,52 @@ def _v53_load_paar_runtime():
 
     model_snapshot = snapshot_download(
         repo_id="udgamlabs/Paar-en-ta",
+        revision="c04e161",  # Verified Hugging Face model revision; avoid floating main.
         allow_patterns=["config.json", "ct2-int8/*"]
     )
 
     return load_paar(
         Path(model_snapshot) / "ct2-int8"
     )
+
+
+def _v55_paar_tamil_display(text_value):
+    """Translate short English display text locally; cache only successful output."""
+    if not isinstance(text_value, str) or not text_value.strip():
+        return text_value if isinstance(text_value, str) else ""
+    original = text_value.strip()
+    if len(original) > 600:
+        return original
+
+    translation_cache = st.session_state.setdefault(
+        "_v55_paar_tamil_display_cache", {}
+    )
+    if original in translation_cache:
+        return translation_cache[original]
+
+    try:
+        tokenizer, translator = _v53_load_paar_runtime()
+        translated = translate_short_text(
+            original, tokenizer, translator,
+            max_characters=600, max_sentences=8
+        )
+        translated_text = translated.get("text", "").strip()
+        has_tamil_script = bool(re.search(r"[\u0B80-\u0BFF]", translated_text))
+        has_unknown_tokens = "⁇" in translated_text or "<unk>" in translated_text.lower()
+        if (
+            translated.get("status") == "translated"
+            and translated_text
+            and has_tamil_script
+            and not has_unknown_tokens
+        ):
+            if len(translation_cache) >= 100:
+                translation_cache.clear()
+            translation_cache[original] = translated_text
+            return translated_text
+    except Exception:
+        pass
+    # Do not cache failures: a later rerun may succeed after a transient model download issue.
+    return original
 
 
 # GEMINI RESPONSE VALIDATION
@@ -448,7 +1734,32 @@ TEXT_FIELDS = [
 LIST_FIELDS = ["quick_facts", "scientific_references"]
 
 
-def validate_plant_result(data):
+def clean_tamil_generated_text(value):
+    """Remove obvious tokenizer/script artefacts without altering botanical names."""
+    if not isinstance(value, str):
+        return value
+
+    value = re.sub(
+        r"<\s*(?:bos|eos|pad|unk|s|/s)\s*>\s*\d*",
+        "",
+        value,
+        flags=re.IGNORECASE,
+    )
+    # The observed Devanagari-Pa substitution maps unambiguously to Tamil ப.
+    value = value.replace("प", "ப")
+    value = re.sub(r"[\u0900-\u097F]", "", value)
+
+    # Remove one stray Latin character embedded within a Tamil word only.
+    value = re.sub(
+        r"(?<=[\u0B80-\u0BFF])[A-Za-z](?=[\u0B80-\u0BFF])",
+        "",
+        value,
+    )
+    value = re.sub(r"[ \t]{2,}", " ", value)
+    return value.strip()
+
+
+def validate_plant_result(data, output_language="English"):
 
     if not isinstance(data, dict) or not data:
         raise ValueError("AI response must be a non-empty JSON object.")
@@ -486,24 +1797,117 @@ def validate_plant_result(data):
 
     result["quick_facts"] = result["quick_facts"][:3]
 
+    if output_language == "Tamil":
+        # Preserve Latin botanical identifiers and exact reference titles.
+        protected_fields = {"scientific_name", "plant_family", "scientific_references"}
+
+        def clean_nested_text(value):
+            if isinstance(value, str):
+                return clean_tamil_generated_text(value)
+            if isinstance(value, list):
+                return [clean_nested_text(item) for item in value]
+            if isinstance(value, dict):
+                return {key: clean_nested_text(item) for key, item in value.items()}
+            return value
+
+        for field, value in result.items():
+            if field not in protected_fields:
+                result[field] = clean_nested_text(value)
+
     return result
 
 
-# GEMINI-TO-PLANTNET FALLBACK ELIGIBILITY
+# GEMINI IDENTIFICATION STATUS
+# This status is derived from the existing Gemini response; it makes no extra API call.
 
+def get_gemini_identification_status(result):
+    """Return a conservative, qualitative status for Gemini's existing plant result."""
+    if not isinstance(result, dict):
+        return "uncertain"
 
-def is_gemini_fallback_eligible(error):
+    def normalise(value):
+        return re.sub(r"\s+", " ", value.strip().casefold()) if isinstance(value, str) else ""
 
-    if isinstance(error, APIError):
-        code = getattr(error, "code", None)
-        return code == 429 or (
-            isinstance(code, int) and 500 <= code < 600
+    common_name = normalise(result.get("common_name"))
+    scientific_name = normalise(result.get("scientific_name"))
+    plant_type = normalise(result.get("plant_type"))
+
+    no_plant_markers = {
+        "no plant identified",
+        "தாவரம் அடையாளம் காணப்படவில்லை",
+        "தாவரத்தை அடையாளம் காண முடியவில்லை",
+    }
+    not_applicable = {"not applicable", "பொருந்தாது"}
+    if (
+        common_name in no_plant_markers
+        or (
+            scientific_name in not_applicable
+            and plant_type in not_applicable
         )
+    ):
+        return "not_identified"
 
-    if isinstance(error, httpx.TransportError):
-        return True
+    uncertain_markers = {
+        "uncertain",
+        "unknown",
+        "information unavailable.",
+        "not available",
+        "தெளிவற்றது",
+        "உறுதியற்றது",
+        "தெரியவில்லை",
+    }
+    if (
+        scientific_name in uncertain_markers
+        or common_name in uncertain_markers
+        or not scientific_name
+        or scientific_name in not_applicable
+    ):
+        return "uncertain"
 
-    return False
+    return "preliminary"
+
+
+def render_gemini_identification_status(result, output_language):
+    """Show a concise bilingual status without changing the identification result."""
+    status = get_gemini_identification_status(result)
+
+    if output_language == "தமிழ்":
+        messages = {
+            "preliminary": (
+                "அடையாள நிலை: ஆரம்பநிலை அடையாளம்",
+                "பதிவேற்றிய புகைப்படத்தின் அடிப்படையில் Gemini AI இந்தத் தாவரத்தைச் சாத்தியமான அடையாளமாகப் பரிந்துரைக்கிறது. இது உறுதிப்படுத்தப்பட்ட தாவரவியல் அடையாளம் அல்ல.",
+            ),
+            "uncertain": (
+                "அடையாள நிலை: உறுதியற்றது",
+                "இந்தப் புகைப்படத்தில் உள்ள விவரங்கள் மூலம் தாவரத்தை நம்பகமாக அடையாளம் காண முடியாமல் இருக்கலாம். தெளிவான இலை, பூ அல்லது முழுத் தாவரப் புகைப்படம் உதவக்கூடும்.",
+            ),
+            "not_identified": (
+                "அடையாள நிலை: தாவரம் அடையாளம் காணப்படவில்லை",
+                "இந்தப் புகைப்படத்தின் அடிப்படையில் தாவரத்தை அடையாளம் காண முடியவில்லை. தாவரம் தெளிவாகத் தெரியும் மற்றொரு புகைப்படத்தை முயற்சிக்கவும்.",
+            ),
+        }
+    else:
+        messages = {
+            "preliminary": (
+                "Identification status: Preliminary identification",
+                "Gemini AI suggests this plant as a possible identification based on the uploaded photograph. This is not a confirmed botanical identification.",
+            ),
+            "uncertain": (
+                "Identification status: Uncertain",
+                "The available visual details may not be sufficient for reliable identification. A clearer photo of the leaves, flowers or whole plant may help.",
+            ),
+            "not_identified": (
+                "Identification status: Plant not identified",
+                "The plant could not be identified from this photograph. Try another photo in which the plant is clearly visible.",
+            ),
+        }
+
+    title, message = messages[status]
+    if status == "preliminary":
+        st.info(f"**{title}**\n\n{message}")
+    else:
+        st.warning(f"**{title}**\n\n{message}")
+
 
 
 # GEMINI IDENTIFICATION
@@ -560,7 +1964,7 @@ def identify_plant(image, output_language):
     - When output_language is Tamil, use clear, natural, simple Tamil suitable for the general public.
     - Do not leave explanations, descriptions, quick facts, characteristics, habitat, uses, toxicity, safety, evidence summaries or limitations in English when Tamil is requested.
     - Keep scientific names, Latin botanical family names, author names, exact publication titles, DOI identifiers and URLs unchanged.
-    - Translate common names and plant type into Tamil when a reliable Tamil equivalent is known; never invent a Tamil name.
+    - For common_name in Tamil, use the complete, standard Tamil vernacular name when known; do not shorten, truncate or mix scripts inside a Tamil word. If no reliable Tamil vernacular name is known, retain the source common name rather than inventing one.
     - Keep the JSON keys exactly as provided; translate the values only.
     - Keep identification to 2 short sentences.
     - Give exactly 3 quick facts.
@@ -665,7 +2069,7 @@ def identify_plant(image, output_language):
     except (json.JSONDecodeError, TypeError):
         raise ValueError("Gemini returned an invalid or empty JSON response.")
 
-    return validate_plant_result(parsed_data)
+    return validate_plant_result(parsed_data, output_language=output_language)
 
 
 
@@ -709,7 +2113,7 @@ def _v53_match_profile(scientific_name, profile_data):
     )
     return profiles_by_name.get(canonical_name)
 
-def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
+def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg", output_language="English"):
 
     api_key = st.secrets.get("PLANTNET_API_KEY", "")
 
@@ -722,10 +2126,16 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
         "images": (filename, image_bytes, mime_type)
     }
 
+    # PlantNet language catalogue verification was temporary admin diagnostics.
+    # Use its established English response; Tamil names are resolved by the app's
+    # curated/GBIF/Gemini display-name hierarchy without an extra API request.
+    plantnet_language = "en"
+
     params = {
         "api-key": api_key.strip(),
-        "lang": "en",
-        "nb-results": 3
+        "lang": plantnet_language,
+        "nb-results": 3,
+        "include-related-images": "true"
     }
 
     response = requests.post(
@@ -805,12 +2215,27 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
         else:
             profile_match_name = " ".join(profile_match_name.strip().split())
 
+        # PlantNet returns visually similar reference photos only when
+        # include-related-images=true. Preserve the original metadata so
+        # the UI can show the image and its required contributor/license credit.
+        related_images = item.get("images", [])
+        if not isinstance(related_images, list):
+            related_images = []
+
+        gbif_data = item.get("gbif", {})
+        gbif_id = (
+            str(gbif_data.get("id", "")).strip()
+            if isinstance(gbif_data, dict) else ""
+        )
+
         candidates.append({
             "scientific_name": scientific_name.strip(),
             "profile_match_name": profile_match_name,
             "common_names": common_names,
             "family": family_name.strip(),
-            "confidence": confidence
+            "confidence": confidence,
+            "gbif_id": gbif_id,
+            "reference_images": related_images[:3]
         })
 
     if not candidates:
@@ -832,6 +2257,15 @@ def identify_with_plantnet(image_bytes, filename, mime_type="image/jpeg"):
 
 # GBIF VERIFICATION WITH SYNONYM RESOLUTION
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def _v55_cached_gbif_description(taxon_key):
+    """Cache GBIF descriptions by taxon key to avoid repeated rerun lookups."""
+    if not taxon_key:
+        return None
+    return fetch_gbif_description(taxon_key)
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
 def verify_plant_name(name):
 
     url = "https://api.gbif.org/v1/species/match"
@@ -909,6 +2343,109 @@ def verify_plant_name(name):
         "original_status": status,
         "confidence": confidence
     }
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_gbif_tamil_vernacular_name(scientific_name):
+    """Return a GBIF-recorded Tamil vernacular name when one is available."""
+    if not isinstance(scientific_name, str) or not scientific_name.strip():
+        return ""
+
+    try:
+        match_response = requests.get(
+            "https://api.gbif.org/v1/species/match",
+            params={"name": scientific_name.strip(), "kingdom": "Plantae"},
+            timeout=12,
+        )
+        match_response.raise_for_status()
+        match = match_response.json()
+
+        taxon_key = match.get("acceptedUsageKey") or match.get("usageKey")
+        if not taxon_key:
+            return ""
+
+        names_response = requests.get(
+            f"https://api.gbif.org/v1/species/{taxon_key}/vernacularNames",
+            params={"language": "ta"},
+            timeout=12,
+        )
+        names_response.raise_for_status()
+        names = names_response.json().get("results", [])
+
+        tamil_names = [
+            item.get("vernacularName", "").strip()
+            for item in names
+            if isinstance(item, dict)
+            and isinstance(item.get("vernacularName"), str)
+            and item.get("vernacularName", "").strip()
+            and re.search(r"[\u0B80-\u0BFF]", item.get("vernacularName", ""))
+        ]
+        if not tamil_names:
+            return ""
+
+        preferred = next(
+            (
+                item.get("vernacularName", "").strip()
+                for item in names
+                if isinstance(item, dict)
+                and item.get("preferred") is True
+                and isinstance(item.get("vernacularName"), str)
+                and item.get("vernacularName", "").strip() in tamil_names
+            ),
+            "",
+        )
+        return preferred or tamil_names[0]
+    except Exception:
+        # Common-name lookup is supplementary; never block plant identification.
+        return ""
+
+
+def resolve_tamil_common_name(common_name, scientific_name):
+    """Prefer curated/GBIF Tamil names; otherwise preserve a genuine Tamil name."""
+    curated_names = {
+        "justicia adhatoda": "ஆடாதோடை",
+        "adhatoda vasica": "ஆடாதோடை",
+        "azadirachta indica": "வேம்பு",
+        "ocimum tenuiflorum": "துளசி",
+        "ocimum sanctum": "துளசி",
+        "aloe vera": "கற்றாழை",
+        "mangifera indica": "மாமரம்",
+        "moringa oleifera": "முருங்கை",
+        "piper betle": "வெற்றிலை",
+        "murraya koenigii": "கறிவேப்பிலை",
+        "psidium guajava": "கொய்யா",
+        "zingiber officinale": "இஞ்சி",
+        "citrus limon": "எலுமிச்சை",
+        "carica papaya": "பப்பாளி",
+        "punica granatum": "மாதுளை",
+        "hibiscus rosa-sinensis": "செம்பருத்தி",
+        "mentha spicata": "புதினா",
+        "tamarindus indica": "புளியமரம்",
+    }
+
+    normalized_scientific = " ".join(
+        re.sub(r"\*|\(.*?\)", "", str(scientific_name or "")).split()[:2]
+    ).lower()
+
+    if normalized_scientific in curated_names:
+        return curated_names[normalized_scientific]
+
+    gbif_name = get_gbif_tamil_vernacular_name(scientific_name)
+    if gbif_name:
+        return gbif_name
+
+    source_name = str(common_name or "").strip()
+    if not source_name:
+        return "தமிழ்ப் பொதுப்பெயர் கிடைக்கவில்லை"
+
+    # Keep a Tamil name already supplied by Gemini, but remove an English
+    # parenthetical alias so the Tamil display remains clean.
+    tamil_part = re.sub(r"\s*\([^)]*[A-Za-z][^)]*\)\s*$", "", source_name).strip()
+    if re.search(r"[\u0B80-\u0BFF]", tamil_part) and not re.search(r"[A-Za-z]", tamil_part):
+        return tamil_part
+
+    # No verified Tamil equivalent: show the source name transparently.
+    return f"தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை · {source_name}"
 
 
 
@@ -1114,6 +2651,7 @@ def is_quality_publication(publication, abstract_match):
     return True
 
 
+@st.cache_data(ttl=21600, show_spinner=False)
 def search_scientific_publications(scientific_name, max_results=3):
 
     import xml.etree.ElementTree as ET
@@ -1472,6 +3010,11 @@ def translate_publication_display_value(value):
 
 def show_publication_results(data):
 
+    # Treat publication metadata as untrusted optional data. A malformed record
+    # must not interrupt the already-rendered Gemini plant analysis.
+    if not isinstance(data, dict):
+        data = {}
+
     st.divider()
     st.subheader(
         "📚 அறிவியல் வெளியீடுகள்"
@@ -1479,35 +3022,36 @@ def show_publication_results(data):
         else "📚 Scientific Publications"
     )
 
-    st.caption(
-        (
-            "PubMed மற்றும் Crossref தரவுத்தளங்களிலிருந்து வெளியீட்டுத் தகவல்கள் பெறப்பட்டுள்ளன. "
-            "இந்தப் பதிவுகள் குறிப்பிட்ட கூற்றுகளுக்கு ஆதரவாக உள்ளனவா என்பது மதிப்பீடு செய்யப்படவில்லை."
-            if language == "தமிழ்"
-            else
-            "Publication metadata retrieved from PubMed and Crossref. "
-            "These records have not been assessed for support of specific claims."
-        )
-    )
-
-    st.caption(
-        "வெளியீட்டு இணையதளங்கள் வேறு தளங்களுக்கு திருப்பிவிடப்படலாம்; "
-        "இறுதியாகத் திறக்கப்படும் தளத்தின் பாதுகாப்பை இந்தச் செயலி உறுதி செய்ய முடியாது."
+    st.info(
+        "PubMed/Crossref தகவல்கள் மட்டுமே; ஆதார வலிமையும் வெளி இணைப்புகளின் பாதுகாப்பும் தனியாக உறுதி செய்யப்படவில்லை."
         if language == "தமிழ்"
         else
-        "External publication pages may redirect to other websites; "
-        "this app cannot guarantee the safety of the final destination."
+        "PubMed/Crossref metadata only; claim support and external-link safety are not independently verified."
     )
 
-    publications = data.get("publications", [])
+    raw_publications = data.get("publications", [])
+    publications = (
+        [item for item in raw_publications if isinstance(item, dict)]
+        if isinstance(raw_publications, list)
+        else []
+    )
 
     sources = data.get("sources_checked", [])
-    if sources:
+    if isinstance(sources, str):
+        sources_text = sources
+    elif isinstance(sources, (list, tuple, set)):
+        sources_text = ", ".join(
+            str(item) for item in sources if item is not None
+        )
+    else:
+        sources_text = ""
+
+    if sources_text:
         st.write(
             "**சரிபார்க்கப்பட்ட ஆதாரங்கள்:**"
             if language == "தமிழ்"
             else "**Sources checked:**",
-            ", ".join(sources)
+            sources_text
         )
 
     if not publications:
@@ -1580,6 +3124,8 @@ def show_publication_results(data):
             )
 
             abstract = publication.get("abstract", "")
+            if not isinstance(abstract, str):
+                abstract = str(abstract) if abstract is not None else ""
 
             if abstract and abstract != "Abstract not available.":
                 st.write(
@@ -1587,24 +3133,12 @@ def show_publication_results(data):
                     if language == "தமிழ்"
                     else "**Research abstract:**"
                 )
-                st.write(abstract[:1500])
-
-                if len(abstract) > 1500:
-                    st.caption(
-                        "காட்சிக்காக ஆய்வுச் சுருக்கம் சுருக்கப்பட்டுள்ளது."
-                        if language == "தமிழ்"
-                        else "Abstract shortened for display."
-                    )
-
+                with st.container(key=f"v5516_publication_abstract_{index}"):
+                    st.write(abstract)
                 st.caption(
-                    (
-                        "ஆய்வுச் சுருக்கம் வெளியீட்டுத் தரவுத்தளத்திலிருந்து பெறப்பட்டது; "
-                        "இது தனியாக மதிப்பீடு செய்யப்படவில்லை."
-                        if language == "தமிழ்"
-                        else
-                        "Abstract provided by the publication database; "
-                        "not independently assessed."
-                    )
+                    "சுருக்கம் மூன்று வரிகளில் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
+                    if language == "தமிழ்"
+                    else "Abstract is limited to three lines; open the original publication for the full text."
                 )
             else:
                 st.caption(
@@ -1627,14 +3161,14 @@ def show_publication_results(data):
                     else f"[Open publication record]({url})"
                 )
             else:
-                st.caption(
+                st.info(
                     "வெளியீட்டு இணைப்பு கிடைக்கவில்லை அல்லது சரிபார்க்கப்படவில்லை."
                     if language == "தமிழ்"
                     else "Publication link unavailable or not validated."
                 )
 
             if not publication.get("claim_support_assessed", False):
-                st.caption(
+                st.info(
                     (
                         "குறிப்பிட்ட மருத்துவ, உணவுப் பயன்பாடு அல்லது நச்சுத்தன்மைக் கூற்றுகளுக்கான "
                         "ஆதரவு மதிப்பீடு செய்யப்படவில்லை."
@@ -1791,7 +3325,7 @@ def _v55_export_text(value):
     return ""
 
 
-def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety, language):
+def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety, language, provider="Gemini"):
     from PIL import ImageDraw, ImageFont
     import os
 
@@ -1815,7 +3349,9 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     latin_body = ImageFont.truetype(latin_path, body_size, layout_engine=layout)
     latin_small = ImageFont.truetype(latin_path, small_size, layout_engine=layout)
 
-    if is_tamil:
+    # Load the Tamil font whenever available, even for an English export.
+    # A saved result can contain a Tamil common name or mixed-script text.
+    if tamil_path and os.path.isfile(tamil_path):
         tamil_title = ImageFont.truetype(tamil_path, title_size, layout_engine=layout)
         tamil_body = ImageFont.truetype(tamil_path, body_size, layout_engine=layout)
         tamil_small = ImageFont.truetype(tamil_path, small_size, layout_engine=layout)
@@ -1825,8 +3361,16 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
     width = 1080
     margin = 75
     text_width = width - 2 * margin
+    # Use a generous working canvas; the exported card is cropped to the
+    # measured content height below, so long text cannot cut off the footer.
     poster = Image.new("RGB", (width, 12000), "#f5f8f1")
     draw = ImageDraw.Draw(poster)
+    # Preserve the original white card surface; its final outline is drawn
+    # after the content height is measured.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, poster.height - 35),
+        radius=34, fill="white", outline="white", width=1
+    )
 
     def is_tamil_char(char):
         return 0x0B80 <= ord(char) <= 0x0BFF
@@ -1854,12 +3398,16 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
 
     def draw_mixed(text, x, y, latin_font, tamil_font, fill):
         cursor = x
-        max_height = 0
-        for run, font, script in get_runs(text, latin_font, tamil_font):
-            box = draw.textbbox((cursor, y), run, font=font, language=script)
-            draw.text((cursor, y), run, font=font, fill=fill, language=script)
+        runs = get_runs(text, latin_font, tamil_font)
+        if not runs:
+            return 0
+        max_ascent = max(font.getmetrics()[0] for _, font, _ in runs)
+        max_height = max(font.getmetrics()[0] + font.getmetrics()[1] for _, font, _ in runs)
+        baseline_y = y + max_ascent
+        for run, font, script in runs:
+            draw.text((cursor, baseline_y), run, font=font, fill=fill,
+                      language=script, anchor="ls")
             cursor += font.getlength(run, language=script)
-            max_height = max(max_height, box[3] - box[1])
         return max_height
 
     def wrap_mixed(value, latin_font, tamil_font, max_width):
@@ -1875,7 +3423,19 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             else:
                 if current:
                     lines.append(current)
-                current = word
+                if mixed_width(word, latin_font, tamil_font) <= max_width:
+                    current = word
+                else:
+                    # Split unusually long unbroken tokens instead of clipping the PNG edge.
+                    piece = ""
+                    for char in word:
+                        trial = piece + char
+                        if piece and mixed_width(trial, latin_font, tamil_font) > max_width:
+                            lines.append(piece)
+                            piece = char
+                        else:
+                            piece = trial
+                    current = piece
         if current:
             lines.append(current)
         return lines
@@ -1888,9 +3448,17 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
             y += max(line_height, actual_height + gap)
         return y
 
-    draw.rounded_rectangle((35, 35, 1045, 11965), radius=34, fill="white", outline="#d6e3d1", width=4)
-    y = 65
-    y = draw_wrapped("PLANT EXPLORER AI", margin, y, latin_small, tamil_small, "#46634a", text_width)
+    # Minimal botanical identity: no oversized banner, just a quiet brand line.
+    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
+    draw_wrapped(
+        export_brand, margin, 62, latin_small, tamil_small,
+        "#315B3A", text_width
+    )
+    draw.line(
+        (margin, 105, width - margin, 105),
+        fill="#D6E3D1", width=3
+    )
+    y = 135
 
     if image_bytes:
         from io import BytesIO
@@ -1905,10 +3473,78 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         y = draw_wrapped(scientific_name, margin, y + 4, latin_small, tamil_small, "#53645a", text_width)
 
     y += 18
-    for fact in (facts or []):
-        # A normal hyphen avoids unsupported decorative bullet glyphs.
-        y = draw_wrapped("- " + str(fact), margin + 8, y, latin_body, tamil_body, "#34463a", text_width - 16, 13)
-        y += 5
+    if provider == "PlantNet":
+        for index, fact in enumerate(list(facts or [])[:3], start=1):
+            parts = [part.strip() for part in str(fact).split(" | ") if part.strip()]
+            rank = parts[0] if parts else (f"பரிந்துரை {index}" if is_tamil else f"Suggestion {index}")
+            score = next((p for p in parts if ("மதிப்பெண்:" in p or "Match score:" in p)), "")
+            details = [p for p in parts[1:] if p != score]
+            card_top = y
+            detail_lines = sum(len(wrap_mixed(item, latin_body, tamil_body, text_width - 90)) for item in details)
+            score_lines = len(wrap_mixed(score, latin_small, tamil_small, text_width - 90)) if score else 0
+            card_height = 34 + (small_size + 15) + detail_lines * (body_size + 13) + score_lines * (small_size + 12) + 24
+            draw.rounded_rectangle((margin - 12, card_top, width - margin + 12, card_top + card_height), radius=20, fill="#f3f8f0", outline="#cbdcc6", width=3)
+            draw_wrapped(rank, margin + 18, card_top + 18, latin_small, tamil_small, "#315b36", text_width - 36, 10)
+            detail_y = card_top + 18 + small_size + 15
+            for item in details:
+                detail_y = draw_wrapped(item, margin + 18, detail_y, latin_body, tamil_body, "#34463a", text_width - 36, 10)
+            if score:
+                score_top = card_top + card_height - (len(wrap_mixed(score, latin_small, tamil_small, text_width - 90)) * (small_size + 12)) - 15
+                draw.rounded_rectangle((margin + 10, score_top - 5, width - margin - 10, card_top + card_height - 10), radius=12, fill="#e5f1df")
+                for line in wrap_mixed(score, latin_small, tamil_small, text_width - 90):
+                    draw_mixed(line, margin + 25, score_top, latin_small, tamil_small, "#244b2c")
+                    score_top += small_size + 12
+            y = card_top + card_height + 18
+    else:
+        # Match the PDF's numbered botanical information cards for Gemini.
+        for index, fact in enumerate(list(facts or [])[:4], start=1):
+            fact_text = str(fact or "").strip()
+            if not fact_text:
+                continue
+            fact_lines = wrap_mixed(
+                fact_text, latin_body, tamil_body, text_width - 106
+            )
+            card_height = (
+                34 + max(1, len(fact_lines)) * (body_size + 13) + 28
+            )
+            card_top = y
+            draw.rounded_rectangle(
+                (margin - 12, card_top, width - margin + 12, card_top + card_height),
+                radius=20, fill="#f3f8f0", outline="#cbdcc6", width=3
+            )
+            # Vertically centre the number badge against the visible text block.
+            body_line_height = max(
+                latin_body.getmetrics()[0] + latin_body.getmetrics()[1],
+                tamil_body.getmetrics()[0] + tamil_body.getmetrics()[1]
+                if tamil_body else 0
+            ) + 13
+            visible_fact_lines = min(len(fact_lines), 3)
+            fact_block_height = max(body_line_height, visible_fact_lines * body_line_height)
+            badge_height = 54
+            badge_top = card_top + 16 + max(0, (fact_block_height - badge_height) / 2)
+            badge_top = min(badge_top, card_top + card_height - badge_height - 8)
+            draw.rounded_rectangle(
+                (margin + 8, badge_top, margin + 66, badge_top + badge_height),
+                radius=12, fill="#e2eedb"
+            )
+            number_line_height = max(
+                latin_small.getmetrics()[0] + latin_small.getmetrics()[1],
+                tamil_small.getmetrics()[0] + tamil_small.getmetrics()[1]
+                if tamil_small else 0
+            )
+            number_top = badge_top + max(0, (badge_height - number_line_height) / 2)
+            draw_wrapped(
+                f"{index:02d}", margin + 20, number_top,
+                latin_small, tamil_small, "#315b36", 42, 8
+            )
+            detail_y = card_top + 16
+            for line in fact_lines[:3]:
+                actual_height = draw_mixed(
+                    line, margin + 88, detail_y,
+                    latin_body, tamil_body, "#34463a"
+                )
+                detail_y += max(body_line_height, actual_height + 13)
+            y = card_top + card_height + 16
 
     if not safety:
         safety = ("புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்." if is_tamil else "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification.")
@@ -1922,17 +3558,33 @@ def _v55_make_plant_png(image_bytes, common_name, scientific_name, facts, safety
         safety_y += small_size + 20
 
     y += safety_height + 55
-    footer = "Educational information - AI identification may be incorrect"
+    footer = (
+        "கல்வி நோக்கத்திற்கான தகவல் - AI அடையாளம் காணுதல் தவறாக இருக்கலாம்"
+        if is_tamil else
+        "Educational information - AI identification may be incorrect"
+    )
     y = draw_wrapped(footer, margin, y, latin_small, tamil_small, "#526456", text_width)
 
-    final_height = min(max(y + 55, 700), 11950)
-    poster = poster.crop((0, 0, width, final_height))
+    final_height = max(y + 75, 900)
+    # Expand the working image if unusually long content exceeds its initial
+    # canvas, then draw the complete border against the final dimensions.
+    if final_height > poster.height:
+        expanded = Image.new("RGB", (width, final_height), "#f5f8f1")
+        expanded.paste(poster, (0, 0))
+        poster = expanded
+    else:
+        poster = poster.crop((0, 0, width, final_height))
+    draw = ImageDraw.Draw(poster)
+    draw.rounded_rectangle(
+        (35, 35, width - 35, final_height - 35),
+        radius=34, fill=None, outline="#d6e3d1", width=4
+    )
     output = BytesIO()
     poster.save(output, format="PNG", optimize=True)
     return output.getvalue()
 
 
-def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety, language):
+def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety, language, provider="Gemini"):
     from PIL import ImageDraw, ImageFont
     import os
 
@@ -2014,19 +3666,16 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
     def draw_mixed(text, x, y, key, fill):
         cursor = x
-        max_height = 0
-
-        for run, font, script in get_runs(text, key):
-            box = draw.textbbox(
-                (cursor, y), run, font=font, language=script
-            )
-            draw.text(
-                (cursor, y), run, font=font,
-                fill=fill, language=script
-            )
+        runs = get_runs(text, key)
+        if not runs:
+            return 0
+        max_ascent = max(font.getmetrics()[0] for _, font, _ in runs)
+        max_height = max(font.getmetrics()[0] + font.getmetrics()[1] for _, font, _ in runs)
+        baseline_y = y + max_ascent
+        for run, font, script in runs:
+            draw.text((cursor, baseline_y), run, font=font,
+                      fill=fill, language=script, anchor="ls")
             cursor += font.getlength(run, language=script)
-            max_height = max(max_height, box[3] - box[1])
-
         return max_height
 
     def wrap_mixed(text, key, max_width):
@@ -2088,20 +3737,18 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
         return y
 
-    draw.rounded_rectangle(
-        (35, 35, width - 35, height - 35),
-        radius=32, fill="white", outline="#d6e3d1", width=4
-    )
-
     margin = 90
-    y = 75
-
-    y = wrapped(
-        "PLANT EXPLORER AI", "small",
-        margin, y, width - 2 * margin,
-        "#46634a", max_lines=1
+    # Minimal botanical identity: no oversized banner, just a quiet brand line.
+    export_brand = "தாவர ஆராய்ச்சி AI" if is_tamil else "PLANT EXPLORER AI"
+    wrapped(
+        export_brand, "small", margin, 62,
+        width - 2 * margin, "#315B3A", max_lines=1
     )
-    y += 25
+    draw.line(
+        (margin, 105, width - margin, 105),
+        fill="#D6E3D1", width=3
+    )
+    y = 135
 
     if image_bytes:
         photo = Image.open(BytesIO(image_bytes)).convert("RGB")
@@ -2128,20 +3775,69 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
 
     y += 22
 
-    heading = "முக்கியத் தகவல்கள்" if is_tamil else "Key information"
-    y = wrapped(
-        heading, "heading", margin, y,
-        width - 2 * margin, "#46634a", max_lines=1
-    )
+    heading = ("முக்கியப் பரிந்துரைகள்" if is_tamil else "Ranked suggestions") if provider == "PlantNet" else ("முக்கியத் தகவல்கள்" if is_tamil else "Key information")
+    y = wrapped(heading, "heading", margin, y, width - 2 * margin, "#46634a", max_lines=1)
     y += 8
 
-    for fact in list(facts or [])[:4]:
-        y = wrapped(
-            "- " + str(fact), "body",
-            margin + 12, y, width - 2 * margin - 24,
-            "#34463a", line_gap=9, max_lines=3
-        )
-        y += 8
+    if provider == "PlantNet":
+        for index, fact in enumerate(list(facts or [])[:3], start=1):
+            parts = [part.strip() for part in str(fact).split(" | ") if part.strip()]
+            rank = parts[0] if parts else (f"பரிந்துரை {index}" if is_tamil else f"Suggestion {index}")
+            score = next((p for p in parts if ("மதிப்பெண்:" in p or "Match score:" in p)), "")
+            details = [p for p in parts[1:] if p != score]
+            card_top = y
+            detail_lines = sum(len(wrap_mixed(item, "body", width - 2 * margin - 90)) for item in details)
+            score_lines = len(wrap_mixed(score, "small", width - 2 * margin - 90)) if score else 0
+            card_height = 30 + line_height("small", 8) + detail_lines * line_height("body", 8) + score_lines * line_height("small", 8) + 30
+            draw.rounded_rectangle((margin - 15, card_top, width - margin + 15, card_top + card_height), radius=18, fill="#f3f8f0", outline="#cbdcc6", width=3)
+            wrapped(rank, "small", margin + 18, card_top + 15, width - 2 * margin - 36, "#315b36", max_lines=1)
+            detail_y = card_top + 15 + line_height("small", 8)
+            for item in details:
+                detail_y = wrapped(item, "body", margin + 18, detail_y, width - 2 * margin - 36, "#34463a", line_gap=7, max_lines=2)
+            if score:
+                score_top = card_top + card_height - line_height("small", 8) - 18
+                draw.rounded_rectangle((margin + 8, score_top - 5, width - margin - 8, card_top + card_height - 8), radius=12, fill="#e5f1df")
+                wrapped(score, "small", margin + 22, score_top, width - 2 * margin - 44, "#244b2c", max_lines=1)
+            y = card_top + card_height + 16
+    else:
+        # Gemini key facts use the same calm botanical card language as
+        # PlantNet's ranked suggestions, while retaining the original content.
+        for index, fact in enumerate(list(facts or [])[:4], start=1):
+            fact_text = str(fact or "").strip()
+            if not fact_text:
+                continue
+            fact_lines = wrap_mixed(fact_text, "body", width - 2 * margin - 92)
+            rendered_lines = min(len(fact_lines), 3) + (1 if len(fact_lines) > 3 else 0)
+            card_height = 34 + max(1, rendered_lines) * line_height("body", 9) + 28
+            card_top = y
+            draw.rounded_rectangle(
+                (margin - 15, card_top, width - margin + 15, card_top + card_height),
+                radius=18, fill="#f3f8f0", outline="#cbdcc6", width=3
+            )
+            number_label = f"{index:02d}"
+            # Vertically centre the number badge against the rendered fact text.
+            body_line_height = line_height("body", 9)
+            visible_fact_lines = min(len(fact_lines), 3)
+            fact_block_height = max(body_line_height, visible_fact_lines * body_line_height)
+            badge_height = 54
+            badge_top = card_top + 16 + max(0, (fact_block_height - badge_height) / 2)
+            badge_top = min(badge_top, card_top + card_height - badge_height - 8)
+            draw.rounded_rectangle(
+                (margin + 8, badge_top, margin + 66, badge_top + badge_height),
+                radius=12, fill="#e2eedb"
+            )
+            number_line_height = line_height("small", 8)
+            number_top = badge_top + max(0, (badge_height - number_line_height) / 2)
+            wrapped(
+                number_label, "small", margin + 20, number_top,
+                42, "#315b36", max_lines=1
+            )
+            wrapped(
+                fact_text, "body", margin + 88, card_top + 16,
+                width - 2 * margin - 106, "#34463a",
+                line_gap=9, max_lines=3
+            )
+            y = card_top + card_height + 16
 
     y += 15
 
@@ -2164,6 +3860,17 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         190, 45 + len(safety_lines) * safety_line_height + 20
     )
 
+    # Extend before drawing the warning so its lower edge cannot be clipped.
+    warning_required_height = safety_top + safety_box_height + 220
+    if warning_required_height > height:
+        expanded_page = Image.new(
+            "RGB", (width, warning_required_height), "#f5f8f1"
+        )
+        expanded_page.paste(page, (0, 0))
+        page = expanded_page
+        height = warning_required_height
+        draw = ImageDraw.Draw(page)
+
     draw.rounded_rectangle(
         (margin - 15, safety_top,
          width - margin + 15, safety_top + safety_box_height),
@@ -2177,18 +3884,53 @@ def _v55_make_plant_pdf(image_bytes, common_name, scientific_name, facts, safety
         )
         safety_y += max(safety_line_height, actual_height + 10)
 
-    footer = (
-        "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
-        "GBIF வகைப்பாட்டுத் தகவல்கள் பதிவேற்றிய புகைப்படத்தை உறுதிப்படுத்துவதில்லை."
-        if is_tamil else
-        "Educational information only. AI identification may be incorrect. "
-        "GBIF taxonomy records do not verify the uploaded photograph."
+    if provider == "PlantNet":
+        # Match the concise educational footer already used in PlantNet PNG.
+        footer = (
+            "கல்வி நோக்கத்திற்கான தகவல் - AI அடையாளம் காணுதல் தவறாக இருக்கலாம்"
+            if is_tamil else
+            "Educational information - AI identification may be incorrect"
+        )
+    else:
+        # Keep the existing, more detailed Gemini PDF disclaimer unchanged.
+        footer = (
+            "கல்வி நோக்கத்திற்கான தகவல். AI அடையாளம் தவறாக இருக்கலாம். "
+            "GBIF வகைப்பாட்டுத் தகவல்கள் பதிவேற்றிய புகைப்படத்தை உறுதிப்படுத்துவதில்லை."
+            if is_tamil else
+            "Educational information only. AI identification may be incorrect. "
+            "GBIF taxonomy records do not verify the uploaded photograph."
+        )
+
+    # Keep the disclaimer below the complete safety warning box.
+    # Extend the PDF page when the warning or disclaimer needs more room.
+    footer_lines = wrap_mixed(
+        footer, "small", width - 2 * margin
+    )[:3]
+    footer_y = safety_top + safety_box_height + 40
+    footer_line_step = line_height("small", 8)
+    required_height = (
+        footer_y + len(footer_lines) * footer_line_step + 100
     )
 
+    if required_height > height:
+        expanded_page = Image.new(
+            "RGB", (width, required_height), "#f5f8f1"
+        )
+        expanded_page.paste(page, (0, 0))
+        page = expanded_page
+        height = required_height
+        draw = ImageDraw.Draw(page)
+
     wrapped(
-        footer, "small", margin, height - 170,
+        footer, "small", margin, footer_y,
         width - 2 * margin, "#68776b",
         line_gap=8, max_lines=3
+    )
+
+    # Draw the page border last so it always surrounds the full content.
+    draw.rounded_rectangle(
+        (35, 35, width - 35, height - 35),
+        radius=32, fill=None, outline="#d6e3d1", width=4
     )
 
     output = BytesIO()
@@ -2336,7 +4078,7 @@ def render_v55_card(title, content, icon="🌿"):
             st.write(display_content)
 
 
-def render_v55_group(title, entries, icon="🌿"):
+def render_v55_group(title, entries, icon="🌿", container_key="v5511_gemini_info_group"):
     visible_entries = []
 
     for section_title, content, section_icon in entries:
@@ -2387,7 +4129,7 @@ def render_v55_group(title, entries, icon="🌿"):
         "Identification Limitations": "அடையாளத்தின் வரம்புகள்",
     }
 
-    with st.container(border=True):
+    with st.container(key=container_key, border=True):
         st.markdown(f"**{icon} {group_title}**")
 
         for section_title, content, section_icon in visible_entries:
@@ -2397,45 +4139,484 @@ def render_v55_group(title, entries, icon="🌿"):
                 else section_title
             )
 
+            st.markdown(f"**{section_icon} {display_section_title}**")
             if isinstance(content, list):
-                st.markdown(f"**{section_icon} {display_section_title}**")
-                for item in content:
+                bullet_items = [
+                    item.strip() for item in content
+                    if isinstance(item, str) and item.strip()
+                ]
+            elif isinstance(content, str) and "\n" in content:
+                bullet_items = [
+                    re.sub(r"^\s*[-•*]\s*", "", item).strip()
+                    for item in content.splitlines()
+                    if item.strip()
+                ]
+            else:
+                bullet_items = []
+
+            if bullet_items:
+                for item in bullet_items:
                     st.markdown(
                         f"- {translate_fixed_display_value(section_title, item)}"
                     )
             else:
-                st.markdown(f"**{section_icon} {display_section_title}**")
                 st.write(
                     translate_fixed_display_value(section_title, content)
                 )
 
 
-# IMAGE UPLOAD
+# IMAGE UPLOAD AND PROVIDER-SPECIFIC RESULT VIEW
 
-st.write(
-    "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
-    if language == "தமிழ்"
-    else "📷 Choose a Plant Photo"
-)
+def _v55_clear_photo_and_results():
+    """Clear the active photo, provider result and related session state."""
+    for state_key in (
+        "identification_image_bytes", "identification_image_name",
+        "identification_image_type", "identification_result",
+        "identification_original_common_name", "identification_provider",
+        "identification_language", "identification_error",
+        "identification_error_provider", "identification_retry_provider",
+        "_v55_png_diagnostic", "_v55_paar_tamil_display_cache",
+    ):
+        st.session_state.pop(state_key, None)
+    for state_key in list(st.session_state.keys()):
+        if str(state_key).startswith("v55_gbif_details_loaded_"):
+            st.session_state.pop(state_key, None)
+    st.session_state["v55_upload_widget_version"] = (
+        int(st.session_state.get("v55_upload_widget_version", 0)) + 1
+    )
 
-uploaded_file = st.file_uploader(
-    "Upload a plant photograph",
-    type=["jpg", "jpeg", "png"],
-    key="plant_photo_upload",
-    label_visibility="collapsed"
-)
+
+def _v55_back_to_upload():
+    """Return to provider choice while keeping the selected photo."""
+    for state_key in (
+        "identification_result", "identification_original_common_name",
+        "identification_provider", "identification_language",
+        "identification_error", "identification_error_provider",
+        "identification_retry_provider", "_v55_png_diagnostic",
+    ):
+        st.session_state.pop(state_key, None)
+    st.session_state["v55_upload_widget_version"] = (
+        int(st.session_state.get("v55_upload_widget_version", 0)) + 1
+    )
+
+
+uploaded_file = None
+if (
+    st.session_state.get("identification_result") is None
+    and not st.session_state.get("identification_error")
+    and not st.session_state.get("identification_retry_provider")
+):
+    st.write(
+        "📷 தாவரப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்"
+        if language == "தமிழ்"
+        else "📷 Choose a Plant Photo"
+    )
+
+    st.caption(
+        "புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு நீங்கள் தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்."
+        if language == "தமிழ்"
+        else "Your photo uploads to this app's hosting service and is sent to your selected provider when you press Identify."
+    )
+    with st.expander(
+        "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
+        else "🔒 Photo privacy and data handling"
+    ):
+        if language == "தமிழ்":
+            st.markdown(
+                "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்: Gemini AI என்றால் Google-க்கும், Pl@ntNet என்றால் Pl@ntNet-க்கும்.\n"
+                "- GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
+                "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க “புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்” என்பதை அழுத்தவும்.\n"
+                "- Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்.\n"
+                "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம். JPG/PNG மட்டும்; அதிகபட்சம் 15 MB; செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
+            )
+        else:
+            st.markdown(
+                "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to the selected provider: Google for Gemini AI or Pl@ntNet for PlantNet.\n"
+                "- GBIF, PubMed and Crossref searches receive plant names/search text only; your photo is not sent to these services.\n"
+                "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
+                "- Google and Pl@ntNet may process data under their own privacy terms.\n"
+                "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
+            )
+
+    _upload_widget_version = int(st.session_state.get("v55_upload_widget_version", 0))
+    uploaded_file = st.file_uploader(
+        "தாவரப் புகைப்படத்தைப் பதிவேற்றவும்" if language == "தமிழ்" else "Upload a plant photograph",
+        type=["jpg", "jpeg", "png"],
+        key=f"plant_photo_upload_{_upload_widget_version}",
+        help=(
+            "JPG அல்லது PNG; அதிகபட்சம் 15 MB." if language == "தமிழ்"
+            else "JPG or PNG only; maximum file size 15 MB."
+        ),
+        label_visibility="collapsed",
+        max_upload_size=15
+    )
+    st.button(
+        "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
+        if language == "தமிழ்"
+        else "🗑️ Clear photo and results",
+        key="v55_clear_photo_results",
+        on_click=_v55_clear_photo_and_results,
+        width="stretch"
+    )
+
+
+
+else:
+    st.button(
+        "← பதிவேற்றத்திற்குத் திரும்பு" if language == "தமிழ்" else "← Back to Upload",
+        key="v55_back_to_upload",
+        on_click=_v55_back_to_upload,
+        width="stretch"
+    )
+    st.button(
+        "🗑️ புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்"
+        if language == "தமிழ்" else "🗑️ Clear photo and results",
+        key="v55_clear_photo_results_result",
+        on_click=_v55_clear_photo_and_results,
+        width="stretch"
+    )
 
 
 def render_botanical_welcome_card():
-    # V5.5.3 — Always-visible botanical welcome card
-    welcome_message = (
-        "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா? கண்டறியலாம்!"
-        if language == "தமிழ்"
-        else "👆 Curious about this plant? Let's discover it!"
-    )
+    # Keep Tamil typography unchanged; match English body text to the intro size.
+    if language == "தமிழ்":
+        welcome_message = "👆 இந்தத் தாவரம் என்னவென்று தெரிந்துகொள்ள ஆர்வமா?"
+        welcome_content = (
+            f'<span style="color:#1F3025 !important;">{welcome_message}'
+            '<br class="v5514-welcome-desktop-break">கண்டறியலாம்!</span>'
+        )
+        welcome_font_size = "1rem"
+    else:
+        welcome_content = (
+            '<span style="color:#1F3025 !important;">'
+            "👆 Curious about this plant?"
+            '<br class="v5514-welcome-mobile-break">'
+            " Let's discover it!</span>"
+        )
+        welcome_font_size = "1.05rem"
 
     st.markdown(
-        f"""
+        re.sub(r"(?m)^ {8}", "", f"""
+        <style>
+            .v5514-welcome-mobile-break {{ display: none; }}
+            .v5514-welcome-desktop-break {{ display: block; }}
+            @media (max-width: 640px) {{
+                .v5514-welcome-mobile-break {{ display: inline; }}
+                .v5514-welcome-desktop-break {{ display: none; }}
+            }}
+        
+
+    /* V5.5.17 mobile-only result hierarchy and compact panel spacing. */
+    @media (max-width: 640px) {{
+        /* Provider results flow continuously below their provider headings. */
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            border: 0 !important;
+            border-color: transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+
+        /* Simple View flows directly under Gemini Identification.
+           Detailed Information and Scientific Publications are standalone expanders. */
+        .stApp div.st-key-v5511_gemini_results div[data-testid="stExpander"] {{
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            margin: 0.35rem 0 !important;
+        }}
+        .stApp div.st-key-v5511_gemini_results div[data-testid="stExpander"] details {{
+            border: 0 !important;
+            background: transparent !important;
+        }}
+
+        /* PlantNet: no shared results frame; retain the top-ranked callout
+           and each individual candidate card as separate bordered cards. */
+        .stApp div.st-key-v5511_plantnet_results div[data-testid="stVerticalBlockBorderWrapper"]:has(.st-key-v5511_plantnet_candidate_grid) {{
+            border: 0 !important;
+            border-color: transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {{
+            border: 1px solid #B8CFAC !important;
+            border-radius: 13px !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            padding: 0.55rem !important;
+            margin: 0.25rem 0 !important;
+        }}
+        /* Center each PlantNet reference image within its own candidate card. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            text-align: center !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] > img,
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {{
+            display: block !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            align-self: center !important;
+            max-width: 100% !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] + div {{
+            text-align: center !important;
+        }}
+
+
+        /* Tighten actual mobile row and vertical-block gaps between Photo,
+           Gemini and PlantNet cards. */
+        /* Compact the three stacked mobile panels at both column and block levels. */
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="stHorizontalBlock"] {{
+            gap: 0 !important;
+            row-gap: 0 !important;
+            column-gap: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] {{
+            padding: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] > div {{
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="stVerticalBlock"] {{
+            gap: 0.25rem !important;
+            row-gap: 0.25rem !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {{
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+    }}
+
+
+    /* V5.5.19 mobile corrections: override the earlier zero-gap/zero-padding
+       rules that were cancelling the card spacing added in V5.5.18. */
+    @media (max-width: 640px) {{
+        .stApp div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+            row-gap: 0.75rem !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_three_panel_layout [data-testid="column"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: 0 0 100% !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel,
+        .stApp div.st-key-v5512_gemini_panel,
+        .stApp div.st-key-v5512_plantnet_panel {{
+            box-sizing: border-box !important;
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0.9rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 16px !important;
+            background: rgba(255,255,255,0.97) !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_gemini_panel > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5512_plantnet_panel > div[data-testid="stVerticalBlock"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            padding: 0.1rem !important;
+            gap: 0.55rem !important;
+            row-gap: 0.55rem !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel h3,
+        .stApp div.st-key-v5512_gemini_panel h3,
+        .stApp div.st-key-v5512_plantnet_panel h3 {{
+            margin: 0 0 0.35rem 0 !important;
+            line-height: 1.35 !important;
+            text-align: left !important;
+        }}
+        .stApp div.st-key-v5512_photo_panel p,
+        .stApp div.st-key-v5512_gemini_panel p,
+        .stApp div.st-key-v5512_plantnet_panel p,
+        .stApp div.st-key-v5512_photo_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_gemini_panel [data-testid="stCaptionContainer"],
+        .stApp div.st-key-v5512_plantnet_panel [data-testid="stCaptionContainer"] {{
+            margin-top: 0.15rem !important;
+            margin-bottom: 0.45rem !important;
+            line-height: 1.48 !important;
+            text-align: left !important;
+            overflow-wrap: anywhere !important;
+            word-break: normal !important;
+        }}
+        .stApp div.st-key-v5512_gemini_panel div.stButton,
+        .stApp div.st-key-v5512_plantnet_panel div.stButton {{
+            margin-top: 0.35rem !important;
+            padding-top: 0 !important;
+        }}
+
+        /* The shared provider result border must not enclose the Simple View
+           and Explore More headings on mobile. Match both possible Streamlit
+           keyed-container DOM shapes; keep the Quick Identification card. */
+        .stApp div.st-key-v5511_gemini_results[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_plantnet_results[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            border: 0 !important;
+            border-color: transparent !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_gemini_results > div[data-testid="stVerticalBlock"],
+        .stApp div.st-key-v5511_plantnet_results > div[data-testid="stVerticalBlock"] {{
+            gap: 0.65rem !important;
+            row-gap: 0.65rem !important;
+            padding: 0 !important;
+        }}
+
+        /* Simple View is a plain heading. Quick Identification is its own
+           always-visible bordered parent section (not an expander). */
+        /* PlantNet candidates stack at full card width on phones. This fixes
+           the narrow three-column layout that constrained 150px images. */
+        .stApp div.st-key-v5511_plantnet_candidate_grid > div[data-testid="stHorizontalBlock"] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+            row-gap: 0.75rem !important;
+            width: 100% !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] {{
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="column"] > div {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stVerticalBlockBorderWrapper"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            box-shadow: none !important;
+            padding: 0.8rem !important;
+            margin: 0 !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] {{
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+            text-align: center !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] > div {{
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid [data-testid="stImage"] img {{
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: 220px !important;
+            object-fit: contain !important;
+            object-position: center center !important;
+            margin: 0 auto !important;
+        }}
+        .stApp div.st-key-v5511_plantnet_candidate_grid figcaption {{
+            width: 100% !important;
+            text-align: center !important;
+            overflow-wrap: anywhere !important;
+        }}
+
+        /* Make publication notices visibly different from publication records. */
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlert"] > [data-testid="stAlertContainer"],
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] {{
+            box-sizing: border-box !important;
+            display: block !important;
+            border: 2px solid #D6A84F !important;
+            border-left: 6px solid #A66B18 !important;
+            border-radius: 12px !important;
+            background: #FFF4D8 !important;
+            padding: 0.75rem 0.85rem !important;
+            margin: 0.65rem 0 !important;
+            box-shadow: 0 1px 4px rgba(120,82,20,0.12) !important;
+        }}
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] *,
+        .stApp div.st-key-v5518_publications_expander [data-testid="stAlertContainer"] p {{
+            color: #593B12 !important;
+            opacity: 1 !important;
+        }}
+        .stApp div[class*="st-key-v5516_publication_abstract_"] [data-testid="stMarkdownContainer"] p {{
+            display: -webkit-box !important;
+            -webkit-box-orient: vertical !important;
+            -webkit-line-clamp: 3 !important;
+            line-clamp: 3 !important;
+            overflow: hidden !important;
+        }}
+    }}
+
+
+
+        /* The Simple View content has one parent card; no nested Quick ID box. */
+        .stApp div.st-key-v5519_simple_view_content[data-testid="stVerticalBlockBorderWrapper"],
+        .stApp div.st-key-v5519_simple_view_content > div[data-testid="stVerticalBlockBorderWrapper"] {{
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding: 0.85rem !important;
+            border: 1px solid #B8CFAC !important;
+            border-radius: 14px !important;
+            background: #FFFFFF !important;
+            margin: 0.35rem 0 0.75rem !important;
+        }}
+    }}
+
+
+</style>
         <div role="note" style="
             box-sizing: border-box;
             width: 100%;
@@ -2446,107 +4627,167 @@ def render_botanical_welcome_card():
             border-left: 5px solid #347A45;
             border-radius: 15px;
             color: #1F3025;
-            font-size: 1rem;
+            font-size: {welcome_font_size};
             font-weight: 650;
             line-height: 1.55;
             opacity: 1;
-            overflow-wrap: anywhere;
+            overflow-wrap: normal;
+            word-break: normal;
         ">
-            <span style="color:#1F3025 !important;">
-                {welcome_message}
-            </span>
+            {welcome_content}
         </div>
-        """,
+        """),
         unsafe_allow_html=True
     )
 
-if uploaded_file:
+def _v5515_queue_identification_retry(provider):
+    """Queue a provider retry before Streamlit performs its normal rerun."""
+    st.session_state["identification_retry_provider"] = provider
+    st.session_state["identification_error"] = None
 
-    image = Image.open(uploaded_file).convert("RGB")
 
-    st.image(
-        image,
-        caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
-        width="stretch"
-    )
+plantnet_button = False
+identify_button = False
 
-    st.subheader(
-        "ஆராயத் தயாரா?" if language == "தமிழ்" else "Ready to explore?"
-    )
+_saved_image_bytes_before_upload = st.session_state.get("identification_image_bytes", b"")
+if uploaded_file or _saved_image_bytes_before_upload:
+    raw_image_bytes = uploaded_file.getvalue() if uploaded_file else _saved_image_bytes_before_upload
+    active_image_name = uploaded_file.name if uploaded_file else st.session_state.get("identification_image_name", "plant_photo.jpg")
+    try:
+        if uploaded_file:
+            current_image_bytes = _v55_validate_and_prepare_upload(raw_image_bytes)
+            active_image_name = os.path.splitext(os.path.basename(active_image_name or "plant_photo"))[0] + ".jpg"
+            active_image_type = "image/jpeg"
+        else:
+            # Session bytes were already validated and normalized on initial upload.
+            current_image_bytes = raw_image_bytes
+            active_image_type = st.session_state.get("identification_image_type", "image/jpeg")
+        image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
+    except Exception as upload_error:
+        if language == "தமிழ்":
+            tamil_upload_errors = {
+                "The uploaded file is empty or invalid.": "பதிவேற்றிய கோப்பு காலியாக உள்ளது அல்லது செல்லுபடியாகாது.",
+                "The photo is too large. Please upload an image under 15 MB.": "புகைப்படம் 15 MB-ஐ விட பெரியது. 15 MB-க்கு குறைவான படத்தைத் தேர்ந்தெடுக்கவும்.",
+                "Please upload a valid JPG or PNG image.": "செல்லுபடியாகும் JPG அல்லது PNG படத்தைப் பதிவேற்றவும்.",
+                "The image dimensions are too large. Please choose a smaller photo.": "படத்தின் அளவுகள் மிகப் பெரியவை. சிறிய புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
+                "The image file is damaged or cannot be opened. Please choose another JPG or PNG photo.": "படக் கோப்பு சேதமடைந்துள்ளது அல்லது திறக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
+            }
+            safe_upload_message = tamil_upload_errors.get(
+                str(upload_error),
+                "புகைப்படத்தைச் செயலாக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்."
+            )
+        else:
+            safe_upload_message = (
+                str(upload_error) if isinstance(upload_error, ValueError)
+                else "The image could not be processed. Please choose another JPG or PNG photo."
+            )
+        st.error(safe_upload_message)
+        st.stop()
+    if (
+        st.session_state.get("identification_result") is None
+        and not st.session_state.get("identification_error")
+        and not st.session_state.get("identification_retry_provider")
+    ):
+        with st.container(key="v5524_upload_layout"):
+            photo_column, provider_column = st.columns([1, 1.08], gap="small")
+            with photo_column:
+                st.image(
+                    image,
+                    caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
+                    width="stretch",
+                    alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
+                )
+            with provider_column:
+                identify_button = st.button(
+                    "🌱 Gemini Identify",
+                    type="primary", width="stretch", key="v5511_gemini_identify"
+                )
+                plantnet_button = st.button(
+                    "📷 PlantNet Identify",
+                    type="secondary", width="stretch", key="v5511_plantnet_identify"
+                )
+    if (
+        st.session_state.get("identification_result") is None
+        and not st.session_state.get("identification_error")
+        and not st.session_state.get("identification_retry_provider")
+    ):
+        render_botanical_welcome_card()
+    else:
+        st.markdown('<div id="v55-result-start" aria-hidden="true"></div>', unsafe_allow_html=True)
+        with st.container(key="v5523_result_photo_compact"):
+            st.image(
+                image,
+                caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
+                width=360,
+                alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
+            )
 
-    st.write(
-        "தாவரத்தின் பெயர், அடையாளங்கள் மற்றும் சுவாரஸ்யமான தகவல்களை அறிந்துகொள்ளுங்கள்."
-        if language == "தமிழ்"
-        else "Discover the plant's name, characteristics and interesting facts."
-    )
-
-    identify_button = st.button(
-        "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
-        type="primary",
-        width="stretch"
-    )
-    render_botanical_welcome_card()
-
-    current_image_bytes = uploaded_file.getvalue()
     saved_image_bytes = st.session_state.get("identification_image_bytes")
 
     if saved_image_bytes != current_image_bytes:
         st.session_state.pop("identification_result", None)
+        st.session_state.pop("identification_original_common_name", None)
         st.session_state.pop("identification_image_bytes", None)
         st.session_state.pop("identification_provider", None)
+        st.session_state.pop("identification_error", None)
+        st.session_state.pop("identification_error_provider", None)
 
-    if identify_button or st.session_state.get("identification_result") is not None:
+    # Keep the validated photo available for a provider-specific retry/error view.
+    st.session_state["identification_image_bytes"] = current_image_bytes
+    st.session_state["identification_image_name"] = active_image_name
+    st.session_state["identification_image_type"] = active_image_type or "image/jpeg"
+
+    _retry_provider = st.session_state.pop("identification_retry_provider", None)
+    identify_button = identify_button or _retry_provider == "Gemini"
+    plantnet_button = plantnet_button or _retry_provider == "PlantNet"
+
+    if identify_button or plantnet_button or st.session_state.get("identification_result") is not None:
 
         st.session_state["identification_error"] = None
 
         try:
 
-            if identify_button:
+            if identify_button or plantnet_button:
 
-                with st.spinner("தாவரத்தை அடையாளம் காண்கிறது..." if language == "தமிழ்" else "Identifying your plant..."):
-
-                    try:
-                        result = identify_plant(image, "Tamil" if language == "தமிழ்" else "English")
-                        provider = "Gemini"
-
-                    except Exception as gemini_error:
-                        if not is_gemini_fallback_eligible(gemini_error):
-                            raise
-
-                        gemini_code = str(
-                            getattr(gemini_error, "code", "") or ""
-                        )[:30]
-
-                        gemini_status = str(
-                            getattr(gemini_error, "status", "") or ""
-                        )[:60]
-
-                        logging.warning(
-                            "Gemini primary identification failed; "
-                            "switching to PlantNet fallback. "
-                            "exception_type=%s code=%s status=%s",
-                            type(gemini_error).__name__,
-                            gemini_code,
-                            gemini_status
+                if plantnet_button:
+                    with st.spinner(
+                        "Pl@ntNet புகைப்படப் பரிந்துரைகளைப் பெறுகிறது..."
+                        if language == "தமிழ்"
+                        else "Getting photo-based suggestions from Pl@ntNet..."
+                    ):
+                        result = identify_with_plantnet(
+                            current_image_bytes,
+                            active_image_name,
+                            active_image_type or "image/jpeg",
+                            output_language=language
                         )
+                    provider = "PlantNet"
 
-                        with st.spinner(
-                            "மாற்று அடையாளம் காணும் சேவையைப் பயன்படுத்துகிறது..."
-                            if language == "தமிழ்"
-                            else "Trying backup plant identification..."
-                        ):
-                            result = identify_with_plantnet(
-                                current_image_bytes,
-                                uploaded_file.name,
-                                uploaded_file.type or "image/jpeg"
-                            )
-
-                        provider = "PlantNet"
+                else:
+                    with st.spinner(
+                        "Gemini AI தாவரத்தை ஆராய்கிறது..."
+                        if language == "தமிழ்"
+                        else "Gemini AI is exploring your plant..."
+                    ):
+                        result = identify_plant(
+                            image,
+                            "Tamil" if language == "தமிழ்" else "English"
+                        )
+                    provider = "Gemini"
 
                 st.session_state["identification_result"] = result
+                # Preserve the provider's original common name separately. Display-language
+                # mapping must never overwrite the saved identification result.
+                st.session_state["identification_original_common_name"] = str(
+                    result.get("common_name", "") or ""
+                ) if provider == "Gemini" and isinstance(result, dict) else ""
                 st.session_state["identification_provider"] = provider
                 st.session_state["identification_language"] = language
                 st.session_state["identification_image_bytes"] = current_image_bytes
+                st.session_state["identification_image_name"] = active_image_name
+                st.session_state["identification_image_type"] = active_image_type or "image/jpeg"
+                # Re-render immediately into the selected provider's dedicated result view.
+                st.rerun()
 
             else:
                 result = st.session_state["identification_result"]
@@ -2564,384 +4805,544 @@ if uploaded_file:
                     else "This result was generated in Tamil. Select English and identify the plant again to receive English descriptions."
                 )
 
-            if provider == "PlantNet":
-                _V53_PROFILE_DATA = _v53_load_profiles()
-
-                st.divider()
-                st.subheader(
-                    "🌿 மாற்று தாவர அடையாளம்"
-                    if language == "தமிழ்"
-                    else "🌿 PlantNet Backup Identification"
-                )
-
-                st.caption(
-                    "அடையாளப் பரிந்துரைகள் Pl@ntNet மூலம் வழங்கப்பட்டன."
-                    if language == "தமிழ்"
-                    else "Identification suggestions provided by Pl@ntNet."
-                )
-
-                candidates = result.get("candidates", [])
-
-                if not isinstance(candidates, list):
-                    candidates = []
-
-                if not candidates and isinstance(result.get("best_match"), dict):
-                    candidates = [result["best_match"]]
-
-                if not candidates:
-                    st.warning(
-                        "சரிபார்க்கக்கூடிய தாவரப் பரிந்துரைகள் கிடைக்கவில்லை."
-                        if language == "தமிழ்"
-                        else "No valid plant suggestions were returned."
-                    )
-
-                for index, candidate in enumerate(candidates[:3], start=1):
-
-                    if not isinstance(candidate, dict):
-                        continue
-
-                    scientific = str(
-                        candidate.get("scientific_name") or ""
-                    ).strip()
-
-                    if not scientific:
-                        continue
-
-                    common_names = candidate.get("common_names", [])
-
-                    if not isinstance(common_names, list):
-                        common_names = []
-
-                    common_names = [
-                        str(name).strip()
-                        for name in common_names
-                        if isinstance(name, str) and name.strip()
-                    ]
-
-                    tamil_common_names = {
-                        "Azadirachta indica": "வேம்பு",
-                        "Ocimum tenuiflorum": "துளசி",
-                        "Ocimum sanctum": "துளசி",
-                        "Aloe vera": "கற்றாழை",
-                        "Mangifera indica": "மாமரம்",
-                        "Moringa oleifera": "முருங்கை",
-                        "Piper betle": "வெற்றிலை",
-                        "Murraya koenigii": "கறிவேப்பிலை",
-                        "Psidium guajava": "கொய்யா",
-                        "Zingiber officinale": "இஞ்சி",
-                        "Citrus limon": "எலுமிச்சை",
-                        "Carica papaya": "பப்பாளி",
-                        "Punica granatum": "மாதுளை",
-                        "Hibiscus rosa-sinensis": "செம்பருத்தி",
-                        "Mentha spicata": "புதினா",
-                        "Tamarindus indica": "புளியமரம்"
-                    }
-
+            with st.container(
+                border=True,
+                key=("v5511_plantnet_results" if provider == "PlantNet" else "v5511_gemini_results")
+            ):
+                if provider == "PlantNet":
                     if language == "தமிழ்":
-                        tamil_name = tamil_common_names.get(scientific)
+                        st.caption("தமிழ் பெயர்கள் தோராயமான மொழிபெயர்ப்புகள்; துல்லியத்திற்காக அசல் அறிவியல் பெயரும் காட்டப்படுகிறது.")
 
-                        if tamil_name and tamil_name not in common_names:
-                            common_names.insert(0, tamil_name)
-
-                    st.markdown(f"**{index}. {scientific}**")
-
-                    if common_names:
-                        st.write(
-                            ("பொதுப் பெயர்கள்: " if language == "தமிழ்" else "Common names: ")
-                            + ", ".join(common_names[:5])
-                        )
-
-                    family = candidate.get("family")
-
-                    if isinstance(family, str) and family.strip():
-                        st.write(
-                            ("குடும்பம்: " if language == "தமிழ்" else "Family: ")
-                            + family.strip()
-                        )
-
-                    # V5.3: display the prepared bilingual profile for known plants.
-                    profile = _v53_match_profile(
-                        candidate.get("profile_match_name") or scientific,
-                        _V53_PROFILE_DATA
-                    )
-
-                    if profile:
-                        lang_key = "ta" if language == "தமிழ்" else "en"
-                        profile_fields = [
-                            ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
-                            ("plant_type", "தாவர வகை:", "Plant type:"),
-                            ("description", "விளக்கம்:", "Description:"),
-                            ("characteristics", "அடையாளப் பண்புகள்:", "Identifying characteristics:"),
-                            ("habitat", "வாழிடம்:", "Habitat:"),
-                        ]
-
-                        for field, tamil_label, english_label in profile_fields:
-                            value = profile.get(field, {}).get(lang_key, "")
-                            if value:
-                                label = tamil_label if lang_key == "ta" else english_label
-                                st.markdown(f"**{label}** {value}")
-
-
-                    # V5.3: GBIF description + Paar translation.
-                    # Only the top unknown PlantNet candidate is queried.
-                    # Known plants continue using the curated bilingual profiles.
-                    if not profile and index == 1:
-
-                        try:
-                            with st.spinner(
-                                "தாவர விளக்கத்தைப் பெறுகிறது..."
-                                if language == "தமிழ்"
-                                else "Retrieving botanical description..."
-                            ):
-                                verification = verify_plant_name(
-                                    candidate.get("profile_match_name")
-                                    or scientific
-                                )
-
-                                description_data = None
-
-                                if (
-                                    verification.get("verified")
-                                    and verification.get("taxon_key")
-                                ):
-                                    description_data = fetch_gbif_description(
-                                        verification["taxon_key"]
-                                    )
-
-                            if (
-                                isinstance(description_data, dict)
-                                and description_data.get("status")
-                                == "description_found"
-                            ):
-                                description_en = description_data.get(
-                                    "description_en", ""
-                                )
-
-                                if description_en:
-
-                                    if language == "தமிழ்":
-                                        try:
-                                            with st.spinner(
-                                                "தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."
-                                            ):
-                                                tokenizer, translator = (
-                                                    _v53_load_paar_runtime()
-                                                )
-
-                                                translation = translate_short_text(
-                                                    description_en,
-                                                    tokenizer,
-                                                    translator,
-                                                    max_characters=600,
-                                                    max_sentences=8
-                                                )
-
-                                            if translation.get("status") == "translated":
-                                                st.markdown(
-                                                    "**தாவர விளக்கம்:** "
-                                                    + translation["text"]
-                                                )
-
-                                                st.caption(
-                                                    "Paar மூலம் மொழிபெயர்க்கப்பட்டது. "
-                                                    "இது தானியங்கி மொழிபெயர்ப்பு."
-                                                )
-                                            else:
-                                                st.markdown(
-                                                    "**ஆங்கில மூல விளக்கம்:** "
-                                                    + description_en
-                                                )
-                                                st.caption(
-                                                    "தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; "
-                                                    "ஆங்கில விளக்கம் காட்டப்படுகிறது."
-                                                )
-
-                                        except Exception:
-                                            st.markdown(
-                                                "**ஆங்கில மூல விளக்கம்:** "
-                                                + description_en
-                                            )
-                                            st.caption(
-                                                "தமிழ் மொழிபெயர்ப்பு தற்காலிகமாக "
-                                                "கிடைக்கவில்லை."
-                                            )
-
-                                    else:
-                                        st.markdown(
-                                            "**Botanical description:** "
-                                            + description_en
-                                        )
-
-                                    source_name = description_data.get(
-                                        "source", ""
-                                    )
-                                    if source_name:
-                                        st.caption(
-                                            "Description source: " + source_name
-                                            if language != "தமிழ்"
-                                            else "விளக்கத்தின் மூலம்: " + source_name
-                                        )
-
-                                    gbif_url = description_data.get(
-                                        "gbif_url", ""
-                                    )
-                                    if gbif_url:
-                                        st.caption("GBIF record: " + gbif_url)
-
-                            else:
-                                st.caption(
-                                    "கூடுதல் தாவர விளக்கம் கிடைக்கவில்லை."
-                                    if language == "தமிழ்"
-                                    else "No additional sourced botanical description is available."
-                                )
-
-                        except Exception:
-                            st.caption(
-                                "கூடுதல் தாவர விளக்கம் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                if language == "தமிழ்"
-                                else "Additional botanical description is temporarily unavailable."
-                            )
-
-                    # Internal PlantNet score is retained for candidate data,
-                    # but is intentionally not displayed as public confidence.
+                    _V53_PROFILE_DATA = _v53_load_profiles()
 
                     st.divider()
+                    st.subheader(
+                        "🌿 Pl@ntNet புகைப்பட அடையாளம்"
+                        if language == "தமிழ்"
+                        else "🌿 PlantNet Photo Identification"
+                    )
 
-                st.warning(
-                    "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்."
-                    if language == "தமிழ்"
-                    else
-                    "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification."
-                )
+                    st.caption(
+                        "அடையாளப் பரிந்துரைகள் Pl@ntNet மூலம் வழங்கப்பட்டன."
+                        if language == "தமிழ்"
+                        else "Identification suggestions provided by Pl@ntNet."
+                    )
 
-            else:
-                st.divider()
+                    with st.container(border=True):
+                        st.markdown(
+                            (
+                                "**⭐ முதன்மைப் பரிந்துரை — மற்ற பரிந்துரைகளுடன் ஒப்பிடுங்கள்**  \n"
+                                "முதல் பரிந்துரை அதிகப் பொருத்த மதிப்பெண் பெற்றது; இது நிகழ்தகவோ உறுதியான அடையாளமோ அல்ல."
+                                if language == "தமிழ்"
+                                else
+                                "**⭐ Top-ranked suggestion — compare it with the other suggestions**  \n"
+                                "The first suggestion has the highest match score; the score is not a probability or confirmed identification."
+                            )
+                        )
+                    with st.container(border=False):
+                        candidates = result.get("candidates", [])
+        
+                        if not isinstance(candidates, list):
+                            candidates = []
+        
+                        if not candidates and isinstance(result.get("best_match"), dict):
+                            candidates = [result["best_match"]]
+        
+                        if not candidates:
+                            st.warning(
+                                "சரிபார்க்கக்கூடிய தாவரப் பரிந்துரைகள் கிடைக்கவில்லை."
+                                if language == "தமிழ்"
+                                else "No valid plant suggestions were returned."
+                            )
+        
+                        with st.container(key="v5511_plantnet_candidate_grid"):
+                            candidate_columns = st.columns(min(3, max(1, len(candidates))), gap="small")
 
-                st.subheader(
-                    "🌿 Gemini AI மூலம் தாவர அடையாளம்"
-                    if language == "தமிழ்"
-                    else "🌿 Gemini AI Identification"
-                )
+                            for index, candidate in enumerate(candidates[:3], start=1):
+            
+                                if not isinstance(candidate, dict):
+                                    continue
+            
+                                scientific = str(
+                                    candidate.get("scientific_name") or ""
+                                ).strip()
+            
+                                if not scientific:
+                                    continue
+            
 
-                st.caption(
-                    "தாவர அடையாளம் Gemini AI மூலம் வழங்கப்பட்டது."
-                    if language == "தமிழ்"
-                    else "Plant identification provided by Gemini AI."
-                )
+                                with candidate_columns[index - 1]:
+                                    with st.container(border=True):
+                                        _pn_medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+                                        _pn_rank = _pn_medals.get(index, "🌿")
+                                        st.markdown(
+                                            f"### {_pn_rank} " + (
+                                                f"பரிந்துரை {index}" if language == "தமிழ்"
+                                                else f"Suggestion {index}"
+                                            )
+                                        )
+                                        if language == "தமிழ்":
+                                            with st.spinner("தமிழ் அறிவியல் பெயர் வடிவம் தயாராகிறது..."):
+                                                _scientific_tamil = _v55_paar_tamil_display(scientific)
+                                            if _scientific_tamil and _scientific_tamil != scientific:
+                                                st.markdown(
+                                                    "**அறிவியல் பெயர் (தமிழ் ஒலிபெயர்ப்பு):** *"
+                                                    + _scientific_tamil + "*"
+                                                )
+                                                st.caption("அசல் அறிவியல் பெயர்: *" + scientific + "*")
+                                            else:
+                                                st.markdown("**அறிவியல் பெயர் (அசல்):** *" + scientific + "*")
+                                                st.caption("தமிழ் ஒலிபெயர்ப்பு கிடைக்கவில்லை; அசல் அறிவியல் பெயர் பாதுகாக்கப்பட்டுள்ளது.")
+                                        else:
+                                            st.markdown("**Scientific name:** *" + scientific + "*")
 
-                st.subheader("🌿 தாவர அடையாளம்" if language == "தமிழ்" else "🌿 Plant Identification")
+                                        common_names = candidate.get("common_names", [])
+                    
+                                        if not isinstance(common_names, list):
+                                            common_names = []
+                    
+                                        common_names = [
+                                            str(name).strip()
+                                            for name in common_names
+                                            if isinstance(name, str) and name.strip()
+                                        ]
+                    
+                                        # In Tamil mode, prefer a verified Tamil vernacular name
+                                        # from the curated resolver / GBIF. Never translate a
+                                        # botanical common name literally or invent a local name.
+                                        if language == "தமிழ்":
+                                            tamil_name = resolve_tamil_common_name(
+                                                common_names[0] if common_names else "",
+                                                candidate.get("profile_match_name") or scientific
+                                            )
+                                            if tamil_name and not tamil_name.startswith("தமிழ்ப் பெயர் பதிவில்"):
+                                                st.write("பொதுப் பெயர்: " + tamil_name)
+                                                if common_names:
+                                                    st.caption("Pl@ntNet வழங்கிய அசல் பொதுப் பெயர்கள்: " + ", ".join(common_names[:3]))
+                                            elif common_names:
+                                                translated_common = [
+                                                    _v55_paar_tamil_display(name) for name in common_names[:3]
+                                                ]
+                                                translated_pairs = list(zip(translated_common, common_names[:3]))
+                                                successful_common_translations = [
+                                                    translated for translated, original in translated_pairs
+                                                    if translated != original
+                                                ]
+                                                untranslated_common_names = [
+                                                    original for translated, original in translated_pairs
+                                                    if translated == original
+                                                ]
+                                                if successful_common_translations:
+                                                    st.write(
+                                                        "பொதுப் பெயர் (Paar தமிழ் மொழிபெயர்ப்பு): "
+                                                        + ", ".join(successful_common_translations)
+                                                    )
+                                                    st.caption("இவை தானியங்கி மொழிபெயர்ப்புகள்; உறுதிப்படுத்தப்பட்ட உள்ளூர் பெயர்கள் அல்ல.")
+                                                    if untranslated_common_names:
+                                                        st.caption("தமிழில் மொழிபெயர்க்கப்படாத அசல் பெயர்கள்: " + ", ".join(untranslated_common_names))
+                                                else:
+                                                    st.write("ஆங்கிலப் பொதுப் பெயர்: " + ", ".join(common_names[:3]))
+                                                    st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; அசல் பெயர் காட்டப்படுகிறது.")
+                                                st.caption("PlantNet அசல் பெயர்: " + ", ".join(common_names[:3]))
+                                            else:
+                                                st.write("தமிழ்ப் பெயர் பதிவில் கிடைக்கவில்லை.")
+                                        elif common_names:
+                                            st.write("Common names: " + ", ".join(common_names[:5]))
+                                        else:
+                                            st.write(
+                                                "பொதுப் பெயர் வழங்கப்படவில்லை."
+                                                if language == "தமிழ்"
+                                                else "Common name not provided by PlantNet."
+                                            )
+                
+                                        confidence = candidate.get("confidence")
+                                        if isinstance(confidence, (int, float)):
+                                            st.metric(
+                                                "பொருத்த மதிப்பெண்" if language == "தமிழ்" else "Match score",
+                                                f"{confidence * 100:.1f}%"
+                                            )
+                
+                                        with st.expander(
+                                            "மேலும் அறிய" if language == "தமிழ்" else "Explore More"
+                                        ):
+                                            family = candidate.get("family")
+                                            if isinstance(family, str) and family.strip():
+                                                family_display = (
+                                                    _v55_paar_tamil_display(family.strip())
+                                                    if language == "தமிழ்" else family.strip()
+                                                )
+                                                st.caption(
+                                                    ("தாவரக் குடும்பம்: " if language == "தமிழ்" else "Family: ")
+                                                    + family_display
+                                                )
+                                                if language == "தமிழ்":
+                                                    st.caption(
+                                                        ("அசல் குடும்பப் பெயர்: " if family_display != family.strip() else "குடும்பத்தின் அசல் பெயர்: ")
+                                                        + family.strip()
+                                                    )
+                                                    if family_display == family.strip():
+                                                        st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; அசல் பெயர் பாதுகாக்கப்பட்டுள்ளது.")
 
-                st.header(
-                    result.get("common_name") or (
+                                            # Show the closest PlantNet reference photo with attribution.
+                                            reference_images = candidate.get("reference_images", [])
+                                            if isinstance(reference_images, list) and reference_images:
+                                                for ref_image in reference_images[:1]:
+                                                    if not isinstance(ref_image, dict):
+                                                        continue
+                                                    image_url = ref_image.get("url", "")
+                                                    if isinstance(image_url, dict):
+                                                        image_url = (
+                                                            image_url.get("m") or image_url.get("s")
+                                                            or image_url.get("l") or image_url.get("o") or ""
+                                                        )
+                                                    if not image_url:
+                                                        alternate_urls = ref_image.get("urls", [])
+                                                        if isinstance(alternate_urls, list) and alternate_urls:
+                                                            image_url = alternate_urls[0]
+                                                    if not isinstance(image_url, str):
+                                                        continue
+                                                    parsed_image_url = urlparse(image_url)
+                                                    image_host = (parsed_image_url.hostname or "").lower()
+                                                    try:
+                                                        safe_image_endpoint = (
+                                                            parsed_image_url.scheme == "https"
+                                                            and not parsed_image_url.username
+                                                            and not parsed_image_url.password
+                                                            and parsed_image_url.port in (None, 443)
+                                                            and (image_host == "plantnet.org" or image_host.endswith(".plantnet.org"))
+                                                        )
+                                                    except ValueError:
+                                                        safe_image_endpoint = False
+                                                    if not safe_image_endpoint:
+                                                        continue
+                                                    author = str(ref_image.get("author") or "").strip()
+                                                    license_name = str(ref_image.get("license") or "").strip()
+                                                    # Do not display third-party reference imagery unless both
+                                                    # contributor and licence metadata are available.
+                                                    if not author or not license_name:
+                                                        continue
+                                                    try:
+                                                        st.image(
+                                                            image_url,
+                                                            width=150,
+                                                            alt="Pl@ntNet வழங்கிய ஒப்பீட்டுத் தாவரப் படம்" if language == "தமிழ்" else "Plant reference image supplied by PlantNet",
+                                                            caption=(
+                                                                "Pl@ntNet reference photo — compare visible plant features"
+                                                                if language != "தமிழ்"
+                                                                else "Pl@ntNet ஒத்த ஒப்பீட்டுப் படம் — இலை, பூ, பழம் போன்ற தோற்றங்களை ஒப்பிடுங்கள்; இது அதே செடியின் படம் என்று உறுதி இல்லை"
+                                                            )
+                                                        )
+                                                        citation = ref_image.get("citation", "")
+                                                        if isinstance(citation, str) and citation.strip():
+                                                            credit_line = citation.strip()
+                                                        else:
+                                                            credit_line = f"Photo: {author} / Pl@ntNet · {license_name}"
+                                                        st.caption(
+                                                            "படத்தின் மூலக் குறிப்பு: " + credit_line
+                                                            if language == "தமிழ்" else credit_line
+                                                        )
+                                                    except Exception:
+                                                        # A missing/unavailable reference image must not
+                                                        # affect the identification result itself.
+                                                        st.caption(
+                                                            "Reference image unavailable."
+                                                            if language != "தமிழ்"
+                                                            else "ஒப்பீட்டுப் படம் தற்போது கிடைக்கவில்லை."
+                                                        )
+                        
+                                            # V5.3: display the prepared bilingual profile for known plants.
+                                            profile = _v53_match_profile(
+                                                candidate.get("profile_match_name") or scientific,
+                                                _V53_PROFILE_DATA
+                                            )
+                        
+                                            if profile:
+                                                if index == 1:
+                                                    st.caption(
+                                                        "கல்வி நோக்கத்திற்கான தொகுக்கப்பட்ட தாவரக் குறிப்பு; நிபுணர் மதிப்பாய்வு இன்னும் நிறைவுபெறவில்லை."
+                                                        if language == "தமிழ்"
+                                                        else "Curated educational plant profile; expert review is not yet complete."
+                                                    )
+                                                lang_key = "ta" if language == "தமிழ்" else "en"
+                                                profile_fields = [
+                                                    ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
+                                                    ("plant_type", "தாவர வகை:", "Plant type:"),
+                                                    ("description", "விளக்கம்:", "Description:"),
+                                                    ("characteristics", "அடையாளப் பண்புகள்:", "Identifying characteristics:"),
+                                                    ("habitat", "வாழிடம்:", "Habitat:"),
+                                                ]
+                        
+                                                for field, tamil_label, english_label in profile_fields:
+                                                    value = profile.get(field, {}).get(lang_key, "")
+                                                    if value:
+                                                        label = tamil_label if lang_key == "ta" else english_label
+                                                        st.markdown(f"**{label}** {value}")
+                        
+                        
+                                            # V5.3: GBIF description + Paar translation.
+                                            # Only the top unknown PlantNet candidate is queried.
+                                            # Known plants continue using the curated bilingual profiles.
+                                            if not profile and index == 1:
+                                                _gbif_load_key = (
+                                                    "v55_gbif_details_loaded_"
+                                                    + re.sub(r"[^A-Za-z0-9_]+", "_", scientific)[:60]
+                                                )
+                                                if st.button(
+                                                    "GBIF தாவர விளக்கத்தைப் பெறுக" if language == "தமிழ்"
+                                                    else "Load GBIF botanical description",
+                                                    key=_gbif_load_key + "_button"
+                                                ):
+                                                    st.session_state[_gbif_load_key] = True
+
+                                                if st.session_state.get(_gbif_load_key):
+                                                    try:
+                                                        with st.spinner(
+                                                            "தாவர விளக்கத்தைப் பெறுகிறது..."
+                                                            if language == "தமிழ்"
+                                                            else "Retrieving botanical description..."
+                                                        ):
+                                                            verification = verify_plant_name(
+                                                                candidate.get("profile_match_name")
+                                                                or scientific
+                                                            )
+                            
+                                                            description_data = None
+                            
+                                                            if (
+                                                                verification.get("verified")
+                                                                and verification.get("taxon_key")
+                                                            ):
+                                                                description_data = _v55_cached_gbif_description(
+                                                                    verification["taxon_key"]
+                                                                )
+                            
+                                                        if (
+                                                            isinstance(description_data, dict)
+                                                            and description_data.get("status")
+                                                            == "description_found"
+                                                        ):
+                                                            description_en = description_data.get(
+                                                                "description_en", ""
+                                                            )
+                            
+                                                            if description_en:
+                            
+                                                                if language == "தமிழ்":
+                                                                    with st.spinner("தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."):
+                                                                        description_tamil = _v55_paar_tamil_display(description_en)
+
+                                                                    if description_tamil != description_en:
+                                                                        st.markdown("**தாவர விளக்கம்:** " + description_tamil)
+                                                                        st.caption("Paar மூலம் மொழிபெயர்க்கப்பட்டது. இது தானியங்கி மொழிபெயர்ப்பு.")
+                                                                    else:
+                                                                        st.markdown("**ஆங்கில மூல விளக்கம்:** " + description_en)
+                                                                        st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; ஆங்கில விளக்கம் காட்டப்படுகிறது.")
+                                                                else:
+                                                                    st.markdown("**Botanical description:** " + description_en)
+
+                                                                source_name = description_data.get(
+                                                                    "source", ""
+                                                                )
+                                                                if source_name:
+                                                                    st.caption(
+                                                                        "Description source: " + source_name
+                                                                        if language != "தமிழ்"
+                                                                        else "விளக்கத்தின் மூலம்: " + source_name
+                                                                    )
+                            
+                                                                gbif_url = description_data.get(
+                                                                    "gbif_url", ""
+                                                                )
+                                                                if gbif_url:
+                                                                    st.caption(
+                                                                        "GBIF வகைப்பாட்டுப் பதிவு: " + gbif_url
+                                                                        if language == "தமிழ்" else "GBIF record: " + gbif_url
+                                                                    )
+                            
+                                                        else:
+                                                            st.caption(
+                                                                "GBIF-இல் பொருத்தமான தாவர விளக்கம் கிடைக்கவில்லை."
+                                                                if language == "தமிழ்"
+                                                                else "No suitable botanical description was available from GBIF."
+                                                            )
+                            
+                                                    except Exception:
+                                                        st.caption(
+                                                            "GBIF விளக்கத்தைப் பெற முடியவில்லை; Pl@ntNet பரிந்துரைகள் பாதிக்கப்படவில்லை."
+                                                            if language == "தமிழ்"
+                                                            else "The GBIF description could not be loaded; PlantNet suggestions are unaffected."
+                                                        )
+                            
+
+                                                else:
+                                                    st.caption(
+                                                        "மேலும் தாவர விளக்கத்தைப் பெற GBIF தேடலைத் தொடங்குங்கள்."
+                                                        if language == "தமிழ்"
+                                                        else "Select the button above to load the additional GBIF description."
+                                                    )
+
+                                        # Internal PlantNet score is retained for candidate data,
+                                        # but is intentionally not displayed as public confidence.
+                    
+                                        st.divider()
+
+                    st.warning(
+                        "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம். அடையாளம் தவறாக இருக்கலாம்."
+                        if language == "தமிழ்"
+                        else
+                        "Photo identification may be incorrect. Never consume or use a plant based only on an AI identification."
+                    )
+
+                else:
+                    st.divider()
+
+                    st.subheader(
+                        "🌿 Gemini AI மூலம் தாவர அடையாளம்"
+                        if language == "தமிழ்"
+                        else "🌿 Gemini AI Identification"
+                    )
+
+                    st.caption(
+                        "தாவர அடையாளம் Gemini AI மூலம் வழங்கப்பட்டது."
+                        if language == "தமிழ்"
+                        else "Plant identification provided by Gemini AI."
+                    )
+
+                    st.subheader("🌿 தாவர அடையாளம்" if language == "தமிழ்" else "🌿 Plant Identification")
+
+                    scientific_name = result.get(
+                        "scientific_name", ""
+                    )
+
+                    # Always start from the original Gemini name. The Tamil display
+                    # value is a local presentation value, never written back into result.
+                    original_common_name = st.session_state.get(
+                        "identification_original_common_name"
+                    ) or result.get("common_name") or ""
+                    display_common_name = original_common_name or (
                         "அறியப்படாத தாவரம்"
                         if language == "தமிழ்"
                         else "Unknown plant"
                     )
-                )
-
-                scientific_name = result.get(
-                    "scientific_name", ""
-                )
-
-                scientific_name = re.sub(
-                    r"\*",
-                    "",
-                    scientific_name
-                ).strip()
-
-                st.write(
-                    f"**{'AI பரிந்துரைத்த அறிவியல் பெயர்' if language == 'தமிழ்' else 'AI suggested name'}:** "
-                    f"*{scientific_name or ('கிடைக்கவில்லை' if language == 'தமிழ்' else 'Unknown')}*"
-                )
-
-                st.write(
-                    "**தாவர வகை:**"
-                    if language == "தமிழ்"
-                    else "**Plant type:**",
-                    result.get(
-                        "plant_type",
-                        "தெரியவில்லை" if language == "தமிழ்" else "Unknown"
+                    identified_language_for_name = st.session_state.get(
+                        "identification_language", "English"
                     )
-                )
+                    if language == "தமிழ்" and identified_language_for_name == "தமிழ்":
+                        display_common_name = resolve_tamil_common_name(
+                            original_common_name,
+                            scientific_name,
+                        )
+                    elif language == "தமிழ்":
+                        display_common_name = original_common_name or "அறியப்படாத தாவரம்"
 
-                # SIMPLE VIEW
+                    st.header(display_common_name)
 
-                st.divider()
+                    render_gemini_identification_status(result, language)
+
+                    scientific_name = re.sub(
+                        r"\*",
+                        "",
+                        scientific_name
+                    ).strip()
+
+                    st.write(
+                        f"**{'AI பரிந்துரைத்த அறிவியல் பெயர்' if language == 'தமிழ்' else 'AI suggested name'}:** "
+                        f"*{scientific_name or ('கிடைக்கவில்லை' if language == 'தமிழ்' else 'Unknown')}*"
+                    )
+
+                    st.write(
+                        "**தாவர வகை:**"
+                        if language == "தமிழ்"
+                        else "**Plant type:**",
+                        result.get(
+                            "plant_type",
+                            "தெரியவில்லை" if language == "தமிழ்" else "Unknown"
+                        )
+                    )
+
+
+            if provider == "Gemini":
+                # SIMPLE VIEW — standalone heading, one always-visible parent card.
                 st.subheader(
                     "🌱 எளிய பார்வை" if language == "தமிழ்" else "🌱 Simple View"
                 )
-                st.subheader("🔎 விரைவான தாவர அடையாளம்" if language == "தமிழ்" else "🔎 Quick Identification")
 
-                identification_text = result.get("identification")
-
-                if isinstance(identification_text, str) and identification_text.strip():
-                    st.write(
-                        translate_fixed_display_value(
-                            "Quick Identification",
-                            identification_text
-                        )
-                    )
-                else:
-                    st.info(
-                        "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                with st.container(border=True, key="v5519_simple_view_content"):
+                    st.subheader(
+                        "🔎 விரைவான தாவர அடையாளம்"
                         if language == "தமிழ்"
-                        else "Identification information unavailable."
+                        else "🔎 Quick Identification"
                     )
+                    identification_text = result.get("identification")
 
-                # V5.5 public summary
-                render_v55_card(
-                    "Botanical Characteristics",
-                    result.get("characteristics"),
-                    "🌼"
-                )
+                    if isinstance(identification_text, str) and identification_text.strip():
+                        st.write(
+                            translate_fixed_display_value(
+                                "Quick Identification",
+                                identification_text
+                            )
+                        )
+                    else:
+                        st.info(
+                            "தாவர அடையாளத் தகவல்கள் கிடைக்கவில்லை."
+                            if language == "தமிழ்"
+                            else "Identification information unavailable."
+                        )
 
-                render_v55_card(
-                    "Habitat and Distribution",
-                    result.get("habitat"),
-                    "🌍"
-                )
-
-                facts = result.get("quick_facts", [])
-
-                if isinstance(facts, list):
-                    facts = [
-                        fact for fact in facts
-                        if isinstance(fact, str) and fact.strip()
-                    ][:3]
-                else:
-                    facts = []
-
-                if facts:
+                    # Public, always-visible plant summary.
                     render_v55_card(
-                        "Interesting Facts",
-                        facts,
-                        "🌱"
+                        "Botanical Characteristics",
+                        result.get("characteristics"),
+                        "🌼"
                     )
 
-                render_v55_card(
-                    "Ecological Importance",
-                    result.get("ecological_importance"),
-                    "🐝"
-                )
+                    render_v55_card(
+                        "Habitat and Distribution",
+                        result.get("habitat"),
+                        "🌍"
+                    )
 
-                render_v55_card(
-                    "Documented Uses",
-                    result.get("documented_uses"),
-                    "📖"
-                )
+                    facts = result.get("quick_facts", [])
+                    if isinstance(facts, list):
+                        facts = [
+                            fact for fact in facts
+                            if isinstance(fact, str) and fact.strip()
+                        ][:3]
+                    else:
+                        facts = []
 
-                st.warning(
-                    "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
-                    "இந்த முடிவை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-                    if language == "தமிழ்"
-                    else
-                    "⚠️ Plant identification by AI may be incorrect. "
-                    "Never eat or use a plant based only on this result."
-                )
+                    if facts:
+                        render_v55_card(
+                            "Interesting Facts",
+                            facts,
+                            "🌱"
+                        )
 
-                # EXPLORE MORE
+                    render_v55_card(
+                        "Ecological Importance",
+                        result.get("ecological_importance"),
+                        "🐝"
+                    )
 
-                with st.expander("📚 மேலும் அறிய - விரிவான தகவல்கள்" if language == "தமிழ்" else "📚 Explore More - Detailed Information"):
+                    render_v55_card(
+                        "Documented Uses",
+                        result.get("documented_uses"),
+                        "📖"
+                    )
+
+                    st.warning(
+                        "⚠️ AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
+                        "இந்த முடிவை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
+                        if language == "தமிழ்"
+                        else
+                        "⚠️ Plant identification by AI may be incorrect. "
+                        "Never eat or use a plant based only on this result."
+                    )
+
+            if provider != "PlantNet":
+                st.subheader("📚 மேலும் அறிய" if language == "தமிழ்" else "📚 Explore More")
+
+                with st.expander("விரிவான தகவல்கள்" if language == "தமிழ்" else "Detailed information"):
 
                     # GBIF VERIFICATION
 
@@ -3065,6 +5466,37 @@ if uploaded_file:
                             )
                         )
 
+                    render_v55_group(
+                        "Uses and Safety",
+                        [
+                            ("Medicinal Importance", result.get("medicinal_importance"), "💊"),
+                            ("Food Uses", result.get("food_uses"), "🍎"),
+                            ("Edibility Classification", result.get("edibility"), "🌿"),
+                            ("Toxicity Information", result.get("toxicity"), "☠️"),
+                            ("Toxic Plant Parts", result.get("toxic_parts"), "⚠️"),
+                            ("Safety Information", result.get("safety"), "🛡️"),
+                        ],
+                        "🛡️",
+                        container_key="v5511_gemini_uses_safety_group"
+                    )
+
+                    render_v55_group(
+                        "Scientific Evidence",
+                        [
+                            ("Evidence Quality", result.get("evidence_quality"), "🔬"),
+                            ("Scientific References", result.get("scientific_references"), "📚"),
+                            ("Identification Limitations", result.get("limitations"), "🔍"),
+                        ],
+                        "🔬",
+                        container_key="v5511_gemini_scientific_evidence_group"
+                    )
+
+                    # Publication lookup/display is optional. Keep the
+                    # Gemini analysis visible even if publication metadata is malformed.
+                    st.divider()
+
+
+                with st.expander("📚 அறிவியல் வெளியீடுகள்" if language == "தமிழ்" else "📚 Scientific Publications", key="v5518_publications_expander"):
                     # SCIENTIFIC PUBLICATION SEARCH
 
                     publication_data = {
@@ -3116,187 +5548,17 @@ if uploaded_file:
                         )
 
 
-                    render_v55_group(
-                        "Uses and Safety",
-                        [
-                            ("Medicinal Importance", result.get("medicinal_importance"), "💊"),
-                            ("Food Uses", result.get("food_uses"), "🍎"),
-                            ("Edibility Classification", result.get("edibility"), "🌿"),
-                            ("Toxicity Information", result.get("toxicity"), "☠️"),
-                            ("Toxic Plant Parts", result.get("toxic_parts"), "⚠️"),
-                            ("Safety Information", result.get("safety"), "🛡️"),
-                        ],
-                        "🛡️"
-                    )
-
-                    render_v55_group(
-                        "Scientific Evidence",
-                        [
-                            ("Evidence Quality", result.get("evidence_quality"), "🔬"),
-                            ("Scientific References", result.get("scientific_references"), "📚"),
-                            ("Identification Limitations", result.get("limitations"), "🔍"),
-                        ],
-                        "🔬"
-                    )
-
-                    show_publication_results(publication_data)
-
-                    # REGIONAL DISTRIBUTION MAP
-
-                    st.subheader(
-                        "📍 தமிழ்நாட்டுத் தாவரப் பரவல்"
-                        if language == "தமிழ்"
-                        else "📍 Tamil Nadu Plant Distribution"
-                    )
-
-                    import pandas as pd
-                    import folium
-                    from folium.plugins import MarkerCluster
-                    from streamlit_folium import st_folium
-
-                    regional_file = os.path.join(
-                        os.path.dirname(os.path.abspath(__file__)),
-                        "Regional_Dataset",
-                        "Tamil_Nadu_Plant_Occurrences.csv"
-                    )
-
                     try:
-
-                        regional_df = pd.read_csv(regional_file)
-
-                        regional_name = " ".join(
-                            scientific_name.split()[:2]
-                        ).strip()
-
-                        plant_records = regional_df[
-                            regional_df["searched_plant"].str.lower()
-                            == regional_name.lower()
-                        ].copy()
-
-                        plant_records = plant_records[
-                            plant_records["latitude"].notna() &
-                            plant_records["longitude"].notna() &
-                            plant_records["coordinate_accuracy_m"].notna() &
-                            (plant_records["coordinate_accuracy_m"] <= 1000)
-                        ]
-
-                        if not plant_records.empty:
-
-                            unique_locations = plant_records[
-                                ["latitude", "longitude"]
-                            ].round(3).drop_duplicates()
-
-                            col1, col2 = st.columns(2)
-
-                            col1.metric(
-                                "பதிவுசெய்யப்பட்ட தாவரக் கண்காணிப்புகள்"
-                                if language == "தமிழ்"
-                                else "Documented observations",
-                                len(plant_records)
-                            )
-
-                            col2.metric(
-                                "தோராயமான தனித்துவமான இடங்கள்"
-                                if language == "தமிழ்"
-                                else "Approx. unique locations",
-                                len(unique_locations)
-                            )
-
-                            st.caption(
-                                (
-                                    "தமிழ்நாட்டிலிருந்து பெறப்பட்ட GBIF பதிவுகளை அடிப்படையாகக் கொண்டது. "
-                                    "1 கி.மீ. அல்லது அதற்குக் குறைவான இடஞ்சார் துல்லியமின்மை கொண்ட "
-                                    "பதிவுகள் மட்டுமே வரைபடத்தில் காட்டப்படுகின்றன."
-                                    if language == "தமிழ்"
-                                    else
-                                    "Based on GBIF records from Tamil Nadu. "
-                                    "Only observations with reported coordinate "
-                                    "uncertainty of 1 km or less are mapped."
-                                )
-                            )
-
-                            regional_map = folium.Map(
-                                location=[10.9, 78.5],
-                                zoom_start=7
-                            )
-
-                            cluster = MarkerCluster().add_to(regional_map)
-
-                            for _, row in plant_records.iterrows():
-
-                                gbif_id = row["gbif_id"]
-
-                                popup = f"""
-                                <b>{'தாவரம்' if language == 'தமிழ்' else 'Plant'}:</b> {regional_name}<br>
-                                <b>{'தேதி' if language == 'தமிழ்' else 'Date'}:</b> {row['event_date']}<br>
-                                <b>{'ஆயத்தொலைவு துல்லியம்' if language == 'தமிழ்' else 'Coordinate accuracy'}:</b>
-                                {row['coordinate_accuracy_m']} m<br>
-                                <a href="https://www.gbif.org/occurrence/{gbif_id}"
-                                target="_blank">{'அசல் GBIF பதிவைக் காண்க' if language == 'தமிழ்' else 'View original GBIF record'}</a>
-                                """
-
-                                folium.Marker(
-                                    location=[
-                                        row["latitude"],
-                                        row["longitude"]
-                                    ],
-                                    popup=folium.Popup(
-                                        popup,
-                                        max_width=300
-                                    )
-                                ).add_to(cluster)
-
-                            import streamlit.components.v1 as components
-
-                            components.html(
-                                regional_map._repr_html_(),
-                                height=280,
-                                scrolling=False
-                            )
-
-                        else:
-
-                            st.info(
-                                (
-                                    "அடையாளம் காணப்பட்ட இந்தத் தாவரத்திற்கான பிராந்தியக் கண்காணிப்புத் "
-                                    "தரவுகள் தற்போது கிடைக்கவில்லை."
-                                    if language == "தமிழ்"
-                                    else
-                                    "Regional observation data is not currently "
-                                    "available for this identified species."
-                                )
-                            )
-
-                    except Exception as map_error:
-
-                        st.warning(
-                            (
-                                "பிராந்தியப் பரவல் தகவல்கள் தற்காலிகமாகக் கிடைக்கவில்லை."
-                                if language == "தமிழ்"
-                                else
-                                "Regional distribution information is "
-                                "temporarily unavailable."
-                            )
+                        show_publication_results(publication_data)
+                    except Exception:
+                        logging.exception("Scientific publication rendering failed")
+                        st.info(
+                            "அறிவியல் வெளியீட்டுப் பகுதியை இப்போது காட்ட முடியவில்லை. மற்ற Gemini முடிவுகள் பாதிக்கப்படவில்லை."
+                            if language == "தமிழ்"
+                            else "Scientific publications could not be displayed right now. The rest of the Gemini result is unaffected."
                         )
 
-                st.divider()
-
-                st.caption(
-                    (
-                        "Plant Explorer AI ஒரு கல்வி நோக்கத்திற்கான கருவியாகும். "
-                        "AI மூலம் தாவரத்தை அடையாளம் காண்பது தவறாக இருக்கலாம். "
-                        "GBIF வகைப்பாட்டுப் பதிவுகளைச் சரிபார்க்கிறது; புகைப்படத்தை அல்ல. "
-                        "AI அடையாளத்தை மட்டும் வைத்து எந்தத் தாவரத்தையும் உண்ணவோ பயன்படுத்தவோ வேண்டாம்."
-                        if language == "தமிழ்"
-                        else
-                        "Plant Explorer AI is an educational tool. "
-                        "AI identification may be incorrect. "
-                        "GBIF verifies taxonomic records, not the photograph. "
-                        "Never consume or use a plant based only on AI identification."
-                    )
-                )
-
-        # V5.5 shared downloads: use the saved result and photo; no new API calls.
+                # V5.5 shared downloads: use the saved result and photo; no new API calls.
             try:
                 _v55_common = ""
                 _v55_scientific = ""
@@ -3304,8 +5566,21 @@ if uploaded_file:
                 _v55_facts = []
                 _v55_safety = ""
 
-                if isinstance(result, dict) and provider == "Gemini":
-                    _v55_common = str(result.get("common_name", "") or "")
+                _v55_export_language = language
+                if isinstance(result, dict) and provider == "Gemini" and result.get("provider") != "PlantNet":
+                    # Gemini descriptions and facts are generated in the saved identification
+                    # language. Keep exports in that same language even if the UI is switched.
+                    _v55_export_language = st.session_state.get(
+                        "identification_language", "English"
+                    )
+                    _v55_common = str(
+                        st.session_state.get("identification_original_common_name")
+                        or result.get("common_name", "") or ""
+                    )
+                    if _v55_export_language == "தமிழ்":
+                        _v55_common = resolve_tamil_common_name(
+                            _v55_common, result.get("scientific_name", "")
+                        )
                     _v55_scientific = str(result.get("scientific_name", "") or "")
                     _v55_family = str(result.get("plant_family", "") or "")
                     _v55_facts = result.get("quick_facts", [])
@@ -3313,21 +5588,84 @@ if uploaded_file:
                         _v55_facts = result.get("characteristics", [])
                     _v55_safety = _v55_export_text(result.get("safety", ""))
 
-                elif isinstance(result, dict) and provider == "PlantNet":
+                elif (
+                    isinstance(result, dict)
+                    and provider == "PlantNet"
+                    and result.get("provider") == "PlantNet"
+                ):
+                    # PlantNet exports use only the saved PlantNet candidates.
+                    # No Gemini fields or stale Gemini facts are read here.
                     _v55_candidates = result.get("candidates", [])
+                    _v55_facts = []
+                    _v55_safety = (
+                        "Pl@ntNet புகைப்படப் பொருத்த மதிப்பெண்கள் உறுதியான அடையாளம் அல்ல. "
+                        "புகைப்படத்தின் அடிப்படையில் மட்டும் எந்தத் தாவரத்தையும் உண்ணவோ மருந்தாகப் பயன்படுத்தவோ வேண்டாம்."
+                        if language == "தமிழ்" else
+                        "Pl@ntNet photo-match scores are not proof of identity. "
+                        "Never consume or use a plant based only on photo identification."
+                    )
                     if isinstance(_v55_candidates, list) and _v55_candidates:
-                        _v55_top = _v55_candidates[0]
-                        if isinstance(_v55_top, dict):
-                            _v55_scientific = str(_v55_top.get("scientific_name", "") or "")
-                            _v55_family = str(_v55_top.get("family", "") or "")
-                            _v55_names = _v55_top.get("common_names", [])
-                            if isinstance(_v55_names, list) and _v55_names:
-                                _v55_common = str(_v55_names[0] or "")
+                        for _pn_export_index, _pn_export_candidate in enumerate(_v55_candidates[:3], start=1):
+                            if not isinstance(_pn_export_candidate, dict):
+                                continue
+                            _pn_export_scientific = str(
+                                _pn_export_candidate.get("scientific_name") or ""
+                            ).strip()
+                            if not _pn_export_scientific:
+                                continue
+                            _pn_export_names = _pn_export_candidate.get("common_names", [])
+                            if not isinstance(_pn_export_names, list):
+                                _pn_export_names = []
+                            _pn_export_names = [
+                                str(n).strip() for n in _pn_export_names
+                                if isinstance(n, str) and n.strip()
+                            ]
+                            _pn_export_common = _pn_export_names[0] if _pn_export_names else (
+                                "பெயர் கிடைக்கவில்லை" if language == "தமிழ்" else "Name unavailable"
+                            )
+                            if language == "தமிழ்":
+                                _pn_export_tamil = resolve_tamil_common_name(
+                                    _pn_export_names[0] if _pn_export_names else "",
+                                    _pn_export_candidate.get("profile_match_name") or _pn_export_scientific
+                                )
+                                if _pn_export_tamil and not _pn_export_tamil.startswith("தமிழ்ப் பெயர் பதிவில்"):
+                                    _pn_export_common = _pn_export_tamil
+                            _pn_export_family = str(_pn_export_candidate.get("family") or "").strip()
+                            _pn_export_score = _pn_export_candidate.get("confidence")
+                            _pn_export_score_text = (
+                                f"{float(_pn_export_score) * 100:.1f}%"
+                                if isinstance(_pn_export_score, (int, float)) else
+                                ("கிடைக்கவில்லை" if language == "தமிழ்" else "Not available")
+                            )
+                            _pn_rank_text = (
+                                f"பரிந்துரை {_pn_export_index}" if language == "தமிழ்"
+                                else f"Suggestion {_pn_export_index}"
+                            )
+                            if language == "தமிழ்":
+                                _pn_export_fact = (
+                                    f"{_pn_rank_text}: {_pn_export_common} | "
+                                    f"அறிவியல் பெயர்: {_pn_export_scientific} | "
+                                    f"குடும்பம்: {_pn_export_family or 'கிடைக்கவில்லை'} | "
+                                    f"பொருத்த மதிப்பெண்: {_pn_export_score_text}"
+                                )
+                            else:
+                                _pn_export_fact = (
+                                    f"{_pn_rank_text}: {_pn_export_common} | "
+                                    f"Scientific name: {_pn_export_scientific} | "
+                                    f"Family: {_pn_export_family or 'Not available'} | "
+                                    f"Match score: {_pn_export_score_text}"
+                                )
+                            _v55_facts.append(_pn_export_fact)
+                            if _pn_export_index == 1:
+                                _v55_common = _pn_export_common
+                                _v55_scientific = _pn_export_scientific
+                        # Candidate family is already included beside each ranked suggestion.
+                        _v55_family = ""
 
                 if _v55_family:
                     _v55_facts = list(_v55_facts) if isinstance(_v55_facts, list) else [_v55_facts]
                     _v55_facts.append(
-                        ("குடும்பம்: " if language == "தமிழ்" else "Family: ") + _v55_family
+                        ("குடும்பம்: " if _v55_export_language == "தமிழ்" else "Family: ") + _v55_family
                     )
 
                 _v55_facts = [
@@ -3348,6 +5686,17 @@ if uploaded_file:
                         if language == "தமிழ்"
                         else "Download a shareable plant card or PDF."
                     )
+                    if (
+                        provider == "Gemini"
+                        and isinstance(result, dict)
+                        and result.get("provider") != "PlantNet"
+                        and _v55_export_language != language
+                    ):
+                        st.info(
+                            "இந்த Gemini முடிவு அடையாளம் காணப்பட்ட மொழியிலேயே ஏற்றுமதி செய்யப்படுகிறது. முழுத் தமிழில் அறிக்கை பெற, தமிழைத் தேர்ந்தெடுத்து மீண்டும் அடையாளம் காணவும்."
+                            if language == "தமிழ்" else
+                            "This Gemini report stays in the language used during identification. To get a fully English report, select English and identify the plant again."
+                        )
 
                     _v55_col1, _v55_col2 = st.columns(2)
 
@@ -3355,7 +5704,7 @@ if uploaded_file:
                         try:
                             _v55_png = _v55_make_plant_png(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language
+                                _v55_facts, _v55_safety, _v55_export_language, provider=provider
                             )
                             st.download_button(
                                 "📷 PNG படம்" if language == "தமிழ்" else "📷 Download PNG",
@@ -3385,7 +5734,7 @@ if uploaded_file:
                         try:
                             _v55_pdf = _v55_make_plant_pdf(
                                 _v55_image, _v55_common, _v55_scientific,
-                                _v55_facts, _v55_safety, language
+                                _v55_facts, _v55_safety, _v55_export_language, provider=provider
                             )
                             st.download_button(
                                 "📄 PDF அறிக்கை" if language == "தமிழ்" else "📄 Download PDF",
@@ -3433,170 +5782,79 @@ if uploaded_file:
                 )
 
         except Exception as e:
+            logging.error("Plant identification provider failed (%s)", type(e).__name__)
+            st.session_state["identification_error"] = True
+            st.session_state["identification_error_provider"] = (
+                st.session_state.get("identification_provider")
+                or ("PlantNet" if plantnet_button else "Gemini")
+            )
+            st.session_state.pop("identification_result", None)
+            st.session_state.pop("identification_provider", None)
 
-            status_code = str(
-                getattr(e, "code", None)
-                or getattr(e, "status_code", None)
-                or ""
-            ).strip()
-
-            api_status = str(
-                getattr(e, "status", None) or ""
-            ).lower()
-
-            api_message = str(
-                getattr(e, "message", None) or ""
-            ).lower()
-
-            error_text = " ".join([
-                str(e).lower(),
-                api_status,
-                api_message,
-                str(getattr(e, "details", "")).lower()
-            ])
-
-            if (
-                status_code == "429"
-                or "resource_exhausted" in error_text
-                or "quota" in error_text
-                or "rate limit" in error_text
-            ):
-                st.session_state["identification_error"] = "quota"
-
-            elif (
-                status_code in ("401", "403")
-                or "unauthenticated" in error_text
-                or "unauthorized" in error_text
-                or "permission_denied" in error_text
-                or "permission denied" in error_text
-                or "api key" in error_text
-                or "invalid api key" in error_text
-            ):
-                st.session_state["identification_error"] = "api_access"
-
-            elif isinstance(
-                e,
-                (
-                    requests.Timeout,
-                    requests.ConnectionError,
-                    httpx.TimeoutException,
-                    httpx.NetworkError,
-                )
-            ):
-                st.session_state["identification_error"] = "service_busy"
-
-            elif (
-                status_code.startswith("5")
-                or "service_unavailable" in error_text
-                or "overloaded" in error_text
-                or "deadline_exceeded" in error_text
-            ):
-                st.session_state["identification_error"] = "service_busy"
-
-            else:
-                st.session_state["identification_error"] = "general"
-
-            # TEMPORARY PRIVATE DIAGNOSTIC LOG
-            try:
-                diagnostic_message = str(
-                    getattr(e, "message", None) or e
-                )[:1000]
-
-                for secret_key in (
-                    os.environ.get("GEMINI_API_KEY", ""),
-                    st.secrets.get("PLANTNET_API_KEY", "")
-                ):
-                    if isinstance(secret_key, str) and secret_key:
-                        diagnostic_message = diagnostic_message.replace(
-                            secret_key, "[REDACTED]"
-                        )
-
-                diagnostic = {
-                    "exception_type": type(e).__name__,
-                    "code": str(getattr(e, "code", "") or ""),
-                    "status": str(getattr(e, "status", "") or ""),
-                    "message": diagnostic_message
-                }
-
-                with open(
-                    "/content/plant_explorer_identification_debug.json",
-                    "w",
-                    encoding="utf-8"
-                ) as debug_file:
-                    json.dump(
-                        diagnostic,
-                        debug_file,
-                        indent=2,
-                        ensure_ascii=False
-                    )
-
-            except Exception:
-                pass
-
-
-    # DISPLAY SAVED ERROR IN THE CURRENT LANGUAGE
-    error_kind = st.session_state.get("identification_error")
-
-    if error_kind == "service_busy":
-        st.warning(
-            "அடையாளம் காணும் சேவை தற்போது அதிக பயன்பாட்டில் உள்ளது. "
-            "சிறிது நேரம் காத்திருந்து மீண்டும் முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The identification service is temporarily experiencing high demand. "
-            "Please wait a little and try again."
+    # Friendly provider-specific recovery; technical status details stay private.
+    if st.session_state.get("identification_error"):
+        failed_provider = st.session_state.get("identification_error_provider", "Gemini")
+        st.subheader(
+            "📷 Pl@ntNet முடிவு கிடைக்கவில்லை" if language == "தமிழ்" and failed_provider == "PlantNet"
+            else "🌿 Gemini AI முடிவு கிடைக்கவில்லை" if language == "தமிழ்"
+            else "📷 PlantNet result unavailable" if failed_provider == "PlantNet"
+            else "🌿 Gemini AI result unavailable"
         )
+        if failed_provider == "PlantNet":
+            st.warning(
+                "Pl@ntNet மூலம் இப்போது தாவரத்தை அடையாளம் காண முடியவில்லை. மீண்டும் முயற்சிக்கலாம்."
+                if language == "தமிழ்"
+                else "PlantNet identification is temporarily unavailable. You can retry this provider."
+            )
+            st.button(
+                "📷 Pl@ntNet-ஐ மீண்டும் முயற்சிக்கவும்" if language == "தமிழ்" else "📷 Retry PlantNet",
+                key="v5512_retry_plantnet",
+                on_click=_v5515_queue_identification_retry,
+                args=("PlantNet",)
+            )
+        else:
+            st.warning(
+                "Gemini AI மூலம் இப்போது தாவரத்தை ஆராய முடியவில்லை. மீண்டும் முயற்சிக்கலாம்."
+                if language == "தமிழ்"
+                else "Gemini AI analysis is temporarily unavailable. You can retry this provider."
+            )
+            st.button(
+                "🌿 Gemini AI-யை மீண்டும் முயற்சிக்கவும்" if language == "தமிழ்" else "🌿 Retry Gemini AI",
+                key="v5512_retry_gemini",
+                on_click=_v5515_queue_identification_retry,
+                args=("Gemini",)
+            )
 
-    elif error_kind == "quota":
-        st.warning(
-            "அடையாளம் காணும் சேவையின் பயன்பாட்டு வரம்பு எட்டப்பட்டுள்ளது. "
-            "பயன்பாட்டு வரம்பு மீண்டும் புதுப்பிக்கப்பட்ட பிறகு முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The identification service usage limit has been reached. "
-            "Please try again after the usage limit resets."
-        )
-
-    elif error_kind == "api_access":
-        st.error(
-            "API அணுகலைச் சரிபார்க்க முடியவில்லை. "
-            "API அமைப்பைச் சரிபார்க்கவும்."
-            if language == "தமிழ்"
-            else
-            "API access could not be verified. "
-            "Please check the API configuration."
-        )
-
-    elif error_kind == "general":
-        st.error(
-            "தற்போது தாவரத்தை அடையாளம் காண முடியவில்லை. "
-            "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
-            if language == "தமிழ்"
-            else
-            "The plant could not be identified right now. "
-            "Please try again later."
-        )
 else:
     render_botanical_welcome_card()
 
 
-
-st.divider()
-
-with st.container(border=True):
-    if language == "தமிழ்":
-        st.markdown("### 🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்.")
-        st.markdown("## ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு.")
-        st.caption(
-            "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
-            "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
-        )
-        st.caption("🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்.")
-    else:
-        st.markdown("### 🌱 Discover. Learn. Protect.")
-        st.markdown("## Every plant has a story.")
-        st.caption(
-            "Explore plant diversity through AI-assisted identification "
-            "and scientific knowledge."
-        )
-        st.caption("🌿 Plant Explorer AI · Discover the green world around you.")
+# V5.5.37: scroll to the provider result start, not the app's global header.
+if (
+    st.session_state.get("identification_result") is not None
+    or st.session_state.get("identification_error")
+):
+    st.components.v1.html(
+        """
+        <script>
+        (() => {
+            const scrollToResult = () => {
+                try {
+                    const doc = window.parent.document;
+                    const target = doc.getElementById("v55-result-start");
+                    if (target) {
+                        target.scrollIntoView({block: "start", behavior: "instant"});
+                    }
+                } catch (_) {}
+            };
+            requestAnimationFrame(() => {
+                scrollToResult();
+                setTimeout(scrollToResult, 180);
+                setTimeout(scrollToResult, 650);
+            });
+        })();
+        </script>
+        """,
+        height=0,
+        width=0
+    )
