@@ -69,6 +69,19 @@ st.set_page_config(
     layout="wide"
 )
 
+# Separate deployments must never display a stale result from the other provider.
+if _APP_PROVIDER_MODE in {"plantnet", "gemini"}:
+    _saved_provider = str(st.session_state.get("identification_provider") or "").strip().lower()
+    if _saved_provider and _saved_provider != _APP_PROVIDER_MODE:
+        for _provider_state_key in (
+            "identification_result", "identification_provider",
+            "identification_original_common_name", "identification_language",
+            "identification_error", "identification_error_provider",
+            "identification_retry_provider",
+        ):
+            st.session_state.pop(_provider_state_key, None)
+
+
 # V5.5.2 BOTANICAL THEME — HIGH READABILITY
 st.markdown(
     """
@@ -1551,6 +1564,30 @@ language = st.radio(
     key="language",
     label_visibility="collapsed"
 )
+
+if _APP_PROVIDER_MODE == "gemini":
+    with st.sidebar:
+        st.markdown("## 🌿 Plant Explorer AI")
+        st.caption("Gemini Research Edition" if language == "English" else "Gemini அறிவியல் ஆராய்ச்சி பதிப்பு")
+        st.divider()
+        st.markdown("### Research workspace" if language == "English" else "ஆராய்ச்சி பகுதி")
+        st.markdown(
+            "- Upload a plant photo\n- Review AI-generated botanical information\n- Check taxonomy and cited research"
+            if language == "English"
+            else "- தாவரப் புகைப்படத்தைப் பதிவேற்றவும்\n- AI வழங்கும் தாவரவியல் தகவல்களைப் பார்க்கவும்\n- வகைப்பாடு மற்றும் ஆய்வுக் குறிப்புகளைச் சரிபார்க்கவும்"
+        )
+        st.divider()
+        st.caption(
+            "No account or saved-history feature is active in this preview."
+            if language == "English"
+            else "இந்த முன்னோட்டத்தில் கணக்கு அல்லது சேமித்த வரலாறு வசதி இல்லை."
+        )
+        st.caption(
+            "Educational information only. Verify important findings with a qualified botanist."
+            if language == "English"
+            else "கல்வித் தகவல்களுக்கு மட்டும். முக்கிய முடிவுகளைத் தகுதியான தாவரவியல் நிபுணரிடம் சரிபார்க்கவும்."
+        )
+
 st.markdown(
     '<div class="v5534-language-prompt">🌐 Discover in English. '
     '<span class="v5534-tamil-prompt">தமிழில் ஆராயுங்கள்.</span></div>',
@@ -1620,16 +1657,23 @@ if language == "English":
     )
 
 if language == "தமிழ்":
-    st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
+    if _APP_PROVIDER_MODE == "plantnet":
+        st.caption("புகைப்படத்தின் அடிப்படையில் தாவரப் பெயர்களை வரிசைப்படி கண்டறியுங்கள்.")
+    elif _APP_PROVIDER_MODE == "gemini":
+        st.caption("தாவரத்தின் அறிவியல் மற்றும் கல்வித் தகவல்களை Gemini AI மூலம் ஆராயுங்கள்.")
+    else:
+        st.caption("உங்களைச் சுற்றியுள்ள தாவரங்களை அறிந்துகொள்ளுங்கள். தாவரப் புகைப்படத்தைப் பதிவேற்றவும்.")
     st.caption(
         "📱 கைப்பேசியில் புகைப்படத்தைத் தேர்ந்தெடுக்கும்போது Camera வசதி இருந்தால் அதை பயன்படுத்தலாம்."
     )
 else:
     with st.container(key="v5513_english_intro"):
-        st.caption(
-            "Discover plants around you. "
-            "Upload a photograph to explore the plant."
-        )
+        if _APP_PROVIDER_MODE == "plantnet":
+            st.caption("Identify possible plant names from a photo, with ranked suggestions.")
+        elif _APP_PROVIDER_MODE == "gemini":
+            st.caption("Explore detailed scientific and educational plant information with Gemini AI.")
+        else:
+            st.caption("Discover plants around you. Upload a photograph to explore the plant.")
         st.caption(
             "📱 On mobile, choose Camera from the photo picker if your device offers that option."
         )
