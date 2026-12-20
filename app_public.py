@@ -71,7 +71,12 @@ st.set_page_config(
 
 # Separate deployments must never display a stale result from the other provider.
 if _APP_PROVIDER_MODE in {"plantnet", "gemini"}:
-    _saved_provider = str(st.session_state.get("identification_provider") or "").strip().lower()
+    _saved_provider = str(
+        st.session_state.get("identification_provider")
+        or st.session_state.get("identification_error_provider")
+        or st.session_state.get("identification_retry_provider")
+        or ""
+    ).strip().lower()
     if _saved_provider and _saved_provider != _APP_PROVIDER_MODE:
         for _provider_state_key in (
             "identification_result", "identification_provider",
