@@ -1,2 +1,49 @@
-# plant-explorer-ai
-AI-powered plant identification and educational information for the public.
+# Plant Explorer AI
+
+AI-assisted plant photo identification and educational plant information in English and Tamil.
+
+## Application entry point
+
+The Streamlit Community Cloud app is configured to run `app_public.py`. Other similarly named Python files are legacy copies and are not the configured entry point.
+
+## Features
+
+- Upload a JPG/JPEG/PNG plant photograph.
+- Choose one identification provider: Gemini AI or PlantNet.
+- View provider-specific plant suggestions and educational information.
+- Explore selected botanical descriptions and scientific publication records when available.
+- Use the English or Tamil interface.
+- Download plant information as PNG or PDF.
+
+Plant identification is preliminary and can be wrong. PlantNet match scores are similarity/ranking signals, not proof of identity. Never eat, prepare, or use a plant medicinally based only on an AI result. Confirm important identifications with a qualified botanist or other appropriate expert.
+
+## Photo handling and external services
+
+The uploaded photo is sent to the provider the visitor selects for identification: Google when Gemini AI is selected, or PlantNet when PlantNet is selected. GBIF, PubMed and Crossref lookups use plant names or search terms rather than the uploaded photograph. The application displays a photo-handling notice before upload. Visitors should not upload faces, personal information, or confidential images.
+
+External providers process data under their own terms and privacy policies. Do not submit sensitive or confidential information.
+
+## Configuration
+
+Do not commit API keys or secret values to GitHub.
+
+- Set `GEMINI_API_KEY` as an environment variable for Gemini access.
+- Set `PLANTNET_API_KEY` in Streamlit secrets for PlantNet access.
+
+For Streamlit Community Cloud, configure secrets through the app's Secrets settings. Never paste secret values into source code, issues, screenshots, or public logs.
+
+## Run locally
+
+1. Create and activate a Python virtual environment.
+2. Install dependencies with `pip install -r requirements.txt`.
+3. Configure the required provider secrets in your local environment/Streamlit secrets.
+4. Run `streamlit run app_public.py`.
+
+The Paar English-to-Tamil translation model is downloaded lazily from its pinned Hugging Face revision when a Tamil PlantNet result needs translation. If local translation is unavailable, the source text may be shown instead.
+
+## Limitations
+
+- Identification quality depends on photo quality and the selected provider.
+- Scientific names, taxonomic records, and publication search results should be independently checked.
+- Automated translation may be imperfect; canonical scientific names and source attribution are retained for traceability.
+- This project is educational and is not a substitute for expert botanical, medical, or toxicological advice.
