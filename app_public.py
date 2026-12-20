@@ -4349,13 +4349,13 @@ if (
         _privacy_service_en = "Pl@ntNet may process data under its own privacy terms."
     elif _APP_PROVIDER_MODE == "gemini":
         _privacy_destination_ta, _privacy_destination_en = "Google Gemini-க்கு", "Google Gemini"
-                "- " + _privacy_search_ta + "\n"
+        _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
         _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
         _privacy_service_ta = "Google தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Google may process data under its own privacy terms."
     else:
         _privacy_destination_ta, _privacy_destination_en = "நீங்கள் தேர்ந்தெடுத்த சேவைக்கு", "your selected provider"
-        _privacy_search_ta = "GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது."
+                "- " + _privacy_search_ta + "\\n"
         _privacy_search_en = "GBIF, PubMed and Crossref receive plant names/search text only; your photo is not sent to these services."
         _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
         _privacy_service_en = "Google and Pl@ntNet may process data under their own privacy terms."
