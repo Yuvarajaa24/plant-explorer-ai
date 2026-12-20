@@ -19,7 +19,7 @@ Plant identification is preliminary and can be wrong. PlantNet match scores are 
 
 ## Photo handling and external services
 
-The uploaded photo is sent to the provider the visitor selects for identification: Google when Gemini AI is selected, or PlantNet when PlantNet is selected. GBIF, PubMed and Crossref lookups use plant names or search terms rather than the uploaded photograph. The application displays a photo-handling notice before upload. Visitors should not upload faces, personal information, or confidential images.
+The uploaded photo first reaches this app's hosting service and is sent to the provider the visitor selects after pressing Identify: Google when Gemini AI is selected, or PlantNet when PlantNet is selected. The app keeps a temporary copy in the current session for displaying results and retries; visitors can clear it with the Clear photo and results control. GBIF, PubMed and Crossref lookups use plant names or search terms rather than the uploaded photograph. The application displays a photo-handling notice before upload. Visitors should not upload faces, personal information, or confidential images.
 
 External providers process data under their own terms and privacy policies. Do not submit sensitive or confidential information.
 
@@ -30,7 +30,7 @@ Do not commit API keys or secret values to GitHub.
 - Set `GEMINI_API_KEY` as an environment variable for Gemini access.
 - Set `PLANTNET_API_KEY` in Streamlit secrets for PlantNet access.
 
-For Streamlit Community Cloud, configure secrets through the app's Secrets settings. Never paste secret values into source code, issues, screenshots, or public logs.
+For Streamlit Community Cloud, configure secrets through the app's Secrets settings. Never paste secret values into source code, issues, screenshots, or public logs. Gemini API access is subject to Google's current Gemini API Additional Terms; verify that the intended app audience and use comply before making Gemini publicly available.
 
 ## Run locally
 
