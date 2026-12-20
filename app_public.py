@@ -4348,10 +4348,23 @@ if (
         else "JPG or PNG · Up to 15 MB"
     )
 
+    if _APP_PROVIDER_MODE == "plantnet":
+        _privacy_destination_ta, _privacy_destination_en = "Pl@ntNet-க்கு", "Pl@ntNet"
+        _privacy_service_ta = "Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
+        _privacy_service_en = "Pl@ntNet may process data under its own privacy terms."
+    elif _APP_PROVIDER_MODE == "gemini":
+        _privacy_destination_ta, _privacy_destination_en = "Google Gemini-க்கு", "Google Gemini"
+        _privacy_service_ta = "Google தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
+        _privacy_service_en = "Google may process data under its own privacy terms."
+    else:
+        _privacy_destination_ta, _privacy_destination_en = "நீங்கள் தேர்ந்தெடுத்த சேவைக்கு", "your selected provider"
+        _privacy_service_ta = "Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்."
+        _privacy_service_en = "Google and Pl@ntNet may process data under their own privacy terms."
+
     st.caption(
-        "புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு நீங்கள் தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்."
+        "புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு " + _privacy_destination_ta + " அனுப்பப்படும்."
         if language == "தமிழ்"
-        else "Your photo uploads to this app's hosting service and is sent to your selected provider when you press Identify."
+        else "Your photo uploads to this app's hosting service and is sent to " + _privacy_destination_en + " when you press Identify."
     )
     with st.expander(
         "🔒 புகைப்படத் தனியுரிமை மற்றும் தரவு பயன்பாடு" if language == "தமிழ்"
@@ -4362,7 +4375,7 @@ if (
                 "- புகைப்படம் இந்தச் செயலியின் hosting சேவையில் பதிவேற்றப்பட்டு, நீங்கள் அடையாளம் காணும் பொத்தானை அழுத்திய பிறகு தேர்ந்தெடுத்த சேவைக்கு அனுப்பப்படும்: Gemini AI என்றால் Google-க்கும், Pl@ntNet என்றால் Pl@ntNet-க்கும்.\n"
                 "- GBIF, PubMed, Crossref தேடல்களுக்கு தாவரப் பெயர்/தேடல் உரை மட்டுமே அனுப்பப்படும்; புகைப்படம் அனுப்பப்படாது.\n"
                 "- புகைப்படத்தின் தற்காலிக நகல் தற்போதைய session-ல் முடிவைக் காட்டவும் மீண்டும் முயற்சிக்கவும் வைக்கப்படும். அதை நீக்க “புகைப்படம் மற்றும் முடிவுகளை அழிக்கவும்” என்பதை அழுத்தவும்.\n"
-                "- Google மற்றும் Pl@ntNet தங்களது தனியுரிமை விதிகளின்படி தரவைச் செயலாக்கலாம்.\n"
+                "- " + _privacy_service_ta + "\n"
                 "- முகங்கள், தனிப்பட்ட தகவல்கள் அல்லது ரகசியப் படங்களைப் பதிவேற்ற வேண்டாம். JPG/PNG மட்டும்; அதிகபட்சம் 15 MB; செயலாக்கத்திற்கு முன் படம் சரிபார்க்கப்பட்டு 2048 px வரை சுருக்கப்படலாம்."
             )
         else:
@@ -4370,7 +4383,7 @@ if (
                 "- Your photo is uploaded to this app's hosting service and, after you press Identify, sent to the selected provider: Google for Gemini AI or Pl@ntNet for PlantNet.\n"
                 "- GBIF, PubMed and Crossref searches receive plant names/search text only; your photo is not sent to these services.\n"
                 "- A temporary photo copy is kept in your current session to display results and allow retries. Press Clear photo and results to remove it from session state.\n"
-                "- Google and Pl@ntNet may process data under their own privacy terms.\n"
+                "- " + _privacy_service_en + "\n"
                 "- Do not upload faces, personal information or confidential images. JPG/PNG only; maximum 15 MB; the image is validated and may be resized to a maximum side of 2048 px."
             )
 
