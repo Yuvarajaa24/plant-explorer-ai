@@ -4468,6 +4468,8 @@ if uploaded_file or _saved_image_bytes_before_upload:
                 st.session_state["identification_image_bytes"] = current_image_bytes
                 st.session_state["identification_image_name"] = active_image_name
                 st.session_state["identification_image_type"] = active_image_type or "image/jpeg"
+                # Re-render immediately into the selected provider's dedicated result view.
+                st.rerun()
 
             else:
                 result = st.session_state["identification_result"]
