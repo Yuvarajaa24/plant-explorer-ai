@@ -4669,12 +4669,23 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                 translated_common = [
                                                     _v55_paar_tamil_display(name) for name in common_names[:3]
                                                 ]
-                                                if any(
-                                                    translated != original
-                                                    for translated, original in zip(translated_common, common_names[:3])
-                                                ):
-                                                    st.write("பொதுப் பெயர் (Paar தமிழ் மொழிபெயர்ப்பு): " + ", ".join(translated_common))
+                                                translated_pairs = list(zip(translated_common, common_names[:3]))
+                                                successful_common_translations = [
+                                                    translated for translated, original in translated_pairs
+                                                    if translated != original
+                                                ]
+                                                untranslated_common_names = [
+                                                    original for translated, original in translated_pairs
+                                                    if translated == original
+                                                ]
+                                                if successful_common_translations:
+                                                    st.write(
+                                                        "பொதுப் பெயர் (Paar தமிழ் மொழிபெயர்ப்பு): "
+                                                        + ", ".join(successful_common_translations)
+                                                    )
                                                     st.caption("இவை தானியங்கி மொழிபெயர்ப்புகள்; உறுதிப்படுத்தப்பட்ட உள்ளூர் பெயர்கள் அல்ல.")
+                                                    if untranslated_common_names:
+                                                        st.caption("தமிழில் மொழிபெயர்க்கப்படாத அசல் பெயர்கள்: " + ", ".join(untranslated_common_names))
                                                 else:
                                                     st.write("ஆங்கிலப் பொதுப் பெயர்: " + ", ".join(common_names[:3]))
                                                     st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; அசல் பெயர் காட்டப்படுகிறது.")
