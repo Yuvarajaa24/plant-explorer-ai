@@ -1290,6 +1290,30 @@ st.markdown(
             line-height:1.45 !important; overflow-wrap:anywhere !important;
         }
     }
+    /* Center the compact photo shown above provider-specific results. */
+    div.st-key-v5523_result_photo_compact {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        text-align:center !important;
+    }
+    div.st-key-v5523_result_photo_compact [data-testid="stImage"] {
+        display:flex !important;
+        flex-direction:column !important;
+        align-items:center !important;
+        justify-content:center !important;
+        width:100% !important;
+        text-align:center !important;
+    }
+    div.st-key-v5523_result_photo_compact [data-testid="stImage"] img {
+        display:block !important;
+        margin-left:auto !important;
+        margin-right:auto !important;
+        max-width:100% !important;
+        height:auto !important;
+    }
 </style>
     """,
     unsafe_allow_html=True
@@ -4506,7 +4530,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
                         type="primary", width="stretch", key="v5511_gemini_identify"
                     )
-                st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
             with plantnet_column:
                 with st.container(key="v5512_plantnet_panel"):
                     st.subheader("📷 Pl@ntNet")
