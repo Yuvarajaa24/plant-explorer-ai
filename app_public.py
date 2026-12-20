@@ -4862,58 +4862,18 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                                         if description_en:
                         
                                                             if language == "தமிழ்":
-                                                                try:
-                                                                    with st.spinner(
-                                                                        "தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."
-                                                                    ):
-                                                                        tokenizer, translator = (
-                                                                            _v53_load_paar_runtime()
-                                                                        )
-                        
-                                                                        translation = translate_short_text(
-                                                                            description_en,
-                                                                            tokenizer,
-                                                                            translator,
-                                                                            max_characters=600,
-                                                                            max_sentences=8
-                                                                        )
-                        
-                                                                    if translation.get("status") == "translated":
-                                                                        st.markdown(
-                                                                            "**தாவர விளக்கம்:** "
-                                                                            + translation["text"]
-                                                                        )
-                        
-                                                                        st.caption(
-                                                                            "Paar மூலம் மொழிபெயர்க்கப்பட்டது. "
-                                                                            "இது தானியங்கி மொழிபெயர்ப்பு."
-                                                                        )
-                                                                    else:
-                                                                        st.markdown(
-                                                                            "**ஆங்கில மூல விளக்கம்:** "
-                                                                            + description_en
-                                                                        )
-                                                                        st.caption(
-                                                                            "தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; "
-                                                                            "ஆங்கில விளக்கம் காட்டப்படுகிறது."
-                                                                        )
-                        
-                                                                except Exception:
-                                                                    st.markdown(
-                                                                        "**ஆங்கில மூல விளக்கம்:** "
-                                                                        + description_en
-                                                                    )
-                                                                    st.caption(
-                                                                        "தமிழ் மொழிபெயர்ப்பு தற்காலிகமாக "
-                                                                        "கிடைக்கவில்லை."
-                                                                    )
-                        
+                                                                with st.spinner("தமிழ் மொழிபெயர்ப்பு தயாராகிறது..."):
+                                                                    description_tamil = _v55_paar_tamil_display(description_en)
+
+                                                                if description_tamil != description_en:
+                                                                    st.markdown("**தாவர விளக்கம்:** " + description_tamil)
+                                                                    st.caption("Paar மூலம் மொழிபெயர்க்கப்பட்டது. இது தானியங்கி மொழிபெயர்ப்பு.")
+                                                                else:
+                                                                    st.markdown("**ஆங்கில மூல விளக்கம்:** " + description_en)
+                                                                    st.caption("தமிழ் மொழிபெயர்ப்பு கிடைக்கவில்லை; ஆங்கில விளக்கம் காட்டப்படுகிறது.")
                                                             else:
-                                                                st.markdown(
-                                                                    "**Botanical description:** "
-                                                                    + description_en
-                                                                )
-                        
+                                                                st.markdown("**Botanical description:** " + description_en)
+
                                                             source_name = description_data.get(
                                                                 "source", ""
                                                             )
