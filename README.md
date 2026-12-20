@@ -56,9 +56,16 @@ Tamil display translation uses [Paar English-to-Tamil by Udgam Labs](https://hug
 
 The repository keeps `app_public.py` as the combined PlantNet + Gemini reference application. Two additional Streamlit entrypoints reuse the same reviewed application code while exposing only one provider each:
 
-- PlantNet app: configure Streamlit Community Cloud to run `app_plantnet.py`.
-- Gemini Research app: configure Streamlit Community Cloud to run `app_gemini.py`.
+- PlantNet app: create a separate Streamlit Community Cloud app from this repository, select branch `preview/separate-provider-apps-ui-20261220`, and set the main file path to `app_plantnet.py`.
+- Gemini Research app: create another separate Streamlit Community Cloud app from the same repository and branch, and set the main file path to `app_gemini.py`.
+- Combined reference app: continue to use `app_public.py` on the protected `main` branch.
 
-Both entrypoints share the same helper modules, upload validation, session handling, language support, and export implementation. They set a provider mode before executing the shared source; the default `app_public.py` mode remains combined. Keep provider API keys in each Streamlit app's Secrets settings, never in GitHub.
+Both entrypoints share the reviewed helper modules, upload validation, session handling, language support, and export implementation. They set a provider mode before running the shared source; the default `app_public.py` mode remains combined.
+
+Configure secrets separately in each Streamlit app's Settings → Secrets:
+- PlantNet deployment: `PLANTNET_API_KEY`
+- Gemini Research preview: `GEMINI_API_KEY`
+
+Never put API keys in GitHub source files. No Streamlit deployment has been created or live-tested by this branch change.
 
 **Release note:** the Gemini Research entrypoint is a development/preview target only. Do not make it publicly available until the intended audience and use have been clarified against Google's current Gemini API Additional Terms. A separate entrypoint does not itself establish compliance.
