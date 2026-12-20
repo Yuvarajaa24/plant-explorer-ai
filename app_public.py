@@ -1419,6 +1419,95 @@ st.markdown(
             overflow-wrap:anywhere !important; text-align:center !important;
         }
     }
+
+    /* V5.5.38: compact upload-photo/action spacing and match main-branch alert sizing. */
+    @media (max-width: 640px) {
+        div.st-key-v5524_upload_layout > div[data-testid="stHorizontalBlock"] {
+            gap: 0.55rem !important;
+            row-gap: 0.55rem !important;
+        }
+        div.st-key-v5524_upload_layout [data-testid="stImage"] figcaption {
+            text-align: center !important;
+            margin-top: 0.35rem !important;
+            font-size: 0.95rem !important;
+            line-height: 1.35 !important;
+        }
+
+        /* Match the compact, readable alert treatment used by the main branch. */
+        .stApp div[data-testid="stAlert"] {
+            background: #E5F0DE !important;
+            border: 1px solid #72A85A !important;
+            border-left: 5px solid #347A45 !important;
+            border-radius: 14px !important;
+            color: #1F3025 !important;
+            padding: 0.5rem 0.7rem !important;
+            box-sizing: border-box !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        .stApp div[data-testid="stAlert"] > div[data-testid="stAlertContainer"] {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-height: 0 !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            text-align: center !important;
+        }
+        .stApp div[data-testid="stAlert"] [data-testid^="stAlertContent"] p {
+            color: #1F3025 !important;
+            font-size: 1rem !important;
+            line-height: 1.4 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere !important;
+            text-align: center !important;
+        }
+
+        /* Keep only the result's uploaded-photo preview smaller on phones. */
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] img {
+            display: block !important;
+            width: 100% !important;
+            max-width: 260px !important;
+            height: auto !important;
+            max-height: 260px !important;
+            object-fit: contain !important;
+            margin: 0 auto !important;
+        }
+        div.st-key-v5523_result_photo_compact [data-testid="stImage"] figcaption {
+            width: 100% !important;
+            max-width: 260px !important;
+            text-align: center !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+        }
+    }
+
 </style>
     """,
     unsafe_allow_html=True
@@ -4600,10 +4689,11 @@ if uploaded_file or _saved_image_bytes_before_upload:
         and not st.session_state.get("identification_retry_provider")
     ):
         with st.container(key="v5524_upload_layout"):
-            photo_column, provider_column = st.columns([1, 1.18], gap="large")
+            photo_column, provider_column = st.columns([1, 1.08], gap="small")
             with photo_column:
                 st.image(
                     image,
+                    caption="உங்கள் புகைப்படம்" if language == "தமிழ்" else "Your photograph",
                     width="stretch",
                     alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
                 )
