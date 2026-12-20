@@ -43,7 +43,7 @@ The Paar English-to-Tamil translation model is downloaded lazily from its pinned
 
 ## Translation model attribution
 
-Tamil display translation uses Paar English-to-Tamil by Udgam Labs (Apache-2.0), pinned to the verified model revision used by this application. Paar's training targets were derived from IndicTrans2 by AI4Bharat; consult the model card and IndicTrans2 publication for full attribution. Machine-translated names and descriptions are approximate and should be checked.
+Tamil display translation uses [Paar English-to-Tamil by Udgam Labs](https://huggingface.co/udgamlabs/Paar-en-ta) (Apache-2.0), pinned to the verified model revision used by this application. Paar's training targets were derived from [IndicTrans2 by AI4Bharat](https://arxiv.org/abs/2305.16307); consult both sources for full attribution and limitations. Machine-translated names and descriptions are approximate and should be checked.
 
 ## Limitations
 
