@@ -55,8 +55,16 @@ from paar_translation_helper_v5_3 import (
 )
 
 
+_APP_PROVIDER_MODE = os.environ.get("PLANT_EXPLORER_PROVIDER_MODE", "combined").strip().lower()
+if _APP_PROVIDER_MODE not in {"combined", "plantnet", "gemini"}:
+    _APP_PROVIDER_MODE = "combined"
+
 st.set_page_config(
-    page_title="Plant Explorer AI",
+    page_title=(
+        "Plant Explorer AI — PlantNet" if _APP_PROVIDER_MODE == "plantnet"
+        else "Plant Explorer AI — Gemini Research" if _APP_PROVIDER_MODE == "gemini"
+        else "Plant Explorer AI"
+    ),
     page_icon="🌿",
     layout="wide"
 )
@@ -1520,7 +1528,11 @@ if "language" not in st.session_state:
 
 st.markdown(
     '<div class="v5522-app-title">'
-    + ("🌿 தாவர ஆராய்ச்சி AI" if st.session_state.language == "தமிழ்" else "🌿 Plant Explorer AI")
+    + (
+        ("🌿 தாவர ஆராய்ச்சி AI — Pl@ntNet" if _APP_PROVIDER_MODE == "plantnet" else "🌿 தாவர ஆராய்ச்சி AI — Gemini Research" if _APP_PROVIDER_MODE == "gemini" else "🌿 தாவர ஆராய்ச்சி AI")
+        if st.session_state.language == "தமிழ்"
+        else ("🌿 Plant Explorer — Pl@ntNet" if _APP_PROVIDER_MODE == "plantnet" else "🌿 Plant Explorer AI — Gemini Research" if _APP_PROVIDER_MODE == "gemini" else "🌿 Plant Explorer AI")
+    )
     + '</div>',
     unsafe_allow_html=True
 )
@@ -4698,14 +4710,25 @@ if uploaded_file or _saved_image_bytes_before_upload:
                     alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
                 )
             with provider_column:
-                identify_button = st.button(
-                    "🌱 Gemini Identify",
-                    type="primary", width="stretch", key="v5511_gemini_identify"
-                )
-                plantnet_button = st.button(
-                    "📷 PlantNet Identify",
-                    type="secondary", width="stretch", key="v5511_plantnet_identify"
-                )
+                if _APP_PROVIDER_MODE == "plantnet":
+                    plantnet_button = st.button(
+                        "📷 PlantNet Identify",
+                        type="primary", width="stretch", key="v5511_plantnet_identify"
+                    )
+                elif _APP_PROVIDER_MODE == "gemini":
+                    identify_button = st.button(
+                        "🌱 Gemini Identify",
+                        type="primary", width="stretch", key="v5511_gemini_identify"
+                    )
+                else:
+                    identify_button = st.button(
+                        "🌱 Gemini Identify",
+                        type="primary", width="stretch", key="v5511_gemini_identify"
+                    )
+                    plantnet_button = st.button(
+                        "📷 PlantNet Identify",
+                        type="secondary", width="stretch", key="v5511_plantnet_identify"
+                    )
     if (
         st.session_state.get("identification_result") is None
         and not st.session_state.get("identification_error")
