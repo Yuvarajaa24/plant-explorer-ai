@@ -1374,24 +1374,35 @@ def _v53_load_paar_runtime():
     )
 
 
-@st.cache_data(ttl=2592000, show_spinner=False)
 def _v55_paar_tamil_display(text_value):
-    """Translate short English display text locally; preserve source on failure."""
+    """Translate short English display text locally; cache only successful output."""
     if not isinstance(text_value, str) or not text_value.strip():
         return text_value if isinstance(text_value, str) else ""
     original = text_value.strip()
     if len(original) > 600:
         return original
+
+    translation_cache = st.session_state.setdefault(
+        "_v55_paar_tamil_display_cache", {}
+    )
+    if original in translation_cache:
+        return translation_cache[original]
+
     try:
         tokenizer, translator = _v53_load_paar_runtime()
         translated = translate_short_text(
             original, tokenizer, translator,
             max_characters=600, max_sentences=8
         )
-        if translated.get("status") == "translated" and translated.get("text", "").strip():
-            return translated["text"].strip()
+        translated_text = translated.get("text", "").strip()
+        if translated.get("status") == "translated" and translated_text:
+            if len(translation_cache) >= 100:
+                translation_cache.clear()
+            translation_cache[original] = translated_text
+            return translated_text
     except Exception:
         pass
+    # Do not cache failures: a later rerun may succeed after a transient model download issue.
     return original
 
 
@@ -4717,6 +4728,10 @@ if uploaded_file or _saved_image_bytes_before_upload:
                                         )
                     
                                         if profile:
+                                            if language == "தமிழ்":
+                                                st.caption(
+                                                    "கல்வி நோக்கத்திற்கான தொகுக்கப்பட்ட தாவரக் குறிப்பு; நிபுணர் மதிப்பாய்வு இன்னும் நிறைவுபெறவில்லை."
+                                                )
                                             lang_key = "ta" if language == "தமிழ்" else "en"
                                             profile_fields = [
                                                 ("common_name", "தாவரத்தின் பொதுப் பெயர்:", "Profile common name:"),
