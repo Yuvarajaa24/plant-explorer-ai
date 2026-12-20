@@ -56,9 +56,9 @@ Tamil display translation uses [Paar English-to-Tamil by Udgam Labs](https://hug
 
 The repository keeps `app_public.py` as the combined PlantNet + Gemini reference application. Two additional Streamlit entrypoints reuse the same reviewed application code while exposing only one provider each:
 
-- PlantNet app: create a separate Streamlit Community Cloud app from this repository, select branch `preview/separate-provider-apps-ui-20261220`, and set the main file path to `app_plantnet.py`.
-- Gemini Research app: create another separate Streamlit Community Cloud app from the same repository and branch, and set the main file path to `app_gemini.py`.
-- Combined reference app: continue to use `app_public.py` on the protected `main` branch.
+- **PlantNet public app:** display name `Plant Explorer AI — Public`; suggested custom subdomain `plant-explorer-ai-public`; select branch `preview/separate-provider-apps-ui-20261220` and main file path `app_plantnet.py`.
+- **Gemini Research preview:** display name `Plant Explorer AI — Research (Private Preview)`; suggested custom subdomain `plant-explorer-ai-research`; select the same preview branch and main file path `app_gemini.py`. Keep this app private and restricted to invited adult reviewers while Google’s API-use clarification remains unresolved. Streamlit Community Cloud currently allows only one private app per workspace.
+- **Combined reference app:** continue to use `app_public.py` on the protected `main` branch.
 
 Both entrypoints share the reviewed helper modules, upload validation, session handling, language support, and export implementation. They set a provider mode before running the shared source; the default `app_public.py` mode remains combined.
 
