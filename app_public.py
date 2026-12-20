@@ -4417,16 +4417,24 @@ if uploaded_file or _saved_image_bytes_before_upload:
             active_image_type = st.session_state.get("identification_image_type", "image/jpeg")
         image = Image.open(BytesIO(current_image_bytes)).convert("RGB")
     except Exception as upload_error:
-        safe_upload_message = (
-            str(upload_error) if isinstance(upload_error, ValueError)
-            else "The image could not be processed. Please choose another JPG or PNG photo."
-        )
-        if language == "தமிழ்" and not isinstance(upload_error, ValueError):
-            safe_upload_message = "படத்தைச் செயலாக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்."
-        st.error(
-            ("புகைப்படத்தைப் பயன்படுத்த முடியவில்லை: " if language == "தமிழ்" else "Photo upload error: ")
-            + safe_upload_message
-        )
+        if language == "தமிழ்":
+            tamil_upload_errors = {
+                "The uploaded file is empty or invalid.": "பதிவேற்றிய கோப்பு காலியாக உள்ளது அல்லது செல்லுபடியாகாது.",
+                "The photo is too large. Please upload an image under 15 MB.": "புகைப்படம் 15 MB-ஐ விட பெரியது. 15 MB-க்கு குறைவான படத்தைத் தேர்ந்தெடுக்கவும்.",
+                "Please upload a valid JPG or PNG image.": "செல்லுபடியாகும் JPG அல்லது PNG படத்தைப் பதிவேற்றவும்.",
+                "The image dimensions are too large. Please choose a smaller photo.": "படத்தின் அளவுகள் மிகப் பெரியவை. சிறிய புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
+                "The image file is damaged or cannot be opened. Please choose another JPG or PNG photo.": "படக் கோப்பு சேதமடைந்துள்ளது அல்லது திறக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்.",
+            }
+            safe_upload_message = tamil_upload_errors.get(
+                str(upload_error),
+                "புகைப்படத்தைச் செயலாக்க முடியவில்லை. வேறு JPG அல்லது PNG புகைப்படத்தைத் தேர்ந்தெடுக்கவும்."
+            )
+        else:
+            safe_upload_message = (
+                str(upload_error) if isinstance(upload_error, ValueError)
+                else "The image could not be processed. Please choose another JPG or PNG photo."
+            )
+        st.error(safe_upload_message)
         st.stop()
     if (
         st.session_state.get("identification_result") is None
