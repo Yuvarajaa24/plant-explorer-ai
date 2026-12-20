@@ -2881,23 +2881,10 @@ def show_publication_results(data):
     )
 
     st.info(
-        (
-            "PubMed மற்றும் Crossref தரவுத்தளங்களிலிருந்து வெளியீட்டுத் தகவல்கள் பெறப்பட்டுள்ளன. "
-            "இந்தப் பதிவுகள் குறிப்பிட்ட கூற்றுகளுக்கு ஆதரவாக உள்ளனவா என்பது மதிப்பீடு செய்யப்படவில்லை."
-            if language == "தமிழ்"
-            else
-            "Publication metadata retrieved from PubMed and Crossref. "
-            "These records have not been assessed for support of specific claims."
-        )
-    )
-
-    st.info(
-        "வெளியீட்டு இணையதளங்கள் வேறு தளங்களுக்கு திருப்பிவிடப்படலாம்; "
-        "இறுதியாகத் திறக்கப்படும் தளத்தின் பாதுகாப்பை இந்தச் செயலி உறுதி செய்ய முடியாது."
+        "PubMed/Crossref தகவல்கள் மட்டுமே; ஆதார வலிமையும் வெளி இணைப்புகளின் பாதுகாப்பும் தனியாக உறுதி செய்யப்படவில்லை."
         if language == "தமிழ்"
         else
-        "External publication pages may redirect to other websites; "
-        "this app cannot guarantee the safety of the final destination."
+        "PubMed/Crossref metadata only; claim support and external-link safety are not independently verified."
     )
 
     raw_publications = data.get("publications", [])
