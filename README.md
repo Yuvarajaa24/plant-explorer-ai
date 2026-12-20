@@ -41,6 +41,10 @@ For Streamlit Community Cloud, configure secrets through the app's Secrets setti
 
 The Paar English-to-Tamil translation model is downloaded lazily from its pinned Hugging Face revision when a Tamil PlantNet result needs translation. It is used for short display text and approximate Tamil renderings of names; machine translation may be inaccurate, especially for proper names. Canonical scientific names and source attribution remain available. If local translation is unavailable, the original source text is shown instead.
 
+## Translation model attribution
+
+Tamil display translation uses Paar English-to-Tamil by Udgam Labs (Apache-2.0), pinned to the verified model revision used by this application. Paar's training targets were derived from IndicTrans2 by AI4Bharat; consult the model card and IndicTrans2 publication for full attribution. Machine-translated names and descriptions are approximate and should be checked.
+
 ## Limitations
 
 - Identification quality depends on photo quality and the selected provider.
