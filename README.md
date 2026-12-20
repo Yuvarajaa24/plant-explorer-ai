@@ -4,7 +4,7 @@ AI-assisted plant photo identification and educational plant information in Engl
 
 ## Application entry point
 
-The Streamlit Community Cloud app is configured to run `app_public.py`. Other similarly named Python files are legacy copies and are not the configured entry point.
+The Streamlit Community Cloud app is configured to run `app_public.py`. A historical duplicate entrypoint has been preserved under `backups/`; it is not used by the deployed app.
 
 ## Features
 
