@@ -1237,7 +1237,39 @@ st.markdown(
         }
     }
 
-    </style>
+        /* V5.5.20 responsive cleanup: center photos, establish heading hierarchy,
+       and clamp publication abstracts on desktop and mobile. */
+    div.st-key-v5512_photo_panel [data-testid="stImage"] {
+        display:flex !important; flex-direction:column !important;
+        align-items:center !important; justify-content:center !important;
+        width:100% !important; text-align:center !important;
+    }
+    div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+        display:block !important; margin-left:auto !important; margin-right:auto !important;
+        object-position:center center !important;
+    }
+    div[class*="st-key-v5516_publication_abstract_"] [data-testid="stMarkdownContainer"] p {
+        display:-webkit-box !important; -webkit-box-orient:vertical !important;
+        -webkit-line-clamp:3 !important; line-clamp:3 !important; overflow:hidden !important;
+    }
+    .stApp div.st-key-v5511_gemini_results h2,
+    .stApp div.st-key-v5511_plantnet_results h2 {font-size:1.65rem !important;line-height:1.25 !important;}
+    .stApp div.st-key-v5511_gemini_results h3,
+    .stApp div.st-key-v5511_plantnet_results h3 {font-size:1.25rem !important;line-height:1.35 !important;}
+    @media (max-width:640px) {
+        div.st-key-v5512_three_panel_layout > div[data-testid="stHorizontalBlock"] {
+            gap:1rem !important;row-gap:1rem !important;
+        }
+        div.st-key-v5512_photo_panel,div.st-key-v5512_gemini_panel,div.st-key-v5512_plantnet_panel {
+            min-height:0 !important;height:auto !important;padding:1rem !important;margin:0 0 .2rem 0 !important;
+        }
+        div.st-key-v5512_photo_panel [data-testid="stImage"] img {
+            width:auto !important;max-width:100% !important;max-height:340px !important;object-fit:contain !important;
+        }
+        .stApp div.st-key-v5511_gemini_results h2,.stApp div.st-key-v5511_plantnet_results h2 {font-size:1.55rem !important;}
+        .stApp div.st-key-v5511_gemini_results h3,.stApp div.st-key-v5511_plantnet_results h3 {font-size:1.2rem !important;}
+    }
+</style>
     """,
     unsafe_allow_html=True
 )
@@ -2877,21 +2909,10 @@ def show_publication_results(data):
                 )
                 with st.container(key=f"v5516_publication_abstract_{index}"):
                     st.write(abstract)
-                st.info(
-                    "காட்சிக்காக ஆய்வுச் சுருக்கம் மூன்று வரிகளாகக் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
+                st.caption(
+                    "சுருக்கம் மூன்று வரிகளில் காட்டப்படுகிறது; முழு விவரத்திற்கு அசல் வெளியீட்டைப் பார்க்கவும்."
                     if language == "தமிழ்"
-                    else "Abstract shortened to three lines for display; refer to the original publication for the full abstract."
-                )
-
-                st.info(
-                    (
-                        "ஆய்வுச் சுருக்கம் வெளியீட்டுத் தரவுத்தளத்திலிருந்து பெறப்பட்டது; "
-                        "இது தனியாக மதிப்பீடு செய்யப்படவில்லை."
-                        if language == "தமிழ்"
-                        else
-                        "Abstract provided by the publication database; "
-                        "not independently assessed."
-                    )
+                    else "Abstract is limited to three lines; open the original publication for the full text."
                 )
             else:
                 st.caption(
@@ -4452,7 +4473,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         width="stretch",
                         alt="பதிவேற்றிய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Uploaded plant photograph"
                     )
-                st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
             with gemini_column:
                 with st.container(key="v5512_gemini_panel"):
                     st.subheader("🌿 Gemini AI")
@@ -4465,11 +4485,6 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         "🌱 தாவரத்தை அடையாளம் காண்க" if language == "தமிழ்" else "🌱 Identify Plant",
                         type="primary", width="stretch", key="v5511_gemini_identify"
                     )
-                    st.caption(
-                        "ஆங்கிலம் மற்றும் தமிழில் ஆராயலாம்."
-                        if language == "தமிழ்"
-                        else "Explore in English and Tamil."
-                    )
                 st.markdown('<div class="v5521-mobile-panel-spacer"></div>', unsafe_allow_html=True)
             with plantnet_column:
                 with st.container(key="v5512_plantnet_panel"):
@@ -4479,7 +4494,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
                         if language == "தமிழ்"
                         else "Photo-based plant matches and suggestions."
                     )
-                    st.caption("பொருத்த மதிப்பெண் என்பது ஒப்பீட்டுக் குறியீடு; நிகழ்தகவு அல்லது உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Match scores are similarity indicators, not probabilities or confirmed identities.")
+                    st.caption("பொருத்த மதிப்பெண் உறுதியான அடையாளம் அல்ல." if language == "தமிழ்" else "Match score is not a confirmed identification.")
                     plantnet_button = st.button(
                         "📷 Pl@ntNet மூலம் அடையாளம் காண்க" if language == "தமிழ்" else "📷 Identify with Pl@ntNet",
                         type="secondary", width="stretch", key="v5511_plantnet_identify"
@@ -4490,6 +4505,14 @@ if uploaded_file or _saved_image_bytes_before_upload:
         and not st.session_state.get("identification_retry_provider")
     ):
         render_botanical_welcome_card()
+    else:
+        with st.container(key="v5523_result_photo_compact"):
+            st.image(
+                image,
+                caption="அடையாளத்திற்குப் பயன்படுத்திய புகைப்படம்" if language == "தமிழ்" else "Photo used for this result",
+                width=360,
+                alt="அடையாளம் காண பயன்படுத்திய தாவரப் புகைப்படம்" if language == "தமிழ்" else "Plant photograph used for identification"
+            )
     else:
         with st.container(key="v55_result_photo_layout"):
             result_photo_column, _result_spacer_column = st.columns([1, 2], gap="large")
@@ -4590,9 +4613,7 @@ if uploaded_file or _saved_image_bytes_before_upload:
             ):
                 if provider == "PlantNet":
                     if language == "தமிழ்":
-                        st.caption(
-                            "Pl@ntNet வழங்கும் மூலப் பெயர்கள் மற்றும் தாவர அறிவியல் பெயர்களுக்கு, கிடைக்கும் இடங்களில் Paar மூலம் தமிழ் மொழிபெயர்ப்பு/ஒலிபெயர்ப்பு காட்டப்படுகிறது. துல்லியத்திற்காக அசல் அறிவியல் பெயரும் பாதுகாக்கப்படுகிறது."
-                        )
+                        st.caption("தமிழ் பெயர்கள் தோராயமான மொழிபெயர்ப்புகள்; துல்லியத்திற்காக அசல் அறிவியல் பெயரும் காட்டப்படுகிறது.")
 
                     _V53_PROFILE_DATA = _v53_load_profiles()
 
@@ -5611,30 +5632,3 @@ else:
 
 
 
-st.divider()
-
-with st.container(border=True, key="v5514_footer_story"):
-    if language == "தமிழ்":
-        footer_headline = "🌱 கண்டறியுங்கள். கற்றுக்கொள்ளுங்கள். பாதுகாப்போம்."
-        footer_storyline = "ஒவ்வொரு தாவரத்திற்கும் ஒரு கதை உண்டு."
-        footer_brandline = "🌿 Plant Explorer AI · பசுமையான உலகைக் கண்டறியுங்கள்."
-        footer_description = (
-            "AI உதவியுடன் தாவரங்களை அறிந்து, அறிவியல் தகவல்களால் "
-            "இயற்கையின் பன்முகத்தன்மையைப் புரிந்துகொள்வோம்."
-        )
-    else:
-        footer_headline = "🌱 Discover. Learn. Protect."
-        footer_storyline = "Every plant has a story."
-        footer_brandline = "🌿 Plant Explorer AI · Discover the green world around you."
-        footer_description = (
-            "Explore plant diversity through AI-assisted identification "
-            "and scientific knowledge."
-        )
-
-    st.markdown(
-        f'<div class="v5522-footer-heading">{footer_headline}</div>'
-        f'<div class="v5522-footer-heading">{footer_storyline}</div>'
-        f'<div class="v5522-footer-brand">{footer_brandline}</div>',
-        unsafe_allow_html=True
-    )
-    st.caption(footer_description)
